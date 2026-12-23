@@ -609,7 +609,7 @@
       animateCover(1, () => {
         setPhase('closed');
         dom.announcer.textContent = 'Folio closed, back cover facing up';
-        dom.back.focus({ preventScroll: true });
+        dom.stage.focus({ preventScroll: true });
       }, 'folded');
       return;
     }
@@ -633,7 +633,7 @@
         state.motion.clear();
         setPhase('closed');
         dom.announcer.textContent = 'Folio closed';
-        dom.cover.focus({ preventScroll: true });
+        dom.stage.focus({ preventScroll: true });
       });
     };
     shut();
@@ -655,7 +655,7 @@
       setPhase('closed');
       renderCover();
       dom.announcer.textContent = 'Folio closed';
-      dom.cover.focus({ preventScroll: true });
+      dom.stage.focus({ preventScroll: true });
     };
 
     if (reducedMotion.matches) {
@@ -687,8 +687,9 @@
 
   function onKeyDown(event) {
     if (event.metaKey || event.ctrlKey || event.altKey || state.drag) return;
-    const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
-    const back = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+    // Left and right follow the way the sheet travels: forward moves it to the left.
+    const forward = event.key === 'ArrowLeft' || event.key === 'ArrowDown';
+    const back = event.key === 'ArrowRight' || event.key === 'ArrowUp';
     const activate = event.key === 'Enter' || event.key === ' ';
 
     if (state.side === 'back') {
@@ -773,6 +774,8 @@
     setPhase('closed');
     renderCover();
 
+    // A mouse press must not leave focus (and so a focus ring) on a cover.
+    for (const el of [dom.cover, dom.back]) el.addEventListener('mousedown', (e) => e.preventDefault());
     dom.cover.addEventListener('click', onFrontCoverClick);
     dom.back.addEventListener('click', onBackCoverClick);
     dom.stage.addEventListener('click', onStageClick);

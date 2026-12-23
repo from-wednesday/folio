@@ -122,7 +122,7 @@ html, body {
 .back-cover .cover-outside { visibility: hidden; transform: scaleX(-1); }
 .back-cover.is-past-vertical .cover-inside { visibility: hidden; }
 .back-cover.is-past-vertical .cover-outside { visibility: visible; }
-.back-cover:focus-visible .cover-outside { box-shadow: 0 0 0 3px var(--paper); }
+.back-cover:focus-visible .cover-outside { box-shadow: 0 0 0 2px rgb(243 239 230 / .6); }
 
 /* Cloth binding tape over the spine hinge: glued flat, so no raised outline. */
 .spine,
@@ -185,7 +185,7 @@ html, body {
 }
 
 .front-cover:focus-visible .cover-outside {
-  box-shadow: 0 0 0 3px var(--paper), 0 24px 60px rgb(0 0 0 / .5);
+  box-shadow: 0 0 0 2px rgb(243 239 230 / .6), 0 24px 60px rgb(0 0 0 / .5);
 }
 
 .cover-inside {
