@@ -2,22 +2,573 @@
   "folio": {
     "title": "from-wednesday"
   },
-  "works": [
+  "items": [
     {
       "sheet": 1,
       "title": "Ram",
       "width": 1600,
       "height": 1097,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ram_preview.jpg",
-      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Ram.jpg"
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Ram_preview.jpg",
+      "loupeSrc": "https://ik.imagekit.io/wednesday/loupe/ink2026_Ram.jpg",
+      "specularMask": null
     },
     {
       "sheet": 2,
       "title": "Saddle",
       "width": 1088,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Saddle_preview.jpg",
-      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Saddle.jpg"
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Saddle_preview.jpg",
+      "loupeSrc": "https://ik.imagekit.io/wednesday/loupe/ink2023_Saddle.jpg",
+      "specularMask": null
+    },
+    {
+      "sheet": 3,
+      "title": "Bake",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Bake_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 4,
+      "title": "Red Riding Hoodie",
+      "width": 1156,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Zip_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 5,
+      "title": "an Ogre",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Ogre_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 6,
+      "title": "Armadillo",
+      "width": 1600,
+      "height": 1074,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2022_Armadillo_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 7,
+      "title": "Award",
+      "width": 1276,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Award_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 8,
+      "title": "Baggage",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Trunk_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 9,
+      "title": "Beacon",
+      "width": 1090,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Beacon_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 10,
+      "title": "a Tarot spread",
+      "width": 1318,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Deal_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 11,
+      "title": "the Contraption",
+      "width": 1600,
+      "height": 1254,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Contraption_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 12,
+      "title": "Crown",
+      "width": 1414,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Crown_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 13,
+      "title": "Flightless",
+      "width": 1130,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Flightless_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 14,
+      "title": "Cosy Cthulhu",
+      "width": 1600,
+      "height": 1495,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Mystical_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 15,
+      "title": "Exhausted",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2018_Exhausted_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 16,
+      "title": "Fire",
+      "width": 1179,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Fire_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 17,
+      "title": "Blaster",
+      "width": 1600,
+      "height": 1168,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 18,
+      "title": "Ragged",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Ragged_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 19,
+      "title": "Lady Godiva",
+      "width": 1600,
+      "height": 997,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Lady_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 20,
+      "title": "Knot",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2021_Knot_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 21,
+      "title": "the Apple tree",
+      "width": 967,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Apple_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 22,
+      "title": "Swing",
+      "width": 1600,
+      "height": 1555,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2019_Swing_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 23,
+      "title": "Miniature",
+      "width": 1165,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Miniature_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 24,
+      "title": "Lesson",
+      "width": 1600,
+      "height": 1120,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Lesson_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 25,
+      "title": "Hooray!",
+      "width": 1600,
+      "height": 1133,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Hooray_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 26,
+      "title": "a Bat",
+      "width": 1600,
+      "height": 1200,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2022_Bat_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 27,
+      "title": "Firefly",
+      "width": 1600,
+      "height": 1126,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Firefly_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 28,
+      "title": "Brody Dalle",
+      "width": 1600,
+      "height": 1124,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Heavy_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 29,
+      "title": "Confused",
+      "width": 1600,
+      "height": 1040,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Confused_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 30,
+      "title": "Cruel",
+      "width": 1141,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2018_Cruel_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 31,
+      "title": "Mindfull - Mindless",
+      "width": 1600,
+      "height": 1247,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2019_Mindless_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 32,
+      "title": "Ornate",
+      "width": 1600,
+      "height": 1125,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 33,
+      "title": "Nick Cave",
+      "width": 1600,
+      "height": 1541,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 34,
+      "title": "Overgrown",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2019_Overgrown_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 35,
+      "title": "Panic",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Panic_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 36,
+      "title": "Path",
+      "width": 1219,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Path_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 37,
+      "title": "Reckless",
+      "width": 1600,
+      "height": 1193,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Reckless_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 38,
+      "title": "Relic",
+      "width": 1600,
+      "height": 1107,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Relic_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 39,
+      "title": "Bounce",
+      "width": 1228,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Bounce_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 40,
+      "title": "Tusk",
+      "width": 1600,
+      "height": 1347,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Tusk_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 41,
+      "title": "the Raven",
+      "width": 1146,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2021_Raven_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 42,
+      "title": "The Deer",
+      "width": 1245,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Deer_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 43,
+      "title": "Skeletal",
+      "width": 1145,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Skeletal_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 44,
+      "title": "Rivals",
+      "width": 1600,
+      "height": 1077,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Rivals_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 45,
+      "title": "Rowdy",
+      "width": 1600,
+      "height": 1150,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Rowdy_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 46,
+      "title": "Stinky",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Stinky_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 47,
+      "title": "Spicy",
+      "width": 1224,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Spicy_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 48,
+      "title": "Gary",
+      "width": 1172,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Cactus_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 49,
+      "title": "Inferno",
+      "width": 1600,
+      "height": 1277,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Inferno_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 50,
+      "title": "Sweep",
+      "width": 1381,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Sweep_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 51,
+      "title": "the Magpies",
+      "width": 1600,
+      "height": 1126,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/personal_Magpies_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 52,
+      "title": "the Toss",
+      "width": 1600,
+      "height": 1114,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Toss_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 53,
+      "title": "Trophy",
+      "width": 1600,
+      "height": 1067,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Trophy_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 54,
+      "title": "Roasted",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2018_Roasted_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 55,
+      "title": "Sting",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Sting_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 56,
+      "title": "The Rescue",
+      "width": 1172,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Rescue_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 57,
+      "title": "Rise",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Rise_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 58,
+      "title": "Dumb",
+      "width": 1188,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2026_Dumb_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 59,
+      "title": "a Dagger",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 60,
+      "title": "Gargoyle",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2022_Gargoyle_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 61,
+      "title": "Puzzling",
+      "width": 1600,
+      "height": 1188,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Puzzling_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 62,
+      "title": "Weaving",
+      "width": 1600,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Weaving_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
+    },
+    {
+      "sheet": 63,
+      "title": "Vacant",
+      "width": 1200,
+      "height": 1600,
+      "previewSrc": "https://ik.imagekit.io/wednesday/preview/ink2025_Vacant_preview.jpg",
+      "loupeSrc": null,
+      "specularMask": null
     }
   ]
 }
