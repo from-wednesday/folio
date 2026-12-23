@@ -243,7 +243,6 @@ html, body {
   z-index: 1;
   background: rgb(70 52 25);
   opacity: var(--shade, 0);
-  transition: opacity .35s;
   pointer-events: none;
   border-radius: inherit;
 }

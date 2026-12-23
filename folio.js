@@ -8,6 +8,7 @@
     shadeSteps: 8,                 // depth at which a pile stops getting darker
     shadeMax: 0.16,                // darkness at that depth
     shadowDepth: 3,                // sheets per pile that cast a shadow
+    pileDepth: 4,                  // always drawn per pile; deeper only if it sticks out
     pageRatio: 1.2,                // page width / height, suits both orientations
     closedScale: 0.78,
     sheetInset: 0.92,              // largest share of a page a sheet may fill
@@ -42,6 +43,7 @@
     motion: new Map(),   // index -> { p, v, dir, tilt, raf }  (p: 0 right, 1 left)
     failed: new Set(),
     drag: null,
+    turning: false,      // whole folio being flipped over
     coverRaf: 0,
     closeTimer: 0,
     metrics: null,
@@ -181,6 +183,10 @@
     dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
     for (let i = 0; i < n; i++) if (!state.mounted.has(i)) mountSheet(i);
 
+    const closing = state.phase === 'closing';
+    let leader = -1;                             // topmost sheet in flight
+    let leaderZ = 0;
+
     for (const [i, node] of state.mounted) {
       const motion = state.motion.get(i);
       // Load around the active sheet. A sheet in flight keeps its image but never fetches one.
@@ -188,9 +194,11 @@
       if (near && !node.loaded) loadSheet(i);
       else if (!near && !motion && node.loaded) unloadSheet(i);
 
-      const onLeft = motion ? motion.dir > 0 : i < state.index;
+      // A pile swung shut reverses its order as it passes over the spine.
+      const onLeft = motion ? (closing ? motion.p > 0.5 : motion.dir > 0) : i < state.index;
       let z = 10 + 2 * (onLeft ? i : n - i);
-      if (motion) z += 4 * n;
+      // In flight sits above both piles; a closing pile slides underneath once over the spine.
+      if (motion && !(closing && motion.p <= 0.5)) z += 4 * n;
       if (state.drag && state.drag.index === i) z += 4 * n;
       node.el.style.zIndex = z + 1;
       node.shadow.style.zIndex = z;
@@ -199,13 +207,42 @@
       const depth = motion ? 0 : i < state.index ? state.index - 1 - i : i - state.index;
       const shade = (Math.min(depth, CONFIG.shadeSteps) / CONFIG.shadeSteps) * CONFIG.shadeMax;
       node.el.style.setProperty('--shade', shade.toFixed(3));
-      node.shadow.hidden = motion ? !node.loaded : depth >= CONFIG.shadowDepth;
+      node.shadow.hidden = depth >= CONFIG.shadowDepth;
+      if (motion && z > leaderZ) [leader, leaderZ] = [i, z];
 
       // Peeking sheets are clickable too; they pass the gesture to the top of their stack.
       node.el.classList.toggle('is-interactive', state.phase === 'open');
       node.el.setAttribute('aria-hidden', String(i !== state.index));
-      renderSheet(i);
     }
+
+    cullCoveredSheets();
+    // Stacked blurred shadows add up to a dark blot, so a moving pile casts only one.
+    if (closing) for (const i of state.motion.keys()) state.mounted.get(i).shadow.hidden = i !== leader;
+    // Closed covers hide everything; don't rely on z-order to do it.
+    dom.sheets.style.visibility = state.phase === 'closed' || state.turning ? 'hidden' : '';
+    for (const [i, node] of state.mounted) if (!node.el.hidden) renderSheet(i);
+  }
+
+  /* Draw only what can be seen: the top of each pile, plus anything poking out beyond it. */
+  function cullCoveredSheets() {
+    const walk = (from, step) => {
+      const above = [];
+      let depth = 0;
+      for (let i = from; i >= 0 && i < state.works.length; i += step) {
+        const node = state.mounted.get(i);
+        if (state.motion.has(i)) {
+          node.el.hidden = false;
+          continue;
+        }
+        const covered = above.some((a) => a.w >= node.w - 2 && a.h >= node.h - 2);
+        node.el.hidden = depth >= CONFIG.pileDepth && covered;
+        if (node.el.hidden) node.shadow.hidden = true;
+        else above.push(node);
+        depth++;
+      }
+    };
+    walk(state.index, 1);
+    walk(state.index - 1, -1);
   }
 
   function renderSheet(index) {
@@ -219,8 +256,9 @@
 
     const x = lerp(W / 2, -W / 2, p) - node.w / 2 + node.offset.x;
     const y = (H - node.h) / 2 + node.offset.y;
-    node.el.style.transform =
-      `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg) perspective(${CONFIG.liftPerspective}px) rotateY(${angle}deg)`;
+    // 3D only while moving: a resting sheet stays flat and cheap to draw.
+    node.el.style.transform = `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg)`
+      + (motion ? ` perspective(${CONFIG.liftPerspective}px) rotateY(${angle}deg)` : '');
 
     updateSheetShadow(index, { x, y, angle, lift: reducedMotion.matches ? 0 : lift });
   }
@@ -281,6 +319,10 @@
         remaining -= dt;
       }
       motion.tilt = lerp(motion.tilt, motion.dir, 0.2);
+      if (state.phase === 'closing' && !motion.crossed && motion.p < 0.5) {
+        motion.crossed = true;
+        syncFolioLayout();                       // restack as the pile crosses the spine
+      }
 
       if (Math.abs(motion.p - target) < 0.001 && Math.abs(motion.v) < 0.01) {
         finishMotion(index);
@@ -546,7 +588,7 @@
       return;
     }
     if (state.phase === 'open' || state.phase === 'opening') return;
-    clearTimeout(state.closeTimer);
+    cancelAnimationFrame(state.closeTimer);
     setPhase('opening');
     dom.stage.focus({ preventScroll: true });
     animateCover(1, () => {
@@ -574,14 +616,18 @@
 
     // Send everything on the left (and anything mid-flight) back to the right.
     const moving = new Set(state.motion.keys());
-    for (const i of state.mounted.keys()) if (i < state.index) moving.add(i);
+    for (const [i, node] of state.mounted) if (i < state.index && !node.el.hidden) moving.add(i);
     for (const i of moving) getMotion(i);        // read positions before the index resets
     state.index = 0;
     setPhase('closing');
     for (const i of moving) snapSheetBack(i);
 
-    const delay = moving.size && !reducedMotion.matches ? 420 : 0;
-    state.closeTimer = setTimeout(() => {
+    // Shut the cover only once the sheets are home, however slow the device.
+    const shut = () => {
+      if ([...state.motion.values()].some((m) => m.p > 0.03)) {
+        state.closeTimer = requestAnimationFrame(shut);
+        return;
+      }
       animateCover(0, () => {
         for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
         state.motion.clear();
@@ -589,7 +635,8 @@
         dom.announcer.textContent = 'Folio closed';
         dom.cover.focus({ preventScroll: true });
       });
-    }, delay);
+    };
+    shut();
   }
 
   /* Flip the folio back to the landing view, from sheet 1. */
@@ -604,6 +651,7 @@
       setPhase('closing');
     };
     const finish = () => {
+      state.turning = false;
       setPhase('closed');
       renderCover();
       dom.announcer.textContent = 'Folio closed';
@@ -617,6 +665,7 @@
       return;
     }
 
+    state.turning = true;
     setPhase('closing');
     const start = performance.now();
     const step = (now) => {
