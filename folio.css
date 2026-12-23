@@ -6,6 +6,10 @@
   --stripe-pitch: 5px;
   --pulp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .77 0 0 0 0 .65 0 0 0 0 .46 5 0 0 0 -2.45'/%3E%3C/filter%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .50 0 0 0 0 .37 0 0 0 0 .20 0 4 0 0 -2.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3Crect width='480' height='480' filter='url(%23t)' opacity='.6'/%3E%3Cpath d='M41 67l5 3M212 38l1 5M388 121l7 9M96 203l11 1M301 254l3 7M447 309l-6 2M152 352l8 6M262 431l13 1M58 418l2 4M367 397l4-3' stroke='%236b4716' stroke-width='.9' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E");
 
+  /* Binding tape */
+  --tape: #3f2a1c;
+  --tape-width: 48px;
+
   --kraft: #b8946a;
   --kraft-ink: #3b2817;
   --paper: #f3efe6;
@@ -28,6 +32,10 @@ html, body {
   inset: 0;
   overflow: hidden;
   outline: none;
+  /* Nothing on the stage is selectable, so clicks never tint a sheet blue. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   background: radial-gradient(ellipse at 55% 45%, #342c25, var(--desk) 75%);
 }
 
@@ -113,23 +121,48 @@ html, body {
 .back-cover.is-past-vertical .cover-outside { visibility: visible; }
 .back-cover:focus-visible .cover-outside { box-shadow: 0 0 0 3px var(--paper); }
 
-/* Centre fold down the spine seam. */
-.spine {
+/* Cloth binding tape over the spine hinge. */
+.spine,
+.tape {
   position: absolute;
-  z-index: 2;
   top: 0;
   bottom: 0;
-  left: -22px;
-  width: 44px;
   pointer-events: none;
-  background: linear-gradient(90deg,
-    transparent,
-    rgb(0 0 0 / .22) 38%,
-    rgb(0 0 0 / .5) 49%,
-    rgb(255 235 205 / .18) 52%,
-    rgb(0 0 0 / .2) 62%,
-    transparent);
+  background:
+    repeating-linear-gradient(0deg, rgb(255 240 215 / .11) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .24) 0 1px, transparent 1px 3px),
+    var(--tape);
 }
+
+/* Open: the full width of the tape, creased at the hinge. */
+.spine {
+  z-index: 2;
+  left: calc(var(--tape-width) / -2);
+  width: var(--tape-width);
+  box-shadow: 0 0 3px rgb(0 0 0 / .55);
+}
+
+.spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgb(255 235 205 / .18),
+    transparent 14%,
+    rgb(0 0 0 / .45) 49%,
+    rgb(255 235 205 / .08) 53%,
+    transparent 86%,
+    rgb(0 0 0 / .3));
+}
+
+/* Closed: the half of the tape that wraps onto each outer cover. */
+.tape {
+  width: calc(var(--tape-width) / 2);
+  box-shadow: 0 0 3px rgb(0 0 0 / .55);
+}
+
+.cover-outside .tape { left: 0; }
+.back-cover .cover-outside .tape { left: auto; right: 0; }
 
 .front-cover {
   transform-origin: left center;
@@ -203,6 +236,7 @@ html, body {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .sheet.is-missing {

@@ -10,8 +10,8 @@
     sheetInset: 0.92,              // largest share of a page a sheet may fill
     lockDistance: 7,               // px before a drag direction is committed
     flickProjection: 0.3,          // seconds of release velocity to project
-    liftDegrees: 38,
-    liftPerspective: 1400,        // px; smaller is more dramatic
+    liftDegrees: 26,
+    liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     spring: { stiffness: 170, damping: 24 },
   };
@@ -145,6 +145,7 @@
     el.addEventListener('pointermove', updateSheetDrag);
     el.addEventListener('pointerup', endSheetDrag);
     el.addEventListener('pointercancel', endSheetDrag);
+    el.addEventListener('lostpointercapture', onLostCapture);
 
     dom.sheets.append(shadow, el);
     state.mounted.set(index, { el, shadow, w: 0, h: 0, offset: computePageOffsets(item.sheet) });
@@ -179,8 +180,8 @@
       node.el.style.zIndex = z + 1;
       node.shadow.style.zIndex = z;
 
-      const top = i === state.index || i === state.index - 1;
-      node.el.classList.toggle('is-interactive', state.phase === 'open' && top);
+      // Peeking sheets are clickable too; they pass the gesture to the top of their stack.
+      node.el.classList.toggle('is-interactive', state.phase === 'open');
       node.el.setAttribute('aria-hidden', String(i !== state.index));
       renderSheet(i);
     }
@@ -302,17 +303,21 @@
   /* ---------- Drag ---------- */
 
   function beginSheetDrag(event) {
-    if (state.phase !== 'open' || state.drag || event.button !== 0 || !event.isPrimary) return;
-    const index = Number(event.currentTarget.dataset.index);
+    if (state.phase !== 'open' || event.button !== 0 || !event.isPrimary) return;
+    if (event.ctrlKey) return;                   // macOS context click: no pointerup follows
+    cancelDrag();                                // never leave an older drag hanging
+    let index = Number(event.currentTarget.dataset.index);
     const caught = state.motion.has(index);      // grabbed mid-flight
-    if (!caught && index !== state.index && index !== state.index - 1) return;
+    if (!caught) index = index < state.index ? state.index - 1 : state.index;
+    const node = state.mounted.get(index);
+    if (!node) return;
     event.preventDefault();
     dom.stage.focus({ preventScroll: true });
 
     const motion = getMotion(index);             // cancels any running spring
     motion.v = 0;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.classList.add('is-dragging');
+    node.el.setPointerCapture(event.pointerId);
+    node.el.classList.add('is-dragging');
 
     state.drag = {
       index, caught,
@@ -329,6 +334,7 @@
   function updateSheetDrag(event) {
     const drag = state.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (event.buttons === 0) return endSheetDrag(event);   // released without a pointerup
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
 
@@ -363,6 +369,18 @@
       node.el.classList.remove('is-dragging');
       if (node.el.hasPointerCapture(drag.pointerId)) node.el.releasePointerCapture(drag.pointerId);
     }
+  }
+
+  /* Any interrupted drag settles back onto its stack. */
+  function cancelDrag() {
+    if (!state.drag) return;
+    const { index } = state.drag;
+    releaseDrag();
+    snapSheetBack(index);
+  }
+
+  function onLostCapture(event) {
+    if (state.drag && Number(event.currentTarget.dataset.index) === state.drag.index) cancelDrag();
   }
 
   function endSheetDrag(event) {
@@ -423,7 +441,7 @@
     dom.back.style.transform = `rotateY(${-180 * f}deg)`;
     dom.back.classList.toggle('is-past-vertical', f > 0.5);
     dom.back.style.zIndex = f > 0 ? 100000 : 0;
-    dom.spine.hidden = f > 0.5;
+    dom.spine.hidden = f > 0.5 || t <= 0.5;
     dom.cover.style.transform = `rotateY(${angle}deg)`;
     const past = angle < -90;
     dom.cover.classList.toggle('is-past-vertical', past);
@@ -664,6 +682,12 @@
     dom.stage.addEventListener('click', onStageClick);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
+    // Safety nets: a sheet must never be left part-way between the stacks.
+    window.addEventListener('pointerup', endSheetDrag);
+    window.addEventListener('pointercancel', endSheetDrag);
+    window.addEventListener('blur', cancelDrag);
+    window.addEventListener('contextmenu', cancelDrag);
+    document.addEventListener('visibilitychange', cancelDrag);
   }
 
   init();
