@@ -3,8 +3,8 @@
   --stripe-dark: #8f6d3b;
   --stripe-light: #a3875c;
   --stripe-angle: 180deg;   /* horizontal ribs */
-  --stripe-pitch: 8px;
-  --pulp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .22' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .77 0 0 0 0 .65 0 0 0 0 .46 3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .50 0 0 0 0 .37 0 0 0 0 .20 0 3 0 0 -1.55'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3Crect width='480' height='480' filter='url(%23t)' opacity='.6'/%3E%3Cpath d='M41 67l5 3M212 38l1 5M388 121l7 9M96 203l11 1M301 254l3 7M447 309l-6 2M152 352l8 6M262 431l13 1M58 418l2 4M367 397l4-3' stroke='%236b4716' stroke-width='1.3' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E");
+  --stripe-pitch: 5px;
+  --pulp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .77 0 0 0 0 .65 0 0 0 0 .46 5 0 0 0 -2.45'/%3E%3C/filter%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .50 0 0 0 0 .37 0 0 0 0 .20 0 4 0 0 -2.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3Crect width='480' height='480' filter='url(%23t)' opacity='.6'/%3E%3Cpath d='M41 67l5 3M212 38l1 5M388 121l7 9M96 203l11 1M301 254l3 7M447 309l-6 2M152 352l8 6M262 431l13 1M58 418l2 4M367 397l4-3' stroke='%236b4716' stroke-width='.9' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E");
 
   --kraft: #b8946a;
   --kraft-ink: #3b2817;
@@ -46,9 +46,8 @@ html, body {
 .cover-material {
   background: repeating-linear-gradient(
     var(--stripe-angle),
-    var(--stripe-dark) 0,
-    var(--stripe-light) calc(var(--stripe-pitch) * .4),
-    var(--stripe-light) calc(var(--stripe-pitch) * .65),
+    var(--stripe-dark) 0 calc(var(--stripe-pitch) * .35),
+    var(--stripe-light) calc(var(--stripe-pitch) * .5) calc(var(--stripe-pitch) * .9),
     var(--stripe-dark) var(--stripe-pitch));
 }
 
@@ -58,7 +57,7 @@ html, body {
   position: absolute;
   inset: 0;
   background: var(--pulp);
-  opacity: .65;
+  opacity: .5;
   pointer-events: none;
   border-radius: inherit;
 }
@@ -82,6 +81,24 @@ html, body {
   inset: 0;
   border-radius: 2px 10px 10px 2px;
 }
+
+/* Rolled edge on every side, lit like the centre fold. */
+.bevel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(30 16 4 / .7),
+    inset 0 0 0 3px rgb(255 235 205 / .34),
+    inset 0 0 6px 4px rgb(255 235 205 / .16),
+    inset 0 0 14px 7px rgb(0 0 0 / .3),
+    inset 0 0 34px 8px rgb(0 0 0 / .16);
+}
+
+/* Inside faces that lie on the left: keep the rounded corners on the outer edge. */
+.front-cover .cover-inside,
+.back-cover .cover-outside { border-radius: 10px 2px 2px 10px; }
 
 .back-cover {
   z-index: 0;
@@ -135,7 +152,6 @@ html, body {
 .front-cover.is-blank,
 .back-cover.is-blank,
 .stage.is-turned { cursor: pointer; }
-.stage.is-turned .back-cover { cursor: default; }
 
 .cover-outside {
   display: grid;
@@ -147,13 +163,10 @@ html, body {
   position: relative;
   z-index: 1;
   margin: 0;
-  padding: .7em 1.6em;
-  background: var(--kraft) var(--grain);
-  background-blend-mode: soft-light;
   color: var(--kraft-ink);
   font: 400 clamp(1.5rem, 4.2vh, 3rem) / 1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: .06em;
-  box-shadow: 0 2px 6px rgb(0 0 0 / .4);
+  text-shadow: 0 1px 0 rgb(255 235 205 / .45);
 }
 
 /* ---------- Sheets ---------- */
@@ -165,6 +178,9 @@ html, body {
   left: 0;
   pointer-events: none;
 }
+
+/* Filled and blurred, so no hard edge can show when a sheet tilts off it. */
+.sheet-shadow { background: #000; }
 
 .sheet {
   background: var(--paper);

@@ -10,7 +10,8 @@
     sheetInset: 0.92,              // largest share of a page a sheet may fill
     lockDistance: 7,               // px before a drag direction is committed
     flickProjection: 0.3,          // seconds of release velocity to project
-    liftDegrees: 14,
+    liftDegrees: 38,
+    liftPerspective: 1400,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     spring: { stiffness: 170, damping: 24 },
   };
@@ -197,7 +198,7 @@
     const x = lerp(W / 2, -W / 2, p) - node.w / 2 + node.offset.x;
     const y = (H - node.h) / 2 + node.offset.y;
     node.el.style.transform =
-      `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg) perspective(2400px) rotateY(${angle}deg)`;
+      `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg) perspective(${CONFIG.liftPerspective}px) rotateY(${angle}deg)`;
 
     updateSheetShadow(index, { x, y, angle, lift: reducedMotion.matches ? 0 : lift });
   }
@@ -206,9 +207,9 @@
     const node = state.mounted.get(index);
     const squash = Math.cos((angle * Math.PI) / 180);
     node.shadow.style.transform =
-      `translate(${x}px, ${y + lift * 18}px) rotate(${node.offset.rotate}deg) scaleX(${squash})`;
-    node.shadow.style.boxShadow =
-      `0 ${3 + lift * 14}px ${10 + lift * 46}px ${lift * 8}px rgb(0 0 0 / ${0.42 - lift * 0.14})`;
+      `translate(${x}px, ${y + 3 + lift * 26}px) rotate(${node.offset.rotate}deg) scaleX(${squash})`;
+    node.shadow.style.filter = `blur(${4 + lift * 20}px)`;
+    node.shadow.style.opacity = 0.34 - lift * 0.1;
   }
 
   function announce() {
@@ -467,7 +468,19 @@
   }
 
   function openFolio() {
-    if (state.side === 'back' || state.phase === 'open' || state.phase === 'opening') return;
+    // Closed to the left: swing the back cover open again, all sheets on the left.
+    if (state.side === 'back') {
+      if (state.phase !== 'closed') return;
+      setPhase('opening');
+      dom.stage.focus({ preventScroll: true });
+      animateCover(0, () => {
+        state.side = 'front';
+        setPhase('open');
+        announce();
+      }, 'folded');
+      return;
+    }
+    if (state.phase === 'open' || state.phase === 'opening') return;
     clearTimeout(state.closeTimer);
     setPhase('opening');
     dom.stage.focus({ preventScroll: true });
@@ -565,7 +578,10 @@
     const activate = event.key === 'Enter' || event.key === ' ';
 
     if (state.side === 'back') {
-      if (forward || back || activate || event.key === 'Escape' || event.key === 'Home') {
+      if (back || activate) {
+        event.preventDefault();
+        openFolio();
+      } else if (forward || event.key === 'Escape' || event.key === 'Home') {
         event.preventDefault();
         flipFolio();
       }
@@ -599,9 +615,9 @@
   }
 
   function onBackCoverClick(event) {
-    if (state.phase !== 'open' || state.index !== state.works.length) return;
     event.stopPropagation();
-    closeFolio('back');
+    if (state.side === 'back') openFolio();
+    else if (state.phase === 'open' && state.index === state.works.length) closeFolio('back');
   }
 
   /* Closed to the left: the empty space on the right turns the folio back over. */
@@ -636,7 +652,7 @@
     dom.logotype.textContent = state.title;
     dom.cover.setAttribute('aria-label', `Open ${state.title}`);
     dom.stage.setAttribute('aria-label', state.title);
-    dom.back.setAttribute('aria-label', `Turn ${state.title} back to the front`);
+    dom.back.setAttribute('aria-label', `Reopen ${state.title} at the end`);
     dom.folio.hidden = false;
 
     measure();
