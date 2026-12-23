@@ -9,8 +9,9 @@
     closedScale: 0.78,
     sheetInset: 0.92,              // largest share of a page a sheet may fill
     lockDistance: 7,               // px before a drag direction is committed
-    commitDistance: 0.18,          // share of a page a slow drag must travel to turn
-    flickSpeed: 0.3,               // pages per second that counts as a flick
+    commitPx: 40,                  // a drag this long turns the sheet, however slow
+    flickPx: 12,                   // a quick gesture only needs this much
+    flickMs: 300,                  // "quick" means released within this time
     gutter: 0.09,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
     liftPerspective: 1900,        // px; smaller is more dramatic
@@ -310,8 +311,15 @@
     if (event.ctrlKey) return;                   // macOS context click: no pointerup follows
     cancelDrag();                                // never leave an older drag hanging
     let index = Number(event.currentTarget.dataset.index);
-    const caught = state.motion.has(index);      // grabbed mid-flight
-    if (!caught) index = index < state.index ? state.index - 1 : state.index;
+    // A sheet that has nearly landed isn't caught: the gesture goes to the next one.
+    const flying = state.motion.get(index);
+    const caught = !!flying && Math.abs(flying.p - restingP(index)) > 0.35;
+    if (!caught) {
+      const right = flying
+        ? event.clientX >= dom.back.getBoundingClientRect().left
+        : index >= state.index;
+      index = right ? state.index : state.index - 1;
+    }
     const node = state.mounted.get(index);
     if (!node) return;
     event.preventDefault();
@@ -328,6 +336,9 @@
       startX: event.clientX,
       startY: event.clientY,
       startP: motion.p,
+      startT: event.timeStamp,
+      reach: 0,          // furthest sideways travel, px
+      peak: 0,           // furthest travel towards the other pile, px
       locked: false,
       samples: [{ t: event.timeStamp, p: motion.p }],
     };
@@ -354,6 +365,8 @@
     if (p < 0) p = Math.max(p * 0.12, -0.06);
 
     motion.p = p;
+    drag.reach = Math.max(drag.reach, Math.abs(dx));
+    drag.peak = Math.max(drag.peak, (restingP(drag.index) ? dx : -dx));
     motion.tilt = lerp(motion.tilt, motion.dir, 0.35);
     drag.samples.push({ t: event.timeStamp, p });
     if (drag.samples.length > 8) drag.samples.shift();
@@ -388,12 +401,23 @@
   function endSheetDrag(event) {
     const drag = state.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (event.type === 'pointerup') updateSheetDrag(event);   // count the release point
     releaseDrag();
     const { index } = drag;
 
     if (event.type === 'pointercancel') return snapSheetBack(index);
 
-    if (!drag.locked) {                          // a tap or click
+    // Tapping or pushing a sheet that is still in flight means "and the next one".
+    const onwards = restingP(index) ? goForward : goBack;
+    const shaky = drag.reach < CONFIG.flickPx && !drag.strayed;
+    if (drag.caught && !drag.strayed) {
+      const push = (state.motion.get(index).p - drag.startP) * (restingP(index) ? 1 : -1) * state.metrics.W;
+      if (shaky || push > CONFIG.flickPx) {
+        snapSheetBack(index);                    // let it finish landing
+        return onwards();
+      }
+    }
+    if (!drag.locked || shaky) {                 // a tap or click
       if (drag.caught || drag.strayed) return snapSheetBack(index);
       return index === state.index ? goForward() : goBack();
     }
@@ -408,14 +432,12 @@
     }
 
     const wasLeft = restingP(index) === 1;
-    // Measured from the pile the sheet came from, towards the other one.
-    const towards = wasLeft ? -1 : 1;
-    const travelled = (p - restingP(index)) * towards;
-    const speed = v * towards;
-    // A flick decides when there is one; otherwise the distance travelled.
-    const turns = Math.abs(speed) > CONFIG.flickSpeed
-      ? speed > 0 && travelled > 0
-      : travelled > CONFIG.commitDistance;
+    // Distance towards the other pile decides; only a deliberate pull back cancels.
+    const travelled = (p - drag.startP) * (wasLeft ? -1 : 1) * state.metrics.W;
+    const pulledBack = drag.peak - travelled > Math.max(30, drag.peak * 0.4);
+    const quick = event.timeStamp - drag.startT < CONFIG.flickMs;
+    const turns = !pulledBack
+      && travelled > (quick ? CONFIG.flickPx : CONFIG.commitPx);
     const wantsLeft = turns !== wasLeft;
 
     if (wantsLeft !== wasLeft) settleSheetMove(index, wantsLeft, v);
