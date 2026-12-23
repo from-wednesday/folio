@@ -1,9 +1,10 @@
 :root {
   /* Cover material (inside and out) */
-  --stripe-dark: #5a3d27;
-  --stripe-light: #6d4c31;
-  --stripe-angle: 90deg;
-  --stripe-pitch: 14px;
+  --stripe-dark: #8f6d3b;
+  --stripe-light: #a3875c;
+  --stripe-angle: 180deg;   /* horizontal ribs */
+  --stripe-pitch: 8px;
+  --pulp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .22' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .77 0 0 0 0 .65 0 0 0 0 .46 3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .50 0 0 0 0 .37 0 0 0 0 .20 0 3 0 0 -1.55'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3Crect width='480' height='480' filter='url(%23t)' opacity='.6'/%3E%3Cpath d='M41 67l5 3M212 38l1 5M388 121l7 9M96 203l11 1M301 254l3 7M447 309l-6 2M152 352l8 6M262 431l13 1M58 418l2 4M367 397l4-3' stroke='%236b4716' stroke-width='1.3' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E");
 
   --kraft: #b8946a;
   --kraft-ink: #3b2817;
@@ -45,11 +46,23 @@ html, body {
 .cover-material {
   background: repeating-linear-gradient(
     var(--stripe-angle),
-    var(--stripe-dark) 0 calc(var(--stripe-pitch) / 2),
-    var(--stripe-light) calc(var(--stripe-pitch) / 2) var(--stripe-pitch));
+    var(--stripe-dark) 0,
+    var(--stripe-light) calc(var(--stripe-pitch) * .4),
+    var(--stripe-light) calc(var(--stripe-pitch) * .65),
+    var(--stripe-dark) var(--stripe-pitch));
 }
 
-/* Paper tooth: an overlay, kept out of the stripe maths. */
+/* Paper pulp, flecks and tooth: overlays, kept out of the stripe maths. */
+.cover-material::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pulp);
+  opacity: .65;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
 .cover-material::after,
 .sheet.is-missing::after {
   content: "";
