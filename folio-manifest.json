@@ -1,0 +1,23 @@
+{
+  "folio": {
+    "title": "from-wednesday"
+  },
+  "works": [
+    {
+      "sheet": 1,
+      "title": "Ram",
+      "width": 1600,
+      "height": 1097,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ram_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Ram.jpg"
+    },
+    {
+      "sheet": 2,
+      "title": "Saddle",
+      "width": 1088,
+      "height": 1600,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Saddle_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Saddle.jpg"
+    }
+  ]
+}

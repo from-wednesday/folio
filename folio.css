@@ -1,0 +1,210 @@
+:root {
+  /* Cover material (inside and out) */
+  --stripe-dark: #5a3d27;
+  --stripe-light: #6d4c31;
+  --stripe-angle: 90deg;
+  --stripe-pitch: 14px;
+
+  --kraft: #b8946a;
+  --kraft-ink: #3b2817;
+  --paper: #f3efe6;
+  --desk: #1d1915;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--desk);
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+  background: radial-gradient(ellipse at 55% 45%, #342c25, var(--desk) 75%);
+}
+
+/* ---------- Folio ---------- */
+
+/* Origin is the spine: the folio's left edge is x = 0 for every child. */
+.folio {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  perspective: 3200px;
+  perspective-origin: left center;
+}
+
+.cover-material {
+  background: repeating-linear-gradient(
+    var(--stripe-angle),
+    var(--stripe-dark) 0 calc(var(--stripe-pitch) / 2),
+    var(--stripe-light) calc(var(--stripe-pitch) / 2) var(--stripe-pitch));
+}
+
+/* Paper tooth: an overlay, kept out of the stripe maths. */
+.cover-material::after,
+.sheet.is-missing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: .14;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.back-cover,
+.front-cover,
+.cover-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 10px 10px 2px;
+}
+
+.back-cover {
+  z-index: 0;
+  box-shadow: 0 24px 60px rgb(0 0 0 / .5);
+  transform-origin: left center;
+  outline: none;
+}
+
+.back-cover .cover-inside { visibility: visible; transform: none; }
+.back-cover .cover-outside { visibility: hidden; transform: scaleX(-1); }
+.back-cover.is-past-vertical .cover-inside { visibility: hidden; }
+.back-cover.is-past-vertical .cover-outside { visibility: visible; }
+.back-cover:focus-visible .cover-outside { box-shadow: 0 0 0 3px var(--paper); }
+
+/* Centre fold down the spine seam. */
+.spine {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: -22px;
+  width: 44px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent,
+    rgb(0 0 0 / .22) 38%,
+    rgb(0 0 0 / .5) 49%,
+    rgb(255 235 205 / .18) 52%,
+    rgb(0 0 0 / .2) 62%,
+    transparent);
+}
+
+.front-cover {
+  transform-origin: left center;
+  cursor: pointer;
+  outline: none;
+}
+
+.front-cover:focus-visible .cover-outside {
+  box-shadow: 0 0 0 3px var(--paper), 0 24px 60px rgb(0 0 0 / .5);
+}
+
+.cover-inside {
+  visibility: hidden;
+  transform: scaleX(-1);
+}
+
+.front-cover.is-past-vertical { cursor: default; }
+.front-cover.is-past-vertical .cover-inside { visibility: visible; }
+.front-cover.is-past-vertical .cover-outside { visibility: hidden; }
+.front-cover.is-blank,
+.back-cover.is-blank,
+.stage.is-turned { cursor: pointer; }
+.stage.is-turned .back-cover { cursor: default; }
+
+.cover-outside {
+  display: grid;
+  place-items: center;
+  box-shadow: inset 14px 0 18px -12px rgb(0 0 0 / .6);
+}
+
+.logotype {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: .7em 1.6em;
+  background: var(--kraft) var(--grain);
+  background-blend-mode: soft-light;
+  color: var(--kraft-ink);
+  font: 400 clamp(1.5rem, 4.2vh, 3rem) / 1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: .06em;
+  box-shadow: 0 2px 6px rgb(0 0 0 / .4);
+}
+
+/* ---------- Sheets ---------- */
+
+.sheet,
+.sheet-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.sheet {
+  background: var(--paper);
+  border-radius: 1px;
+}
+
+.sheet.is-interactive {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.sheet.is-dragging { cursor: grabbing; }
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sheet.is-missing {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: var(--kraft);
+  color: var(--kraft-ink);
+  font: italic clamp(1.1rem, 2.6vh, 1.8rem) Georgia, serif;
+  text-align: center;
+}
+
+/* ---------- Utility ---------- */
+
+.notice {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 1.5rem 2rem;
+  background: #b8946a;
+  color: #3b2817;
+  font: 1rem Georgia, serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

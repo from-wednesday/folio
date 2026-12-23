@@ -1,0 +1,654 @@
+/* Folio v1. Vanilla JS, no dependencies, no telemetry. */
+(() => {
+  'use strict';
+
+  const CONFIG = {
+    manifestUrl: './folio.json',   // override with ?manifest=<url>
+    window: 2,                     // sheets mounted either side of the active one
+    pageRatio: 1.2,                // page width / height, suits both orientations
+    closedScale: 0.78,
+    sheetInset: 0.92,              // largest share of a page a sheet may fill
+    lockDistance: 7,               // px before a drag direction is committed
+    flickProjection: 0.3,          // seconds of release velocity to project
+    liftDegrees: 14,
+    openDuration: 950,             // ms
+    spring: { stiffness: 170, damping: 24 },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    stage: $('stage'), folio: $('folio'), sheets: $('sheets'), cover: $('cover'),
+    back: $('back'), spine: $('spine'),
+    logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
+  };
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const state = {
+    title: '',
+    works: [],
+    index: 0,            // top of the right stack (0 to works.length); lower indexes are on the left
+    side: 'front',       // which cover faces up when closed
+    folded: 0,           // 1 = back cover shut over to the left
+    phase: 'closed',     // closed | opening | open | closing
+    openness: 0,         // 0 = closed, 1 = open
+    mounted: new Map(),  // index -> { el, shadow, w, h, offset }
+    motion: new Map(),   // index -> { p, v, dir, tilt, raf }  (p: 0 right, 1 left)
+    failed: new Set(),
+    drag: null,
+    coverRaf: 0,
+    closeTimer: 0,
+    metrics: null,
+  };
+
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const restingP = (i) => (i < state.index ? 1 : 0);
+
+  /* ---------- Manifest ---------- */
+
+  async function loadFolioManifest(url) {
+    const target = url
+      || new URLSearchParams(location.search).get('manifest')
+      || CONFIG.manifestUrl;
+    const response = await fetch(target);
+    if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
+    const data = await response.json();
+
+    const list = data.works;
+    if (!Array.isArray(list) || list.length === 0) throw new Error('Manifest has no works');
+
+    const works = list
+      .map((raw, i) => ({
+        sheet: Number.isInteger(raw.sheet) ? raw.sheet : i + 1,
+        title: String(raw.title || ''),
+        width: raw.width > 0 ? raw.width : 1131,
+        height: raw.height > 0 ? raw.height : 1600,
+        previewSource: raw.previewSource || null,
+        loupeSource: raw.loupeSource || null,   // v2: fetch on demand only
+        specularMask: raw.specularMask || null,
+      }))
+      .sort((a, b) => a.sheet - b.sheet);
+
+    return { title: String((data.folio && data.folio.title) || ''), works };
+  }
+
+  /* ---------- Geometry ---------- */
+
+  function measure() {
+    const vw = dom.stage.clientWidth;
+    const vh = dom.stage.clientHeight;
+    const H = vh;
+    const W = Math.round(Math.min(vw * 0.82, H * CONFIG.pageRatio));
+    // Right page stays on screen; left page runs off the viewport edge.
+    const spineX = Math.min(Math.max(vw - W - 24, vw * 0.06), W * 0.5);
+    state.metrics = { vw, vh, W, H, spineX };
+    dom.folio.style.width = `${W}px`;
+    dom.folio.style.height = `${H}px`;
+  }
+
+  function computePageOffsets(sheet) {
+    const noise = (salt) => {
+      const n = Math.sin(sheet * 12.9898 + salt * 78.233) * 43758.5453;
+      return (n - Math.floor(n)) * 2 - 1;   // -1 to 1
+    };
+    return { x: noise(1) * 7, y: noise(2) * 5, rotate: noise(3) * 0.8 };
+  }
+
+  function sizeSheet(index) {
+    const node = state.mounted.get(index);
+    const item = state.works[index];
+    const { W, H } = state.metrics;
+    const scale = Math.min((W * CONFIG.sheetInset) / item.width, (H * CONFIG.sheetInset) / item.height);
+    node.w = item.width * scale;
+    node.h = item.height * scale;
+    for (const el of [node.el, node.shadow]) {
+      el.style.width = `${node.w}px`;
+      el.style.height = `${node.h}px`;
+    }
+  }
+
+  /* ---------- Mounting and layout ---------- */
+
+  function showPlaceholder(el, title) {
+    el.classList.add('is-missing');
+    el.textContent = title;
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', title);
+  }
+
+  function mountSheet(index) {
+    const item = state.works[index];
+    const el = document.createElement('div');
+    const shadow = document.createElement('div');
+    el.className = 'sheet';
+    shadow.className = 'sheet-shadow';
+    shadow.setAttribute('aria-hidden', 'true');
+    el.dataset.index = index;
+
+    if (!item.previewSource || state.failed.has(index)) {
+      showPlaceholder(el, item.title);
+    } else {
+      const img = new Image();
+      img.alt = item.title;
+      img.draggable = false;
+      img.decoding = 'async';
+      img.addEventListener('error', () => {
+        state.failed.add(index);
+        showPlaceholder(el, item.title);
+      });
+      img.src = item.previewSource;
+      el.append(img);
+    }
+
+    el.addEventListener('pointerdown', beginSheetDrag);
+    el.addEventListener('pointermove', updateSheetDrag);
+    el.addEventListener('pointerup', endSheetDrag);
+    el.addEventListener('pointercancel', endSheetDrag);
+
+    dom.sheets.append(shadow, el);
+    state.mounted.set(index, { el, shadow, w: 0, h: 0, offset: computePageOffsets(item.sheet) });
+    sizeSheet(index);
+  }
+
+  function unmountSheet(index) {
+    const node = state.mounted.get(index);
+    node.el.remove();
+    node.shadow.remove();
+    state.mounted.delete(index);
+  }
+
+  function syncFolioLayout() {
+    const n = state.works.length;
+    dom.cover.classList.toggle('is-blank', state.phase === 'open' && state.index === 0);
+    dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
+    const wanted = new Set(state.motion.keys());
+    const first = Math.max(0, state.index - CONFIG.window);
+    const last = Math.min(n - 1, state.index + CONFIG.window);
+    for (let i = first; i <= last; i++) wanted.add(i);
+
+    for (const i of [...state.mounted.keys()]) if (!wanted.has(i)) unmountSheet(i);
+    for (const i of wanted) if (!state.mounted.has(i)) mountSheet(i);
+
+    for (const [i, node] of state.mounted) {
+      const motion = state.motion.get(i);
+      const onLeft = motion ? motion.dir > 0 : i < state.index;
+      let z = 10 + 2 * (onLeft ? i : n - i);
+      if (motion) z += 4 * n;
+      if (state.drag && state.drag.index === i) z += 4 * n;
+      node.el.style.zIndex = z + 1;
+      node.shadow.style.zIndex = z;
+
+      const top = i === state.index || i === state.index - 1;
+      node.el.classList.toggle('is-interactive', state.phase === 'open' && top);
+      node.el.setAttribute('aria-hidden', String(i !== state.index));
+      renderSheet(i);
+    }
+  }
+
+  function renderSheet(index) {
+    const node = state.mounted.get(index);
+    if (!node) return;
+    const motion = state.motion.get(index);
+    const p = motion ? motion.p : restingP(index);
+    const { W, H } = state.metrics;
+    const lift = Math.sin(Math.PI * clamp(p, 0, 1));
+    const angle = motion && !reducedMotion.matches ? -motion.tilt * lift * CONFIG.liftDegrees : 0;
+
+    const x = lerp(W / 2, -W / 2, p) - node.w / 2 + node.offset.x;
+    const y = (H - node.h) / 2 + node.offset.y;
+    node.el.style.transform =
+      `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg) perspective(2400px) rotateY(${angle}deg)`;
+
+    updateSheetShadow(index, { x, y, angle, lift: reducedMotion.matches ? 0 : lift });
+  }
+
+  function updateSheetShadow(index, { x, y, angle, lift }) {
+    const node = state.mounted.get(index);
+    const squash = Math.cos((angle * Math.PI) / 180);
+    node.shadow.style.transform =
+      `translate(${x}px, ${y + lift * 18}px) rotate(${node.offset.rotate}deg) scaleX(${squash})`;
+    node.shadow.style.boxShadow =
+      `0 ${3 + lift * 14}px ${10 + lift * 46}px ${lift * 8}px rgb(0 0 0 / ${0.42 - lift * 0.14})`;
+  }
+
+  function announce() {
+    const work = state.works[state.index];
+    dom.announcer.textContent = work
+      ? `Sheet ${state.index + 1} of ${state.works.length}: ${work.title}`
+      : 'End of folio';
+  }
+
+  /* ---------- Sheet motion ---------- */
+
+  function getMotion(index) {
+    let motion = state.motion.get(index);
+    if (!motion) {
+      const p = restingP(index);
+      motion = { p, v: 0, dir: p ? -1 : 1, tilt: p ? -1 : 1, raf: 0 };
+      state.motion.set(index, motion);
+    }
+    cancelAnimationFrame(motion.raf);
+    return motion;
+  }
+
+  function finishMotion(index) {
+    state.motion.delete(index);
+    syncFolioLayout();
+  }
+
+  function runSpring(index, target) {
+    const motion = state.motion.get(index);
+
+    if (reducedMotion.matches) {
+      finishMotion(index);
+      const node = state.mounted.get(index);
+      if (node) node.el.animate([{ opacity: 0.3 }, { opacity: 1 }], 160);
+      return;
+    }
+
+    let previous = performance.now();
+    const step = (now) => {
+      let remaining = clamp((now - previous) / 1000, 0, 0.064);
+      previous = now;
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 1 / 240);
+        const { stiffness, damping } = CONFIG.spring;
+        motion.v += (-stiffness * (motion.p - target) - damping * motion.v) * dt;
+        motion.p += motion.v * dt;
+        remaining -= dt;
+      }
+      motion.tilt = lerp(motion.tilt, motion.dir, 0.2);
+
+      if (Math.abs(motion.p - target) < 0.001 && Math.abs(motion.v) < 0.01) {
+        finishMotion(index);
+        return;
+      }
+      renderSheet(index);
+      motion.raf = requestAnimationFrame(step);
+    };
+    motion.raf = requestAnimationFrame(step);
+  }
+
+  /* The single commit path for keyboard, click and drag. */
+  function settleSheetMove(index, toLeft, velocity = 0) {
+    const motion = getMotion(index);
+    motion.v = velocity;
+    motion.dir = toLeft ? 1 : -1;
+    state.index = clamp(toLeft ? index + 1 : index, 0, state.works.length);
+    syncFolioLayout();
+    announce();
+    runSpring(index, restingP(index));
+  }
+
+  function snapSheetBack(index, velocity = 0) {
+    const motion = getMotion(index);
+    const target = restingP(index);
+    motion.v = velocity;
+    if (Math.abs(target - motion.p) > 0.01) motion.dir = target > motion.p ? 1 : -1;
+    syncFolioLayout();
+    runSpring(index, target);
+  }
+
+  function goForward() {
+    if (state.index < state.works.length) settleSheetMove(state.index, true);
+  }
+
+  function goBack() {
+    if (state.index > 0) settleSheetMove(state.index - 1, false);
+    else snapSheetBack(0, -0.45);
+  }
+
+  /* ---------- Drag ---------- */
+
+  function beginSheetDrag(event) {
+    if (state.phase !== 'open' || state.drag || event.button !== 0 || !event.isPrimary) return;
+    const index = Number(event.currentTarget.dataset.index);
+    const caught = state.motion.has(index);      // grabbed mid-flight
+    if (!caught && index !== state.index && index !== state.index - 1) return;
+    event.preventDefault();
+    dom.stage.focus({ preventScroll: true });
+
+    const motion = getMotion(index);             // cancels any running spring
+    motion.v = 0;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.classList.add('is-dragging');
+
+    state.drag = {
+      index, caught,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startP: motion.p,
+      locked: false,
+      samples: [{ t: event.timeStamp, p: motion.p }],
+    };
+    syncFolioLayout();
+  }
+
+  function updateSheetDrag(event) {
+    const drag = state.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+
+    if (!drag.locked) {
+      if (Math.hypot(dx, dy) < CONFIG.lockDistance) return;
+      if (Math.abs(dy) > Math.abs(dx)) {         // vertical gesture: not a page drag
+        releaseDrag();
+        snapSheetBack(drag.index);
+        return;
+      }
+      drag.locked = true;
+      state.motion.get(drag.index).dir = dx < 0 ? 1 : -1;
+    }
+
+    const motion = state.motion.get(drag.index);
+    let p = drag.startP - dx / state.metrics.W;
+    if (p > 1) p = 1 + Math.min((p - 1) * 0.12, 0.06);
+    if (p < 0) p = Math.max(p * 0.12, -0.06);
+
+    motion.p = p;
+    motion.tilt = lerp(motion.tilt, motion.dir, 0.35);
+    drag.samples.push({ t: event.timeStamp, p });
+    if (drag.samples.length > 8) drag.samples.shift();
+    renderSheet(drag.index);
+  }
+
+  function releaseDrag() {
+    const drag = state.drag;
+    state.drag = null;
+    const node = state.mounted.get(drag.index);
+    if (node) {
+      node.el.classList.remove('is-dragging');
+      if (node.el.hasPointerCapture(drag.pointerId)) node.el.releasePointerCapture(drag.pointerId);
+    }
+  }
+
+  function endSheetDrag(event) {
+    const drag = state.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    releaseDrag();
+    const { index } = drag;
+
+    if (event.type === 'pointercancel') return snapSheetBack(index);
+
+    if (!drag.locked) {                          // a tap or click
+      if (drag.caught) return snapSheetBack(index);
+      return index === state.index ? goForward() : goBack();
+    }
+
+    const p = state.motion.get(index).p;
+    const recent = drag.samples.filter((s) => event.timeStamp - s.t < 100);
+    let v = 0;
+    if (recent.length > 1) {
+      const a = recent[0];
+      const b = recent[recent.length - 1];
+      if (b.t > a.t) v = clamp(((b.p - a.p) / (b.t - a.t)) * 1000, -6, 6);
+    }
+
+    const projected = p + v * CONFIG.flickProjection;
+    const wasLeft = restingP(index) === 1;
+    // A flick decides when there is one; otherwise position against the spine.
+    const wantsLeft = (Math.abs(v) > 0.5 ? projected : p) > 0.5;
+
+    if (wantsLeft !== wasLeft) settleSheetMove(index, wantsLeft, v);
+    else snapSheetBack(index, v);
+  }
+
+  /* ---------- Cover ---------- */
+
+  function renderCover(turn = null) {
+    const t = state.openness;
+    const { vw, vh, W, H, spineX } = state.metrics;
+    const s0 = Math.min(CONFIG.closedScale, (vw * 0.84) / W);
+    const f = state.folded;
+    const sb = Math.min(CONFIG.closedScale, (vw * 0.6) / W);   // leaves the right side empty
+    const scale = lerp(lerp(s0, 1, t), sb, f);
+    const x = lerp(lerp((vw - W * s0) / 2, spineX, t), vw * 0.08 + W * sb, f);
+    const y = lerp(lerp((vh - H * s0) / 2, 0, t), (vh - H * sb) / 2, f);
+    const angle = -180 * t;
+
+    if (turn) {
+      // Turn the whole closed folio over about its own centre.
+      const left = f > 0.5 ? -W * scale : 0;
+      const half = (W * scale) / 2;
+      const cx = lerp(x + left + half, turn.toX, turn.shift);
+      dom.folio.style.transform =
+        `translate(${cx}px, ${y + (H * scale) / 2}px) perspective(2400px) rotateY(${turn.angle}deg) ` +
+        `translate(${-half - left}px, ${(-H * scale) / 2}px) scale(${scale})`;
+    } else {
+      dom.folio.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+    dom.back.style.transform = `rotateY(${-180 * f}deg)`;
+    dom.back.classList.toggle('is-past-vertical', f > 0.5);
+    dom.back.style.zIndex = f > 0 ? 100000 : 0;
+    dom.spine.hidden = f > 0.5;
+    dom.cover.style.transform = `rotateY(${angle}deg)`;
+    const past = angle < -90;
+    dom.cover.classList.toggle('is-past-vertical', past);
+    dom.cover.style.zIndex = past ? 1 : 100000;
+  }
+
+  function setPhase(phase) {
+    state.phase = phase;
+    const closed = phase === 'closed';
+    const front = closed && state.side === 'front';
+    const turned = closed && state.side === 'back';
+    dom.cover.tabIndex = front ? 0 : -1;
+    dom.cover.setAttribute('aria-hidden', String(!front));
+    dom.back.tabIndex = turned ? 0 : -1;
+    dom.back.setAttribute('aria-hidden', String(!turned));
+    dom.stage.classList.toggle('is-turned', turned);
+    dom.sheets.inert = closed;
+    syncFolioLayout();
+  }
+
+  function animateCover(target, done, key = 'openness') {
+    cancelAnimationFrame(state.coverRaf);
+    if (reducedMotion.matches) {
+      state[key] = target;
+      renderCover();
+      dom.folio.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      done();
+      return;
+    }
+    const from = state[key];
+    const duration = CONFIG.openDuration * Math.abs(target - from) || 1;
+    const start = performance.now();
+    const step = (now) => {
+      const k = clamp((now - start) / duration, 0, 1);
+      const eased = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      state[key] = lerp(from, target, eased);
+      renderCover();
+      if (k < 1) state.coverRaf = requestAnimationFrame(step);
+      else done();
+    };
+    state.coverRaf = requestAnimationFrame(step);
+  }
+
+  function openFolio() {
+    if (state.side === 'back' || state.phase === 'open' || state.phase === 'opening') return;
+    clearTimeout(state.closeTimer);
+    setPhase('opening');
+    dom.stage.focus({ preventScroll: true });
+    animateCover(1, () => {
+      setPhase('open');
+      announce();
+    });
+  }
+
+  function closeFolio(side = 'front') {
+    if (state.phase === 'closed' || state.phase === 'closing') return;
+    cancelAnimationFrame(state.coverRaf);
+    if (state.drag) releaseDrag();
+
+    // End of the folio: the back cover shuts over to the left.
+    if (side === 'back' && state.phase === 'open' && state.index === state.works.length) {
+      state.side = 'back';
+      setPhase('closing');
+      animateCover(1, () => {
+        setPhase('closed');
+        dom.announcer.textContent = 'Folio closed, back cover facing up';
+        dom.back.focus({ preventScroll: true });
+      }, 'folded');
+      return;
+    }
+
+    // Send everything on the left (and anything mid-flight) back to the right.
+    const moving = new Set(state.motion.keys());
+    for (const i of state.mounted.keys()) if (i < state.index) moving.add(i);
+    for (const i of moving) getMotion(i);        // read positions before the index resets
+    state.index = 0;
+    setPhase('closing');
+    for (const i of moving) snapSheetBack(i);
+
+    const delay = moving.size && !reducedMotion.matches ? 420 : 0;
+    state.closeTimer = setTimeout(() => {
+      animateCover(0, () => {
+        for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
+        state.motion.clear();
+        setPhase('closed');
+        dom.announcer.textContent = 'Folio closed';
+        dom.cover.focus({ preventScroll: true });
+      });
+    }, delay);
+  }
+
+  /* Flip the folio back to the landing view, from sheet 1. */
+  function flipFolio() {
+    if (state.side !== 'back') return closeFolio();
+    if (state.phase !== 'closed') return;
+
+    const land = () => {
+      for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
+      state.motion.clear();
+      Object.assign(state, { index: 0, side: 'front', openness: 0, folded: 0 });
+      setPhase('closing');
+    };
+    const finish = () => {
+      setPhase('closed');
+      renderCover();
+      dom.announcer.textContent = 'Folio closed';
+      dom.cover.focus({ preventScroll: true });
+    };
+
+    if (reducedMotion.matches) {
+      land();
+      finish();
+      dom.folio.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      return;
+    }
+
+    setPhase('closing');
+    const start = performance.now();
+    const step = (now) => {
+      const k = clamp((now - start) / CONFIG.openDuration, 0, 1);
+      const toX = state.metrics.vw / 2;
+      if (k < 0.5) {
+        renderCover({ angle: k * 180, toX, shift: k });
+      } else {
+        if (state.side === 'back') land();
+        renderCover({ angle: (k - 1) * 180, toX, shift: k });
+      }
+      if (k < 1) state.coverRaf = requestAnimationFrame(step);
+      else finish();
+    };
+    state.coverRaf = requestAnimationFrame(step);
+  }
+
+  /* ---------- Input ---------- */
+
+  function onKeyDown(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey || state.drag) return;
+    const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+    const back = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+    const activate = event.key === 'Enter' || event.key === ' ';
+
+    if (state.side === 'back') {
+      if (forward || back || activate || event.key === 'Escape' || event.key === 'Home') {
+        event.preventDefault();
+        flipFolio();
+      }
+      return;
+    }
+    if (state.phase === 'closed' || state.phase === 'closing') {
+      if (forward || activate) {
+        event.preventDefault();
+        openFolio();
+      }
+      return;
+    }
+    if (event.key === 'Escape') {
+      return closeFolio(state.index === state.works.length ? 'back' : 'front');
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      return closeFolio();
+    }
+    if (forward || back) {
+      event.preventDefault();
+      if (state.phase === 'open' && !event.repeat) forward ? goForward() : goBack();
+    }
+  }
+
+  /* A side is blank when no sheet is on it; tapping it shuts the folio to the other side. */
+  function onFrontCoverClick(event) {
+    event.stopPropagation();
+    if (state.phase === 'closed') openFolio();
+    else if (state.phase === 'open' && state.index === 0) closeFolio('front');
+  }
+
+  function onBackCoverClick(event) {
+    if (state.phase !== 'open' || state.index !== state.works.length) return;
+    event.stopPropagation();
+    closeFolio('back');
+  }
+
+  /* Closed to the left: the empty space on the right turns the folio back over. */
+  function onStageClick(event) {
+    if (state.side !== 'back' || state.phase !== 'closed') return;
+    const spine = dom.back.getBoundingClientRect().right;
+    if (event.clientX > spine) flipFolio();
+  }
+
+  function onResize() {
+    measure();
+    for (const i of state.mounted.keys()) sizeSheet(i);
+    renderCover();
+    syncFolioLayout();
+  }
+
+  /* ---------- Start ---------- */
+
+  async function init() {
+    try {
+      const { title, works } = await loadFolioManifest();
+      state.title = title;
+      state.works = works;
+    } catch (error) {
+      console.error(error);
+      dom.notice.textContent = 'The folio could not be loaded. Please refresh to try again.';
+      dom.notice.hidden = false;
+      return;
+    }
+
+    document.title = state.title;
+    dom.logotype.textContent = state.title;
+    dom.cover.setAttribute('aria-label', `Open ${state.title}`);
+    dom.stage.setAttribute('aria-label', state.title);
+    dom.back.setAttribute('aria-label', `Turn ${state.title} back to the front`);
+    dom.folio.hidden = false;
+
+    measure();
+    setPhase('closed');
+    renderCover();
+
+    dom.cover.addEventListener('click', onFrontCoverClick);
+    dom.back.addEventListener('click', onBackCoverClick);
+    dom.stage.addEventListener('click', onStageClick);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+  }
+
+  init();
+})();
