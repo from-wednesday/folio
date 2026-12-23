@@ -9,7 +9,9 @@
     closedScale: 0.78,
     sheetInset: 0.92,              // largest share of a page a sheet may fill
     lockDistance: 7,               // px before a drag direction is committed
-    flickProjection: 0.3,          // seconds of release velocity to project
+    commitDistance: 0.18,          // share of a page a slow drag must travel to turn
+    flickSpeed: 0.3,               // pages per second that counts as a flick
+    gutter: 0.09,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
@@ -80,8 +82,9 @@
     const vh = dom.stage.clientHeight;
     const H = vh;
     const W = Math.round(Math.min(vw * 0.82, H * CONFIG.pageRatio));
-    // Right page stays on screen; left page runs off the viewport edge.
-    const spineX = Math.min(Math.max(vw - W - 24, vw * 0.06), W * 0.5);
+    // Narrow: right page keeps a gutter and the left page runs off screen.
+    // Wide: once both margins would match, the whole folio stays centred.
+    const spineX = Math.min(vw - W * (1 + CONFIG.gutter), vw / 2);
     state.metrics = { vw, vh, W, H, spineX };
     dom.folio.style.width = `${W}px`;
     dom.folio.style.height = `${H}px`;
@@ -334,17 +337,13 @@
   function updateSheetDrag(event) {
     const drag = state.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    if (event.buttons === 0) return endSheetDrag(event);   // released without a pointerup
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
 
     if (!drag.locked) {
-      if (Math.hypot(dx, dy) < CONFIG.lockDistance) return;
-      if (Math.abs(dy) > Math.abs(dx)) {         // vertical gesture: not a page drag
-        releaseDrag();
-        snapSheetBack(drag.index);
-        return;
-      }
+      if (Math.abs(dy) > 30) drag.strayed = true;   // not a tap any more
+      // Lock on sideways travel only, so a wobbly start doesn't lose the gesture.
+      if (Math.abs(dx) < CONFIG.lockDistance) return;
       drag.locked = true;
       state.motion.get(drag.index).dir = dx < 0 ? 1 : -1;
     }
@@ -380,7 +379,10 @@
   }
 
   function onLostCapture(event) {
-    if (state.drag && Number(event.currentTarget.dataset.index) === state.drag.index) cancelDrag();
+    const lost = state.drag;
+    if (!lost || Number(event.currentTarget.dataset.index) !== lost.index) return;
+    // Wait a tick: a normal release must be judged by pointerup, not cancelled here.
+    setTimeout(() => { if (state.drag === lost) cancelDrag(); }, 0);
   }
 
   function endSheetDrag(event) {
@@ -392,7 +394,7 @@
     if (event.type === 'pointercancel') return snapSheetBack(index);
 
     if (!drag.locked) {                          // a tap or click
-      if (drag.caught) return snapSheetBack(index);
+      if (drag.caught || drag.strayed) return snapSheetBack(index);
       return index === state.index ? goForward() : goBack();
     }
 
@@ -405,10 +407,16 @@
       if (b.t > a.t) v = clamp(((b.p - a.p) / (b.t - a.t)) * 1000, -6, 6);
     }
 
-    const projected = p + v * CONFIG.flickProjection;
     const wasLeft = restingP(index) === 1;
-    // A flick decides when there is one; otherwise position against the spine.
-    const wantsLeft = (Math.abs(v) > 0.5 ? projected : p) > 0.5;
+    // Measured from the pile the sheet came from, towards the other one.
+    const towards = wasLeft ? -1 : 1;
+    const travelled = (p - restingP(index)) * towards;
+    const speed = v * towards;
+    // A flick decides when there is one; otherwise the distance travelled.
+    const turns = Math.abs(speed) > CONFIG.flickSpeed
+      ? speed > 0 && travelled > 0
+      : travelled > CONFIG.commitDistance;
+    const wantsLeft = turns !== wasLeft;
 
     if (wantsLeft !== wasLeft) settleSheetMove(index, wantsLeft, v);
     else snapSheetBack(index, v);
@@ -423,7 +431,7 @@
     const f = state.folded;
     const sb = Math.min(CONFIG.closedScale, (vw * 0.6) / W);   // leaves the right side empty
     const scale = lerp(lerp(s0, 1, t), sb, f);
-    const x = lerp(lerp((vw - W * s0) / 2, spineX, t), vw * 0.08 + W * sb, f);
+    const x = lerp(lerp((vw - W * s0) / 2, spineX, t), Math.max(vw * 0.08 + W * sb, vw / 2), f);
     const y = lerp(lerp((vh - H * s0) / 2, 0, t), (vh - H * sb) / 2, f);
     const angle = -180 * t;
 
