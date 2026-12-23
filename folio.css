@@ -232,6 +232,20 @@ html, body {
 .sheet {
   background: var(--paper);
   border-radius: 1px;
+  box-shadow: 0 0 1px rgb(40 25 5 / .35);   /* keeps edges distinct deep in a pile */
+}
+
+/* Depth shading, over blanks and images alike. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(70 52 25);
+  opacity: var(--shade, 0);
+  transition: opacity .35s;
+  pointer-events: none;
+  border-radius: inherit;
 }
 
 .sheet.is-interactive {

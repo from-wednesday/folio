@@ -4,7 +4,10 @@
 
   const CONFIG = {
     manifestUrl: './folio.json',   // override with ?manifest=<url>
-    window: 2,                     // sheets mounted either side of the active one
+    window: 2,                     // sheets with images either side of the active one
+    shadeSteps: 8,                 // depth at which a pile stops getting darker
+    shadeMax: 0.16,                // darkness at that depth
+    shadowDepth: 3,                // sheets per pile that cast a shadow
     pageRatio: 1.2,                // page width / height, suits both orientations
     closedScale: 0.78,
     sheetInset: 0.92,              // largest share of a page a sheet may fill
@@ -121,6 +124,7 @@
     el.setAttribute('aria-label', title);
   }
 
+  /* Every sheet exists as a blank of the right size; only those near the top carry an image. */
   function mountSheet(index) {
     const item = state.works[index];
     const el = document.createElement('div');
@@ -130,21 +134,6 @@
     shadow.setAttribute('aria-hidden', 'true');
     el.dataset.index = index;
 
-    if (!item.previewSource || state.failed.has(index)) {
-      showPlaceholder(el, item.title);
-    } else {
-      const img = new Image();
-      img.alt = item.title;
-      img.draggable = false;
-      img.decoding = 'async';
-      img.addEventListener('error', () => {
-        state.failed.add(index);
-        showPlaceholder(el, item.title);
-      });
-      img.src = item.previewSource;
-      el.append(img);
-    }
-
     el.addEventListener('pointerdown', beginSheetDrag);
     el.addEventListener('pointermove', updateSheetDrag);
     el.addEventListener('pointerup', endSheetDrag);
@@ -152,37 +141,65 @@
     el.addEventListener('lostpointercapture', onLostCapture);
 
     dom.sheets.append(shadow, el);
-    state.mounted.set(index, { el, shadow, w: 0, h: 0, offset: computePageOffsets(item.sheet) });
+    state.mounted.set(index, { el, shadow, w: 0, h: 0, loaded: false, offset: computePageOffsets(item.sheet) });
     sizeSheet(index);
   }
 
-  function unmountSheet(index) {
+  function loadSheet(index) {
     const node = state.mounted.get(index);
-    node.el.remove();
-    node.shadow.remove();
-    state.mounted.delete(index);
+    const item = state.works[index];
+    node.loaded = true;
+    if (!item.previewSource || state.failed.has(index)) {
+      showPlaceholder(node.el, item.title);
+      return;
+    }
+    const img = new Image();
+    img.alt = item.title;
+    img.draggable = false;
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      if (!img.isConnected) return;              // already unloaded
+      state.failed.add(index);
+      showPlaceholder(node.el, item.title);
+    });
+    img.src = item.previewSource;
+    node.el.append(img);
+  }
+
+  function unloadSheet(index) {
+    const node = state.mounted.get(index);
+    node.loaded = false;
+    node.el.textContent = '';
+    node.el.classList.remove('is-missing');
+    node.el.removeAttribute('role');
+    node.el.removeAttribute('aria-label');
   }
 
   function syncFolioLayout() {
     const n = state.works.length;
     dom.cover.classList.toggle('is-blank', state.phase === 'open' && state.index === 0);
     dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
-    const wanted = new Set(state.motion.keys());
-    const first = Math.max(0, state.index - CONFIG.window);
-    const last = Math.min(n - 1, state.index + CONFIG.window);
-    for (let i = first; i <= last; i++) wanted.add(i);
-
-    for (const i of [...state.mounted.keys()]) if (!wanted.has(i)) unmountSheet(i);
-    for (const i of wanted) if (!state.mounted.has(i)) mountSheet(i);
+    for (let i = 0; i < n; i++) if (!state.mounted.has(i)) mountSheet(i);
 
     for (const [i, node] of state.mounted) {
       const motion = state.motion.get(i);
+      // Load around the active sheet. A sheet in flight keeps its image but never fetches one.
+      const near = Math.abs(i - state.index) <= CONFIG.window;
+      if (near && !node.loaded) loadSheet(i);
+      else if (!near && !motion && node.loaded) unloadSheet(i);
+
       const onLeft = motion ? motion.dir > 0 : i < state.index;
       let z = 10 + 2 * (onLeft ? i : n - i);
       if (motion) z += 4 * n;
       if (state.drag && state.drag.index === i) z += 4 * n;
       node.el.style.zIndex = z + 1;
       node.shadow.style.zIndex = z;
+
+      // Depth below the top of its pile: darker the further down, up to a limit.
+      const depth = motion ? 0 : i < state.index ? state.index - 1 - i : i - state.index;
+      const shade = (Math.min(depth, CONFIG.shadeSteps) / CONFIG.shadeSteps) * CONFIG.shadeMax;
+      node.el.style.setProperty('--shade', shade.toFixed(3));
+      node.shadow.hidden = motion ? !node.loaded : depth >= CONFIG.shadowDepth;
 
       // Peeking sheets are clickable too; they pass the gesture to the top of their stack.
       node.el.classList.toggle('is-interactive', state.phase === 'open');
