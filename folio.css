@@ -7,8 +7,12 @@
   --pulp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .77 0 0 0 0 .65 0 0 0 0 .46 5 0 0 0 -2.45'/%3E%3C/filter%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .50 0 0 0 0 .37 0 0 0 0 .20 0 4 0 0 -2.15'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3Crect width='480' height='480' filter='url(%23t)' opacity='.6'/%3E%3Cpath d='M41 67l5 3M212 38l1 5M388 121l7 9M96 203l11 1M301 254l3 7M447 309l-6 2M152 352l8 6M262 431l13 1M58 418l2 4M367 397l4-3' stroke='%236b4716' stroke-width='.9' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E");
 
   /* Binding tape */
-  --tape: #3f2a1c;
-  --tape-width: 48px;
+  --tape-inside: #395069;     /* slate navy, from the interior photo */
+  --tape-outside: #3d413b;    /* charcoal, from the exterior photo */
+  --tape-width: 9%;           /* of one page, both halves together */
+  --weave-pitch: 4.5px;
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cg fill='%23000' opacity='.42'%3E%3Cellipse cx='2' cy='2.9' rx='1.7' ry='1.3'/%3E%3Cellipse cx='6' cy='6.9' rx='1.3' ry='1.7'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.2'%3E%3Cellipse cx='2' cy='1.7' rx='1.5' ry='1'/%3E%3Cellipse cx='6' cy='5.5' rx='1' ry='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --slub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='h' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .3' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.34'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .012' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.34'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23h)'/%3E%3Crect width='240' height='240' filter='url(%23v)'/%3E%3C/svg%3E");
 
   --kraft: #b8946a;
   --kraft-ink: #3b2817;
@@ -97,11 +101,10 @@ html, body {
   pointer-events: none;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 1px rgb(30 16 4 / .7),
-    inset 0 0 0 3px rgb(255 235 205 / .34),
-    inset 0 0 6px 4px rgb(255 235 205 / .16),
-    inset 0 0 14px 7px rgb(0 0 0 / .3),
-    inset 0 0 34px 8px rgb(0 0 0 / .16);
+    inset 0 0 0 1px rgb(30 16 4 / .38),
+    inset 0 0 0 2px rgb(255 235 205 / .12),
+    inset 0 -1px 3px 1px rgb(0 0 0 / .18),
+    inset 0 0 12px 2px rgb(0 0 0 / .1);
 }
 
 /* Inside faces that lie on the left: keep the rounded corners on the outer edge. */
@@ -121,48 +124,59 @@ html, body {
 .back-cover.is-past-vertical .cover-outside { visibility: visible; }
 .back-cover:focus-visible .cover-outside { box-shadow: 0 0 0 3px var(--paper); }
 
-/* Cloth binding tape over the spine hinge. */
+/* Cloth binding tape over the spine hinge: glued flat, so no raised outline. */
 .spine,
 .tape {
   position: absolute;
   top: 0;
   bottom: 0;
   pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgb(255 240 215 / .11) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / .24) 0 1px, transparent 1px 3px),
-    var(--tape);
 }
 
-/* Open: the full width of the tape, creased at the hinge. */
+/* Open: flat left half, narrow hinge groove, one rounded ridge to its right. */
 .spine {
   z-index: 2;
   left: calc(var(--tape-width) / -2);
   width: var(--tape-width);
-  box-shadow: 0 0 3px rgb(0 0 0 / .55);
+  background:
+    linear-gradient(90deg,
+      rgb(190 215 240 / .1),
+      rgb(0 0 0 / .06) 38%,
+      rgb(0 0 0 / .24) calc(50% - 1.5px),
+      #04070b calc(50% - 1.5px) calc(50% + 1.5px),
+      rgb(0 0 0 / .3) calc(50% + 1.5px),
+      rgb(190 215 240 / .1) 52.5%,
+      rgb(190 215 240 / .38) 57%,
+      rgb(0 0 0 / .1) 65%,
+      rgb(0 0 0 / .2) 75%,
+      rgb(0 0 0 / .14)),
+    var(--slub),
+    var(--weave) 0 0 / var(--weave-pitch) var(--weave-pitch),
+    var(--tape-inside);
+  box-shadow: 0 0 1px rgb(0 0 0 / .35);
 }
 
-.spine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg,
-    rgb(255 235 205 / .18),
-    transparent 14%,
-    rgb(0 0 0 / .45) 49%,
-    rgb(255 235 205 / .08) 53%,
-    transparent 86%,
-    rgb(0 0 0 / .3));
-}
-
-/* Closed: the half of the tape that wraps onto each outer cover. */
+/* Closed: half the tape on each outer cover, rolling away at the spine edge. */
 .tape {
+  --roll: 90deg;              /* direction from the spine edge inwards */
+  z-index: 1;                 /* above the bevel, so no pale rim crosses the cloth */
   width: calc(var(--tape-width) / 2);
-  box-shadow: 0 0 3px rgb(0 0 0 / .55);
+  background:
+    linear-gradient(var(--roll),
+      rgb(0 0 0 / .6),
+      rgb(0 0 0 / .42) 9%,
+      rgb(255 255 255 / .05) 16%,
+      transparent 28%),
+    var(--slub),
+    var(--weave) 0 0 / var(--weave-pitch) var(--weave-pitch),
+    var(--tape-outside);
+  box-shadow:
+    0 0 1px rgb(0 0 0 / .45),
+    inset 0 -1px 1px rgb(0 0 0 / .35);
 }
 
 .cover-outside .tape { left: 0; }
-.back-cover .cover-outside .tape { left: auto; right: 0; }
+.back-cover .cover-outside .tape { --roll: 270deg; left: auto; right: 0; }
 
 .front-cover {
   transform-origin: left center;
