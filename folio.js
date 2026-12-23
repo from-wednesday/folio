@@ -530,7 +530,8 @@
     dom.back.style.transform = `rotateY(${-180 * f}deg)`;
     dom.back.classList.toggle('is-past-vertical', f > 0.5);
     dom.back.style.zIndex = f > 0 ? 100000 : 0;
-    dom.spine.hidden = f > 0.5 || t <= 0.5;
+    dom.spine.hidden = f >= 1 || t <= 0.5;
+    dom.spine.classList.toggle('is-split', f > 0);
     dom.cover.style.transform = `rotateY(${angle}deg)`;
     const past = angle < -90;
     dom.cover.classList.toggle('is-past-vertical', past);
@@ -718,7 +719,11 @@
     }
     if (forward || back) {
       event.preventDefault();
-      if (state.phase === 'open' && !event.repeat) forward ? goForward() : goBack();
+      if (state.phase !== 'open' || event.repeat) return;
+      if (back) return goBack();
+      if (state.index < state.works.length) return goForward();
+      // Past the last sheet, forward shuts the back cover once that sheet is nearly over.
+      if ([...state.motion.values()].every((m) => m.p > 0.5)) closeFolio('back');
     }
   }
 

@@ -159,6 +159,11 @@ html, body {
   box-shadow: 0 0 1px rgb(0 0 0 / .35);
 }
 
+/* While the back cover swings, the tape parts at the hinge: the left half stays
+   flat on the front board and the right half travels with the back cover. */
+.spine.is-split { clip-path: inset(0 50% 0 -2px); }
+.spine-right { clip-path: inset(0 -2px 0 50%); }
+
 /* Closed: half the tape on each outer cover, rolling away at the spine edge. */
 .tape {
   --roll: 90deg;              /* direction from the spine edge inwards */
