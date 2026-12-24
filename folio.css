@@ -205,6 +205,9 @@ html, body {
   outline: none;
 }
 
+.front-cover,
+.back-cover { touch-action: none; }
+
 .front-cover:focus-visible .cover-outside {
   box-shadow: 0 0 0 2px rgb(243 239 230 / .6), 0 24px 60px rgb(0 0 0 / .5);
 }

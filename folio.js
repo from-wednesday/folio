@@ -43,6 +43,9 @@
     motion: new Map(),   // index -> { p, v, dir, tilt, raf }  (p: 0 right, 1 left)
     failed: new Set(),
     drag: null,
+    coverDrag: null,
+    swing: null,         // { key, to } while a cover is moving on its own
+    swallowClick: false, // set briefly after a cover drag
     turning: false,      // whole folio being flipped over
     coverRaf: 0,
     closeTimer: 0,
@@ -444,6 +447,7 @@
 
   /* Any interrupted drag settles back onto its stack. */
   function cancelDrag() {
+    cancelCoverDrag();
     if (!state.drag) return;
     const { index } = state.drag;
     releaseDrag();
@@ -503,6 +507,179 @@
     else snapSheetBack(index, v);
   }
 
+  /* ---------- Cover drag ---------- */
+
+  // openness 1 means open; folded 1 means shut to the left.
+  const coverOpens = (key, target) => (key === 'openness') === (target === 1);
+
+  /* Which movement a press on this cover controls, if any. */
+  function coverGesture(el) {
+    const front = el === dom.cover;
+    const key = front ? 'openness' : 'folded';
+    if (state.turning) return null;
+    if (state.swing) return state.swing.key === key ? { key, rest: state.swing.to } : null;
+    if (state.phase === 'closed') {
+      return state.side === (front ? 'front' : 'back') ? { key, rest: front ? 0 : 1 } : null;
+    }
+    const blank = state.index === (front ? 0 : state.works.length);
+    const landed = [...state.motion].every(([i, m]) => Math.abs(m.p - restingP(i)) <= 0.35);
+    return state.phase === 'open' && blank && landed ? { key, rest: front ? 1 : 0 } : null;
+  }
+
+  function beginCoverDrag(event) {
+    if (event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
+    cancelDrag();
+    const el = event.currentTarget;
+    const gesture = coverGesture(el);
+    if (!gesture) return;
+    const caught = !!state.swing;
+    if (caught) {
+      cancelAnimationFrame(state.coverRaf);
+      cancelAnimationFrame(state.closeTimer);
+    }
+    el.setPointerCapture(event.pointerId);
+    const startValue = state[gesture.key];
+    state.coverDrag = {
+      ...gesture, el, caught, startValue,
+      phase: state.phase,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startT: event.timeStamp,
+      reach: 0,
+      peak: 0,
+      locked: false,
+      strayed: false,
+      samples: [{ t: event.timeStamp, p: startValue }],
+    };
+  }
+
+  function updateCoverDrag(event) {
+    const drag = state.coverDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+
+    if (!drag.locked) {
+      if (Math.abs(dy) > 30) drag.strayed = true;
+      if (Math.abs(dx) < CONFIG.lockDistance) return;
+      drag.locked = true;
+      for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
+      state.motion.clear();                      // nearly landed sheets drop into place
+      dom.stage.focus({ preventScroll: true });
+      setPhase(coverOpens(drag.key, 1 - drag.rest) ? 'opening' : 'closing');
+    }
+
+    const value = clamp(drag.startValue - dx / state.metrics.W, 0, 1);
+    state[drag.key] = value;
+    drag.reach = Math.max(drag.reach, Math.abs(dx));
+    drag.peak = Math.max(drag.peak, drag.rest ? dx : -dx);
+    drag.samples.push({ t: event.timeStamp, p: value });
+    if (drag.samples.length > 8) drag.samples.shift();
+    renderCover();
+  }
+
+  function releaseCoverDrag() {
+    const drag = state.coverDrag;
+    state.coverDrag = null;
+    if (drag.el.hasPointerCapture(drag.pointerId)) drag.el.releasePointerCapture(drag.pointerId);
+  }
+
+  function cancelCoverDrag() {
+    const drag = state.coverDrag;
+    if (!drag) return;
+    releaseCoverDrag();
+    if (drag.locked || drag.caught) runCoverSpring(drag.key, drag.rest);
+  }
+
+  function endCoverDrag(event) {
+    const drag = state.coverDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (event.type === 'pointercancel') return cancelCoverDrag();
+    updateCoverDrag(event);
+    releaseCoverDrag();
+    const { key, rest } = drag;
+    const shaky = drag.reach < CONFIG.flickPx && !drag.strayed;
+
+    if (!drag.caught && shaky) {                 // a tap: leave it to the click handler
+      if (drag.locked) {
+        state[key] = rest;
+        renderCover();
+        setPhase(drag.phase);
+      }
+      return;
+    }
+
+    // The click that follows a drag must not also act.
+    state.swallowClick = true;
+    setTimeout(() => { state.swallowClick = false; }, 0);
+
+    const recent = drag.samples.filter((s) => event.timeStamp - s.t < 100);
+    let v = 0;
+    if (recent.length > 1) {
+      const a = recent[0];
+      const b = recent[recent.length - 1];
+      if (b.t > a.t) v = clamp(((b.p - a.p) / (b.t - a.t)) * 1000, -6, 6);
+    }
+
+    const travelled = (state[key] - drag.startValue) * (rest ? -1 : 1) * state.metrics.W;
+    const pulledBack = drag.peak - travelled > Math.max(30, drag.peak * 0.4);
+    const quick = event.timeStamp - drag.startT < CONFIG.flickMs;
+    const turns = !pulledBack && travelled > (quick ? CONFIG.flickPx : CONFIG.commitPx);
+    runCoverSpring(key, turns ? 1 - rest : rest, v);
+  }
+
+  function landCover(key, value) {
+    state.swing = null;
+    if (key === 'folded') state.side = value ? 'back' : 'front';
+    if (coverOpens(key, value)) {
+      setPhase('open');
+      announce();
+    } else {
+      setPhase('closed');
+      dom.announcer.textContent = key === 'folded'
+        ? 'Folio closed, back cover facing up'
+        : 'Folio closed';
+      dom.stage.focus({ preventScroll: true });
+    }
+  }
+
+  function runCoverSpring(key, target, velocity = 0) {
+    cancelAnimationFrame(state.coverRaf);
+    state.swing = { key, to: target };
+    if (key === 'folded') state.side = 'back';   // until it lands, as in openFolio
+    setPhase(coverOpens(key, target) ? 'opening' : 'closing');
+
+    if (reducedMotion.matches) {
+      state[key] = target;
+      renderCover();
+      dom.folio.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      landCover(key, target);
+      return;
+    }
+
+    let p = state[key];
+    let v = velocity;
+    let previous = performance.now();
+    const step = (now) => {
+      let remaining = clamp((now - previous) / 1000, 0, 0.064);
+      previous = now;
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 1 / 240);
+        const { stiffness, damping } = CONFIG.spring;
+        v += (-stiffness * (p - target) - damping * v) * dt;
+        p += v * dt;
+        remaining -= dt;
+      }
+      const done = Math.abs(p - target) < 0.001 && Math.abs(v) < 0.01;
+      state[key] = done ? target : clamp(p, 0, 1);
+      renderCover();
+      if (done) landCover(key, target);
+      else state.coverRaf = requestAnimationFrame(step);
+    };
+    state.coverRaf = requestAnimationFrame(step);
+  }
+
   /* ---------- Cover ---------- */
 
   function renderCover(turn = null) {
@@ -554,6 +731,7 @@
 
   function animateCover(target, done, key = 'openness') {
     cancelAnimationFrame(state.coverRaf);
+    state.swing = null;
     if (reducedMotion.matches) {
       state[key] = target;
       renderCover();
@@ -561,6 +739,7 @@
       done();
       return;
     }
+    state.swing = { key, to: target };
     const from = state[key];
     const duration = CONFIG.openDuration * Math.abs(target - from) || 1;
     const start = performance.now();
@@ -570,7 +749,10 @@
       state[key] = lerp(from, target, eased);
       renderCover();
       if (k < 1) state.coverRaf = requestAnimationFrame(step);
-      else done();
+      else {
+        state.swing = null;
+        done();
+      }
     };
     state.coverRaf = requestAnimationFrame(step);
   }
@@ -601,6 +783,7 @@
   function closeFolio(side = 'front') {
     if (state.phase === 'closed' || state.phase === 'closing') return;
     cancelAnimationFrame(state.coverRaf);
+    state.swing = null;
     if (state.drag) releaseDrag();
 
     // End of the folio: the back cover shuts over to the left.
@@ -687,7 +870,7 @@
   /* ---------- Input ---------- */
 
   function onKeyDown(event) {
-    if (event.metaKey || event.ctrlKey || event.altKey || state.drag) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || state.drag || state.coverDrag) return;
     // Left and right follow the way the sheet travels: forward moves it to the left.
     const forward = event.key === 'ArrowLeft' || event.key === 'ArrowDown';
     const back = event.key === 'ArrowRight' || event.key === 'ArrowUp';
@@ -781,6 +964,19 @@
 
     // A mouse press must not leave focus (and so a focus ring) on a cover.
     for (const el of [dom.cover, dom.back]) el.addEventListener('mousedown', (e) => e.preventDefault());
+    for (const el of [dom.cover, dom.back]) {
+      el.addEventListener('pointerdown', beginCoverDrag);
+      el.addEventListener('pointermove', updateCoverDrag);
+      el.addEventListener('pointerup', endCoverDrag);
+      el.addEventListener('pointercancel', endCoverDrag);
+      el.addEventListener('lostpointercapture', () => {
+        const lost = state.coverDrag;
+        setTimeout(() => { if (lost && state.coverDrag === lost) cancelCoverDrag(); }, 0);
+      });
+    }
+    window.addEventListener('pointerup', endCoverDrag);
+    window.addEventListener('pointercancel', endCoverDrag);
+    window.addEventListener('click', (e) => { if (state.swallowClick) e.stopPropagation(); }, true);
     dom.cover.addEventListener('click', onFrontCoverClick);
     dom.back.addEventListener('click', onBackCoverClick);
     dom.stage.addEventListener('click', onStageClick);
