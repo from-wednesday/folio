@@ -937,6 +937,54 @@
     syncFolioLayout();
   }
 
+  /* ---------- Close look (zoom.js) ---------- */
+
+  const zoomHooks = {
+    stage: dom.stage,
+    say: (text) => { dom.announcer.textContent = text; },
+    announce,
+    interrupt: cancelDrag,
+    /* Which pile a pointer is over. Keys and wheel pass 'auto': right, else left. */
+    sideAt: (x) => (x < dom.back.getBoundingClientRect().left ? 'left' : 'right'),
+    pick(side) {
+      if (side === 'left') return state.index > 0 ? state.index - 1 : null;
+      if (state.index < state.works.length) return state.index;
+      return side === 'auto' && state.index > 0 ? state.index - 1 : null;
+    },
+    /* Lend a resting sheet to the zoom layer. Blanks and moving covers say no. */
+    borrow(index) {
+      if (state.phase !== 'open' || state.turning || state.swing) return null;
+      cancelDrag();
+      const item = state.works[index];
+      const node = state.mounted.get(index);
+      if (!node || !item.previewSource || state.failed.has(index)) return null;
+      const motion = state.motion.get(index);
+      if (motion) {
+        cancelAnimationFrame(motion.raf);
+        finishMotion(index);
+      }
+      return {
+        title: item.title,
+        width: item.width,
+        height: item.height,
+        preview: item.previewSource,
+        loupe: item.loupeSource,
+        place() {
+          const box = node.el.getBoundingClientRect();
+          const origin = dom.stage.getBoundingClientRect();
+          return {
+            cx: box.left + box.width / 2 - origin.left,
+            cy: box.top + box.height / 2 - origin.top,
+            w: node.w,
+            h: node.h,
+            rotate: node.offset.rotate,
+          };
+        },
+        hide(on) { node.el.style.visibility = on ? 'hidden' : ''; },
+      };
+    },
+  };
+
   /* ---------- Start ---------- */
 
   async function init() {
@@ -988,6 +1036,8 @@
     window.addEventListener('blur', cancelDrag);
     window.addEventListener('contextmenu', cancelDrag);
     document.addEventListener('visibilitychange', cancelDrag);
+    // After the folio's own resize handler, so the zoom layer reads new positions.
+    if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
   }
 
   init();
