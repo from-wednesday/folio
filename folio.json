@@ -105,17 +105,17 @@
     },
     {
       "sheet": 15,
-      "title": "Blaster",
-      "width": 1600,
-      "height": 1168,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg"
-    },
-    {
-      "sheet": 16,
       "title": "Exhausted",
       "width": 1200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Exhausted_preview.jpg"
+    },
+    {
+      "sheet": 16,
+      "title": "Blaster",
+      "width": 1600,
+      "height": 1168,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg"
     },
     {
       "sheet": 17,
@@ -196,59 +196,59 @@
     },
     {
       "sheet": 28,
+      "title": "Nick Cave",
+      "width": 1600,
+      "height": 1541,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg"
+    },
+    {
+      "sheet": 29,
       "title": "Firefly",
       "width": 1600,
       "height": 1126,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Firefly_preview.jpg"
     },
     {
-      "sheet": 29,
+      "sheet": 30,
       "title": "Flightless",
       "width": 1130,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Flightless_preview.jpg"
     },
     {
-      "sheet": 30,
+      "sheet": 31,
       "title": "Confused",
       "width": 1600,
       "height": 1040,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Confused_preview.jpg"
     },
     {
-      "sheet": 31,
+      "sheet": 32,
       "title": "Cruel",
       "width": 1141,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Cruel_preview.jpg"
     },
     {
-      "sheet": 32,
+      "sheet": 33,
       "title": "Mindful - Mindless",
       "width": 1600,
       "height": 1247,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Mindless_preview.jpg"
     },
     {
-      "sheet": 33,
+      "sheet": 34,
       "title": "Vacant",
       "width": 1200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Vacant_preview.jpg"
     },
     {
-      "sheet": 34,
+      "sheet": 35,
       "title": "Overgrown",
       "width": 1600,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Overgrown_preview.jpg"
-    },
-    {
-      "sheet": 35,
-      "title": "Nick Cave",
-      "width": 1600,
-      "height": 1541,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg"
     },
     {
       "sheet": 36,
@@ -336,7 +336,7 @@
     },
     {
       "sheet": 48,
-      "title": "Gary",
+      "title": "Gary!",
       "width": 1172,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Cactus_preview.jpg"
@@ -364,7 +364,7 @@
     },
     {
       "sheet": 52,
-      "title": "Rise",
+      "title": "the Abduction",
       "width": 1200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Rise_preview.jpg"
@@ -392,7 +392,7 @@
     },
     {
       "sheet": 56,
-      "title": "Sting",
+      "title": "two Stings",
       "width": 1600,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sting_preview.jpg"
@@ -406,31 +406,31 @@
     },
     {
       "sheet": 58,
-      "title": "a Dagger",
-      "width": 1200,
-      "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg"
-    },
-    {
-      "sheet": 59,
       "title": "Puzzling",
       "width": 1600,
       "height": 1188,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Puzzling_preview.jpg"
     },
     {
-      "sheet": 60,
+      "sheet": 59
       "title": "Gargoyle",
       "width": 1200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Gargoyle_preview.jpg"
     },
     {
-      "sheet": 61,
+      "sheet": 60,
       "title": "Weaving",
       "width": 1600,
       "height": 1219,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Weaving_preview.jpg"
+    },
+    {
+      "sheet": 61,
+      "title": "a Dagger",
+      "width": 1200,
+      "height": 1600,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg"
     },
     {
       "sheet": 62,
