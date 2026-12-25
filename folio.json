@@ -5,7 +5,7 @@
   "works": [
     {
       "sheet": 1,
-      "title": "Ram",
+      "title": "the Ram",
       "width": 1600,
       "height": 1097,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ram_preview.jpg",
@@ -13,7 +13,7 @@
     },
     {
       "sheet": 2,
-      "title": "Saddle",
+      "title": "a Saddle",
       "width": 1088,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Saddle_preview.jpg",
@@ -21,430 +21,491 @@
     },
     {
       "sheet": 3,
-      "title": "Bake",
+      "title": "Empathy",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Bake_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Bake_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Bake.jpg"
     },
     {
       "sheet": 4,
-      "title": "Red Riding Hoodie",
+      "title": "Little Red Riding Hoodie",
       "width": 1156,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Zip_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Zip_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Zip.jpg"
     },
     {
       "sheet": 5,
-      "title": "Armadillo",
+      "title": "the Armadillo",
       "width": 1600,
       "height": 1074,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Armadillo_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Armadillo_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Armadillo.jpg"
     },
     {
       "sheet": 6,
       "title": "an Ogre",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ogre_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ogre_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Ogre.jpg"
     },
     {
       "sheet": 7,
-      "title": "Award",
+      "title": "a self portrait",
       "width": 1276,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Award_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Award_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Award.jpg"
     },
     {
       "sheet": 8,
       "title": "Baggage",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Trunk_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Trunk_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Trunk.jpg"
     },
     {
       "sheet": 9,
       "title": "Beacon",
       "width": 1090,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Beacon_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Beacon_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Beacon.jpg"
     },
     {
       "sheet": 10,
       "title": "the Contraption",
       "width": 1600,
       "height": 1254,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Contraption_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Contraption_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Contraption.jpg"
     },
     {
       "sheet": 11,
       "title": "a Tarot spread",
       "width": 1318,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deal_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deal_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Deal.jpg"
     },
     {
       "sheet": 12,
       "title": "Cosy Cthulhu",
       "width": 1600,
       "height": 1495,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Mystical_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Mystical_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Mystical.jpg"
     },
     {
       "sheet": 13,
       "title": "Crown",
       "width": 1414,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Crown_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Crown_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Crown.jpg"
     },
     {
       "sheet": 14,
       "title": "Brody Dalle",
       "width": 1600,
       "height": 1124,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Heavy_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Heavy_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Heavy.jpg"
     },
     {
       "sheet": 15,
       "title": "Exhausted",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Exhausted_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Exhausted_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Exhausted.jpg"
     },
     {
       "sheet": 16,
       "title": "Blaster",
       "width": 1600,
       "height": 1168,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Blast.jpg"
     },
     {
       "sheet": 17,
       "title": "Fire",
       "width": 1179,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Fire_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Fire_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Fire.jpg"
     },
     {
       "sheet": 18,
       "title": "Lady Godiva",
       "width": 1600,
       "height": 997,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Lady_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Lady_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Lady.jpg"
     },
     {
       "sheet": 19,
       "title": "Knot",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Knot_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Knot_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2021_Knot.jpg"
     },
     {
       "sheet": 20,
       "title": "Ragged",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ragged_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ragged_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ragged.jpg"
     },
     {
       "sheet": 21,
       "title": "the Apple tree",
       "width": 967,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Apple_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Apple_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Apple.jpg"
     },
     {
       "sheet": 22,
       "title": "Swing",
       "width": 1600,
       "height": 1555,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Swing_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Swing_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Swing.jpg"
     },
     {
       "sheet": 23,
       "title": "Miniature",
       "width": 1165,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Miniature_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Miniature_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Miniature.jpg"
     },
     {
       "sheet": 24,
       "title": "Lesson",
       "width": 1600,
       "height": 1120,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Lesson_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Lesson_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Lesson.jpg"
     },
     {
       "sheet": 25,
       "title": "Panic",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Panic_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Panic_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Panic.jpg"
     },
     {
       "sheet": 26,
       "title": "Hooray!",
       "width": 1600,
       "height": 1133,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Hooray_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Hooray_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Hooray.jpg"
     },
     {
       "sheet": 27,
       "title": "a Bat",
       "width": 1600,
       "height": 1200,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Bat_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Bat_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Bat.jpg"
     },
     {
       "sheet": 28,
       "title": "Nick Cave",
       "width": 1600,
       "height": 1541,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/personal_NickCave.jpg"
     },
     {
       "sheet": 29,
       "title": "Firefly",
       "width": 1600,
       "height": 1126,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Firefly_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Firefly_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Firefly.jpg"
     },
     {
       "sheet": 30,
       "title": "Flightless",
       "width": 1130,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Flightless_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Flightless_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Flightless.jpg"
     },
     {
       "sheet": 31,
       "title": "Confused",
       "width": 1600,
       "height": 1040,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Confused_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Confused_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Confused.jpg"
     },
     {
       "sheet": 32,
       "title": "Cruel",
       "width": 1141,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Cruel_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Cruel_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Cruel.jpg"
     },
     {
       "sheet": 33,
       "title": "Mindful - Mindless",
       "width": 1600,
       "height": 1247,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Mindless_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Mindless_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Mindless.jpg"
     },
     {
       "sheet": 34,
       "title": "Vacant",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Vacant_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Vacant_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Vacant.jpg"
     },
     {
       "sheet": 35,
       "title": "Overgrown",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Overgrown_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Overgrown_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Overgrown.jpg"
     },
     {
       "sheet": 36,
       "title": "Path",
       "width": 1219,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Path_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Path_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Path.jpg"
     },
     {
       "sheet": 37,
       "title": "Reckless",
       "width": 1600,
       "height": 1193,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Reckless_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Reckless_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Reckless.jpg"
     },
     {
       "sheet": 38,
       "title": "Bounce",
       "width": 1228,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Bounce_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Bounce_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Bounce.jpg"
     },
     {
       "sheet": 39,
       "title": "Tusk",
       "width": 1600,
       "height": 1347,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Tusk_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Tusk_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Tusk.jpg"
     },
     {
       "sheet": 40,
       "title": "the Raven",
       "width": 1146,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Raven_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Raven_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2021_Raven.jpg"
     },
     {
       "sheet": 41,
       "title": "Relic",
       "width": 1600,
       "height": 1107,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Relic_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Relic_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Relic.jpg"
     },
     {
       "sheet": 42,
       "title": "The Deer",
       "width": 1245,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deer_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deer_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Deer.jpg"
     },
     {
       "sheet": 43,
       "title": "Rivals",
       "width": 1600,
       "height": 1077,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rivals_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rivals_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Rivals.jpg"
     },
     {
       "sheet": 44,
       "title": "Skeletal",
       "width": 1145,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Skeletal_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Skeletal_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Skeletal.jpg"
     },
     {
       "sheet": 45,
       "title": "Rowdy",
       "width": 1600,
       "height": 1150,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rowdy_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rowdy_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Rowdy.jpg"
     },
     {
       "sheet": 46,
       "title": "Spicy",
       "width": 1224,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Spicy_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Spicy_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Spicy.jpg"
     },
     {
       "sheet": 47,
       "title": "Stinky",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Stinky_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Stinky_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Stinky.jpg"
     },
     {
       "sheet": 48,
       "title": "Gary!",
       "width": 1172,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Cactus_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Cactus_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Cactus.jpg"
     },
     {
       "sheet": 49,
       "title": "Inferno",
       "width": 1600,
       "height": 1277,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Inferno_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Inferno_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Inferno.jpg"
     },
     {
       "sheet": 50,
       "title": "Sweep",
       "width": 1381,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sweep_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sweep_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Sweep.jpg"
     },
     {
       "sheet": 51,
       "title": "the Magpies",
       "width": 1600,
       "height": 1126,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_Magpies_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_Magpies_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/personal_Magpies.jpg"
     },
     {
       "sheet": 52,
       "title": "the Abduction",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Rise_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Rise_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Rise.jpg"
     },
     {
       "sheet": 53,
       "title": "the Toss",
       "width": 1600,
       "height": 1114,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Toss_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Toss_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Toss.jpg"
     },
     {
       "sheet": 54,
       "title": "Roasted",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Roasted_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Roasted_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Roasted.jpg"
     },
     {
       "sheet": 55,
       "title": "Trophy",
       "width": 1600,
       "height": 1067,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Trophy_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Trophy_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Trophy.jpg"
     },
     {
       "sheet": 56,
       "title": "two Stings",
       "width": 1600,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sting_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sting_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Sting.jpg"
     },
     {
       "sheet": 57,
       "title": "The Rescue",
       "width": 1172,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Rescue_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Rescue_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Rescue.jpg"
     },
     {
       "sheet": 58,
       "title": "Puzzling",
       "width": 1600,
       "height": 1188,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Puzzling_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Puzzling_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Puzzling.jpg"
     },
     {
       "sheet": 59,
       "title": "Gargoyle",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Gargoyle_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Gargoyle_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Gargoyle.jpg"
     },
     {
       "sheet": 60,
       "title": "Weaving",
       "width": 1600,
       "height": 1219,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Weaving_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Weaving_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Weaving.jpg"
     },
     {
       "sheet": 61,
       "title": "a Dagger",
       "width": 1200,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Dagger.jpg"
     },
     {
       "sheet": 62,
       "title": "Ornate",
       "width": 1600,
       "height": 1125,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ornate.jpg"
     },
     {
       "sheet": 63,
       "title": "Dumb",
       "width": 1188,
       "height": 1600,
-      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Dumb_preview.jpg"
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Dumb_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Dumb.jpg"
     }
   ]
 }
