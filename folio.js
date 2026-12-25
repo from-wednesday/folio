@@ -21,10 +21,9 @@
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
+    linkWaitMax: 3000,             // ms: the longest it waits there for the images it will show
     linkBeat: 120,                 // ms between the cover landing and the first sheet leaving
-    riffleStep: 110,               // ms per sheet for a short riffle
-    riffleMax: 1200,               // ms: the longest gap between first and last sheet leaving
-    riffleShadows: 10,             // about this many riffling sheets cast a shadow
+    riffleStep: 130,               // ms between sheets leaving, on average
     spring: { stiffness: 170, damping: 24 },
   };
 
@@ -61,6 +60,12 @@
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const lerp = (a, b, t) => a + (b - a) * t;
   const restingP = (i) => (i < state.index ? 1 : 0);
+  // A linked opening leaves the middle of the folio out until it has gone past.
+  const skipped = (i) => !!state.sequence && i >= state.sequence.from && i < state.sequence.to;
+  /* How many sheets of the range [lo, hi) are being left out. */
+  const skippedIn = (lo, hi) => (state.sequence
+    ? Math.max(0, Math.min(hi, state.sequence.to) - Math.max(lo, state.sequence.from))
+    : 0);
 
   /* ---------- Manifest ---------- */
 
@@ -198,11 +203,16 @@
     // A linked opening fetches images for where it will end, not for every sheet it passes.
     const sequence = state.sequence;
     const focus = sequence ? sequence.target : state.index;
+    // Once the sheet above the gap has landed, the left-out sheets slip in beneath it.
+    if (sequence && state.index > sequence.to && !state.motion.has(sequence.to)) {
+      sequence.from = sequence.to;
+    }
 
     for (const [i, node] of state.mounted) {
       const motion = state.motion.get(i);
       // Load around the active sheet. A sheet in flight keeps its image but never fetches one.
-      const near = Math.abs(i - focus) <= CONFIG.window;
+      // The first sheets are already loaded, and are needed for the way out.
+      const near = Math.abs(i - focus) <= CONFIG.window || (!!sequence && i <= CONFIG.window);
       if (near && !node.loaded) loadSheet(i);
       else if (!near && !motion && !sequence && node.loaded) unloadSheet(i);
 
@@ -216,7 +226,9 @@
       node.shadow.style.zIndex = z;
 
       // Depth below the top of its pile: darker the further down, up to a limit.
-      const depth = motion ? 0 : i < state.index ? state.index - 1 - i : i - state.index;
+      const depth = motion ? 0 : i < state.index
+        ? state.index - 1 - i - skippedIn(i + 1, state.index)
+        : i - state.index - skippedIn(state.index, i);
       const shade = (Math.min(depth, CONFIG.shadeSteps) / CONFIG.shadeSteps) * CONFIG.shadeMax;
       node.el.style.setProperty('--shade', shade.toFixed(3));
       node.shadow.hidden = depth >= CONFIG.shadowDepth;
@@ -230,12 +242,6 @@
     cullCoveredSheets();
     // Stacked blurred shadows add up to a dark blot, so a moving pile casts only one.
     if (closing) for (const i of state.motion.keys()) state.mounted.get(i).shadow.hidden = i !== leader;
-    // Likewise a riffle: only every few sheets cast one, fixed for the whole flight.
-    if (sequence) {
-      for (const i of state.motion.keys()) {
-        state.mounted.get(i).shadow.hidden = (sequence.target - 1 - i) % sequence.stride !== 0;
-      }
-    }
     // Closed covers hide everything; don't rely on z-order to do it.
     dom.sheets.style.visibility = state.phase === 'closed' || state.turning ? 'hidden' : '';
     for (const [i, node] of state.mounted) if (!node.el.hidden) renderSheet(i);
@@ -248,6 +254,10 @@
       let depth = 0;
       for (let i = from; i >= 0 && i < state.works.length; i += step) {
         const node = state.mounted.get(i);
+        if (skipped(i)) {
+          node.el.hidden = node.shadow.hidden = true;
+          continue;
+        }
         if (state.motion.has(i)) {
           node.el.hidden = false;
           continue;
@@ -1003,12 +1013,6 @@
 
   /* ---------- Linked opening: ?sheet=N ---------- */
 
-  // Keys that mean the visitor is taking over. Tab, modifiers and shortcuts do not.
-  const TAKEOVER_KEYS = new Set([
-    'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-    'Enter', ' ', 'Escape', 'Home', '+', '=', '-', '_',
-  ]);
-
   /* Remove only `sheet`, leaving the path, other parameters and fragment as they were. */
   function dropSheetParam() {
     const url = new URL(window.location.href);
@@ -1018,9 +1022,7 @@
     window.history.replaceState(window.history.state, '', url);
   }
 
-  /* Finished or interrupted: the link is spent. Sheets already in the air land as usual. */
   function endSequence() {
-    if (!state.sequence) return;
     cancelAnimationFrame(state.sequence.raf);
     state.sequence = null;
     dropSheetParam();
@@ -1028,7 +1030,8 @@
     if (state.phase === 'open') announce();
   }
 
-  /* Open the cover, then turn sheets one after another until sheet N is on the right. */
+  /* Open the cover, then turn sheets one after another until sheet N is on the right.
+     Only sheets with images are seen: the first few and the few before N. */
   function startSequence() {
     const raw = new URLSearchParams(window.location.search).get('sheet');
     if (raw === null) return;
@@ -1037,62 +1040,74 @@
       : -1;
     if (target < 0) return dropSheetParam();     // no such sheet: an ordinary visit
 
-    // When each sheet leaves: unhurried at both ends, quickest in the middle.
-    const span = Math.min(CONFIG.riffleMax, CONFIG.riffleStep * (target - 1));
-    const leaves = Array.from({ length: target }, (_, i) =>
-      (target > 1 ? (span * Math.acos(1 - (2 * i) / (target - 1))) / Math.PI : 0));
+    const from = CONFIG.window + 1;
+    const to = Math.max(from, target - CONFIG.window);
+    const flyers = Array.from({ length: target }, (_, i) => i).filter((i) => i < from || i >= to);
     const sequence = {
       target,
-      stride: Math.max(1, Math.ceil(target / CONFIG.riffleShadows)),
+      from: reducedMotion.matches ? to : from,   // [from, to) is left out
+      to,
       raf: 0,
     };
     state.sequence = sequence;
     syncFolioLayout();                           // start fetching the destination now
+
+    // When each sheet leaves: unhurried at both ends, quickest in the middle.
+    const count = flyers.length;
+    const leaves = flyers.map((_, n) => (count > 1
+      ? (CONFIG.riffleStep * (count - 1) * Math.acos(1 - (2 * n) / (count - 1))) / Math.PI
+      : 0));
+    const imagesReady = () => [...state.mounted.values()]
+      .every((node) => [...node.el.getElementsByTagName('img')].every((img) => img.complete));
 
     // Time is counted in drawn frames, so a background tab waits until it is looked at.
     let previous = null;
     let waited = 0;
     let clock = -CONFIG.linkBeat;
     let opened = false;
+    let next = 0;                                // position in flyers
     const step = (now) => {
       const elapsed = previous === null ? 0 : clamp(now - previous, 0, 64);
       previous = now;
 
       if (!opened) {
-        if (state.phase !== 'closed') return endSequence();
         waited += elapsed;
-        if (waited >= CONFIG.linkPause) {
+        if (waited >= CONFIG.linkPause && (imagesReady() || waited >= CONFIG.linkWaitMax)) {
           opened = true;
-          if (reducedMotion.matches) state.index = target;   // no riffle: open at the sheet
+          if (reducedMotion.matches) {
+            state.index = target;                // no riffle: open at the sheet
+            next = count;
+          }
           openFolio();
         }
       } else if (state.phase === 'open') {
         clock += elapsed;
-        while (state.index < target && leaves[state.index] <= clock) {
-          settleSheetMove(state.index, true);
-        }
-        if (state.index >= target && state.motion.size === 0) return endSequence();
-      } else if (state.phase !== 'opening') {
-        return endSequence();
+        while (next < count && leaves[next] <= clock) settleSheetMove(flyers[next++], true);
+        if (next === count && state.motion.size === 0) return endSequence();
       }
       sequence.raf = requestAnimationFrame(step);
     };
     sequence.raf = requestAnimationFrame(step);
   }
 
-  /* Any deliberate input ends the sequence, then does whatever it normally does. */
-  function watchForTakeover() {
-    const options = { capture: true, passive: true };
-    window.addEventListener('pointerdown', (e) => {
-      if (e.button === 0) endSequence();
-    }, options);
-    window.addEventListener('keydown', (e) => {
-      if (!e.metaKey && !e.ctrlKey && !e.altKey && TAKEOVER_KEYS.has(e.key)) endSequence();
-    }, options);
-    window.addEventListener('wheel', (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) endSequence();
-    }, options);
-    document.addEventListener('gesturestart', endSequence, options);
+  /* The folio takes no input until a linked opening has arrived. Browser shortcuts
+     and Tab still work. */
+  function holdInputDuringSequence() {
+    const KEYS = new Set([
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+      'Enter', ' ', 'Escape', 'Home', '+', '=', '-', '_',
+    ]);
+    const hold = (event) => {
+      if (!state.sequence) return;
+      if (event.type === 'keydown'
+        && (event.metaKey || event.ctrlKey || event.altKey || !KEYS.has(event.key))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    for (const type of ['pointerdown', 'click', 'keydown', 'wheel',
+      'gesturestart', 'gesturechange', 'gestureend']) {
+      window.addEventListener(type, hold, { capture: true, passive: false });
+    }
   }
 
   /* ---------- Start ---------- */
@@ -1146,8 +1161,8 @@
     window.addEventListener('blur', cancelDrag);
     window.addEventListener('contextmenu', cancelDrag);
     document.addEventListener('visibilitychange', cancelDrag);
-    // Before the zoom layer, so a takeover is noted before the close look acts on it.
-    watchForTakeover();
+    // Before the zoom layer, so that it too hears nothing during a linked opening.
+    holdInputDuringSequence();
     // After the folio's own resize handler, so the zoom layer reads new positions.
     if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
     startSequence();
