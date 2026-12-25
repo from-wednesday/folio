@@ -14,6 +14,8 @@ window.createFolioZoom = (hooks) => {
     slop: 8,                // px a tap may wander
     doubleTap: 320,         // ms
     assumedLoupeEdge: 4000, // long edge assumed until the loupe has arrived
+    letGo: 0.25,            // a pinch released this close to the page goes back to it
+    liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
   };
 
   const { stage } = hooks;
@@ -49,8 +51,10 @@ window.createFolioZoom = (hooks) => {
     return Math.max(fitScale(), pixels / (page.w * (window.devicePixelRatio || 1)));
   }
 
-  /* 0 = lying on the page, 1 = filling the screen or closer. */
-  const lifted = () => clamp((view.k - 1) / (fitScale() - 1), 0, 1);
+  /* 0 = lying on the page, 1 = fully lifted: centred, straight, folio dimmed.
+     That is normally at fit; a pinch let go short of it lowers the point. */
+  const liftScale = () => Math.min(view.hold || Infinity, fitScale());
+  const lifted = () => clamp((view.k - 1) / (liftScale() - 1), 0, 1);
 
   /* Between page and fit the position follows the scale; beyond fit it is
      free, but never shows a gap between the artwork and the screen edge. */
@@ -87,6 +91,7 @@ window.createFolioZoom = (hooks) => {
     view.el.style.transform =
       `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${page.rotate * (1 - t)}deg)`;
     view.veil.style.opacity = t;
+    if (view.caption) view.caption.style.opacity = t;
   }
 
   /* ---------- Animation ---------- */
@@ -112,6 +117,14 @@ window.createFolioZoom = (hooks) => {
             view.zoom = null;
           }
         }
+        if (view.holding) {                      // held short of fit: settle there
+          view.hold += (view.k - view.hold) * (1 - Math.exp(-dt / ZOOM.liftEase));
+          if (view.hold - view.k < 0.0005) {
+            view.hold = view.k;
+            view.holding = false;
+          }
+          constrain();
+        }
         if (view.slide) {                        // arrow keys: a sprung pan
           const s = view.slide;
           for (const [axis, v] of [['x', 'vx'], ['y', 'vy']]) {
@@ -135,7 +148,7 @@ window.createFolioZoom = (hooks) => {
       }
       render();
       if (view.exiting && !view.zoom) return finish();
-      if (view.zoom || view.slide || view.glide) view.raf = requestAnimationFrame(step);
+      if (view.zoom || view.slide || view.glide || view.holding) view.raf = requestAnimationFrame(step);
       else showLoupe();
     };
     view.raf = requestAnimationFrame(step);
@@ -145,10 +158,13 @@ window.createFolioZoom = (hooks) => {
     cancelAnimationFrame(view.raf);
     view.raf = 0;
     view.zoom = view.slide = view.glide = null;
+    view.holding = false;
   }
 
   function zoomTo(k, anchor) {
     view.slide = view.glide = null;
+    view.holding = false;
+    if (k >= fitScale() * 0.999) view.hold = 0;  // back to the usual lift point
     if (reducedMotion.matches) {
       halt();
       scaleTo(k, anchor);
@@ -182,9 +198,16 @@ window.createFolioZoom = (hooks) => {
     preview.src = sheet.preview;
     el.append(preview);
     overlay.append(veil, el);
+    const caption = sheet.title ? document.createElement('div') : null;
+    if (caption) {
+      caption.className = 'zoom-title';
+      caption.textContent = sheet.title;
+      overlay.append(caption);
+    }
 
     view = {
-      sheet, overlay, veil, el, preview,
+      sheet, overlay, veil, el, preview, caption,
+      hold: 0, holding: false,
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
     };
@@ -294,7 +317,6 @@ window.createFolioZoom = (hooks) => {
 
   /* ---------- Continuous pinch ---------- */
 
-  let lastDirection = 1;
   let spread = 1;           // spread gathered before the mode is entered
 
   function pinchBy(factor, at) {
@@ -307,18 +329,31 @@ window.createFolioZoom = (hooks) => {
     if (!interruptible()) return;
     view.exiting = false;
     halt();
-    if (Math.abs(factor - 1) > 0.002) lastDirection = factor > 1 ? 1 : -1;
     scaleTo(clamp(view.k * factor, 1, maxScale()), at);
     render();
   }
 
-  /* Let go between the page and fit: finish in the direction of travel. */
+  /* A pinch stays at exactly the size it is let go. Only one released almost
+     back at page size returns the sheet to the folio. */
   function settlePinch() {
     spread = 1;
     if (!view || view.exiting) return;
-    if (view.k < fitScale() * 0.999) {
-      if (lastDirection > 0) zoomTo(fitScale(), centre());
-      else exit();
+    const fit = fitScale();
+    if (view.k < 1 + (fit - 1) * ZOOM.letGo) return exit();
+    if (view.k >= fit * 0.999) {
+      view.hold = 0;
+      showLoupe();
+    } else if (view.k < liftScale()) {
+      view.hold = liftScale();
+      if (reducedMotion.matches) {
+        view.hold = view.k;
+        constrain();
+        render();
+        showLoupe();
+      } else {
+        view.holding = true;
+        animate();
+      }
     } else showLoupe();
   }
 
@@ -377,7 +412,7 @@ window.createFolioZoom = (hooks) => {
   function startPan(id, p, now, moved) {
     pan = {
       id, moved, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now,
-      onSheet: view.el.contains(p.target), trail: [{ t: now, x: p.x, y: p.y }],
+      onSheet: view.el.contains(p.target), onTitle: p.target === view.caption, trail: [{ t: now, x: p.x, y: p.y }],
     };
     halt();
   }
@@ -463,6 +498,11 @@ window.createFolioZoom = (hooks) => {
     view.overlay.classList.remove('is-panning');
 
     if (event.type === 'pointerup' && !done.moved && !spent && event.timeStamp - done.startT < 400) {
+      if (done.onTitle) {                        // hidden until the next close look
+        view.caption.classList.add('is-dismissed');
+        lastTap = null;
+        return showLoupe();
+      }
       return tap(event, done.onSheet);
     }
     const first = done.trail.find((s) => event.timeStamp - s.t < 90);
@@ -526,7 +566,9 @@ window.createFolioZoom = (hooks) => {
     halt();
     const before = view.k;
     view.page = view.sheet.place();
-    view.k = clamp(before, fitScale(), maxScale());
+    const held = view.hold && view.hold < fitScale();
+    view.k = clamp(before, held ? 1.001 : fitScale(), maxScale());
+    view.hold = held ? view.k : 0;
     constrain();
     render();
   }
