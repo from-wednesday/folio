@@ -10,6 +10,11 @@
 </head>
 <body>
   <main id="stage" class="stage" tabindex="-1">
+    <!-- First in the stage, so the folio and the close look always paint over it. -->
+    <p class="colophon">
+      <span class="colophon-closed">ui design crafted by Wednesday Dessauer</span>
+      <span class="colophon-open">all artworks handmade © 2018<span id="colophon-until"></span> Wednesday Dessauer</span>
+    </p>
     <div id="folio" class="folio" hidden>
       <div id="back" class="back-cover" role="button" tabindex="-1" aria-hidden="true">
         <div class="cover-face cover-inside cover-material"><i class="bevel"></i><i class="spine spine-right"></i></div>

@@ -92,7 +92,11 @@
       }))
       .sort((a, b) => a.sheet - b.sheet);
 
-    return { title: String((data.folio && data.folio.title) || ''), works };
+    return {
+      title: String((data.folio && data.folio.title) || ''),
+      updated: String((data.folio && data.folio.updated) || ''),
+      works,
+    };
   }
 
   /* ---------- Geometry ---------- */
@@ -751,6 +755,7 @@
     dom.back.tabIndex = turned ? 0 : -1;
     dom.back.setAttribute('aria-hidden', String(!turned));
     dom.stage.classList.toggle('is-turned', turned);
+    dom.stage.classList.toggle('is-folio-open', phase === 'open' || phase === 'opening');
     dom.sheets.inert = closed;
     syncFolioLayout();
   }
@@ -1114,7 +1119,9 @@
 
   async function init() {
     try {
-      const { title, works } = await loadFolioManifest();
+      const { title, updated, works } = await loadFolioManifest();
+      // The colophon runs from 2018 to the manifest's `updated` year, if it has a later one.
+      if (/^\d{4}$/.test(updated) && updated > '2018') $('colophon-until').textContent = `–${updated}`;
       state.title = title;
       state.works = works;
     } catch (error) {
