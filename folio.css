@@ -342,6 +342,9 @@ html, body {
 
 .zoom-loupe.is-in { opacity: 1; }
 
+/* A digital painting beyond 1:1. */
+.zoom-loupe.is-pixels { image-rendering: pixelated; }
+
 .zoom-title {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -379,6 +382,9 @@ html, body {
 
 .zoom-ruler .zoom-fraction { font-size: 16px; }
 
+/* Takes the right ruler's place for a digital painting. */
+.zoom-ruler .zoom-note { font-size: 1.05rem; letter-spacing: .06em; }
+
 .zoom-title.is-dismissed,
 .zoom-ruler.is-dismissed { visibility: hidden; }
 
@@ -415,7 +421,8 @@ html, body {
   -webkit-user-select: none;
 }
 
-/* The old line leaves before the new one arrives, so they never read as a jumble. */
+/* The old line leaves before the new one arrives, so they never read as a jumble.
+   The open line also waits for the cover to land. */
 .colophon span {
   grid-area: 1 / 1;
   transition: opacity .3s, visibility .3s;
@@ -428,9 +435,9 @@ html, body {
 }
 
 .colophon-closed,
-.stage.is-folio-open .colophon-open { transition-delay: .3s; }
+.stage.is-folio-settled .colophon-open { transition-delay: .3s; }
 
-.stage.is-folio-open .colophon-open {
+.stage.is-folio-settled .colophon-open {
   opacity: 1;
   visibility: visible;
 }
