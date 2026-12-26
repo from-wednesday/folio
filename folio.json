@@ -24,7 +24,7 @@
     },
     {
       "sheet": 3,
-      "title": "Empathy",
+      "title": "empathy",
       "width": 1600,
       "inMM": 282,
       "height": 1600,
@@ -51,7 +51,7 @@
     },
     {
       "sheet": 6,
-      "title": "an Ogre",
+      "title": "an Ogre in NewYork",
       "width": 1600,
       "inMM": 295,
       "height": 1600,
@@ -69,7 +69,7 @@
     },
     {
       "sheet": 8,
-      "title": "Baggage",
+      "title": "Excess Baggage",
       "width": 1600,
       "inMM": 280,
       "height": 1600,
@@ -132,7 +132,7 @@
     },
     {
       "sheet": 15,
-      "title": "Exhausted",
+      "title": "exhausted",
       "width": 1200,
       "inMM": 200,
       "height": 1600,
@@ -150,7 +150,7 @@
     },
     {
       "sheet": 17,
-      "title": "Fire",
+      "title": "Fire!",
       "width": 1200,
       "inMM": 295,
       "height": 1600,
@@ -168,7 +168,7 @@
     },
     {
       "sheet": 19,
-      "title": "Knot",
+      "title": "a Knot",
       "width": 1200,
       "inMM": 240,
       "height": 1600,
@@ -195,7 +195,7 @@
     },
     {
       "sheet": 22,
-      "title": "Swing",
+      "title": "the Swing",
       "width": 1600,
       "inMM": 200,
       "height": 1555,
@@ -204,7 +204,7 @@
     },
     {
       "sheet": 23,
-      "title": "Miniature",
+      "title": "the Miniature",
       "width": 1110,
       "inMM": 280,
       "height": 1600,
@@ -213,7 +213,7 @@
     },
     {
       "sheet": 24,
-      "title": "Lesson",
+      "title": "Zombie 101",
       "width": 1600,
       "inMM": 420,
       "height": 1120,
@@ -249,7 +249,7 @@
     },
     {
       "sheet": 28,
-      "title": "Nick Cave",
+      "title": "Nick Cave portrait",
       "width": 1148,
       "inMM": 297,
       "height": 1600,
@@ -260,7 +260,7 @@
       "sheet": 29,
       "title": "Firefly",
       "width": 1600,
-      "inMM": null,
+      "inMM": 420,
       "height": 1126,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Firefly_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Firefly.jpg"
@@ -269,7 +269,7 @@
       "sheet": 30,
       "title": "Flightless",
       "width": 1130,
-      "inMM": null,
+      "inMM": 292,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Flightless_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Flightless.jpg"
@@ -278,25 +278,25 @@
       "sheet": 31,
       "title": "Confused",
       "width": 1600,
-      "inMM": null,
+      "inMM": 420,
       "height": 1040,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Confused_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Confused.jpg"
     },
     {
       "sheet": 32,
-      "title": "Cruel",
+      "title": "Cruel intentions",
       "width": 1141,
-      "inMM": null,
+      "inMM": 200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Cruel_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Cruel.jpg"
     },
     {
       "sheet": 33,
-      "title": "Mindful - Mindless",
+      "title": "Mindful, Mindless",
       "width": 1600,
-      "inMM": null,
+      "inMM": 360,
       "height": 1247,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Mindless_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Mindless.jpg"
@@ -305,7 +305,7 @@
       "sheet": 34,
       "title": "Vacant",
       "width": 1200,
-      "inMM": null,
+      "inMM": 270,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Vacant_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Vacant.jpg"
@@ -314,7 +314,7 @@
       "sheet": 35,
       "title": "Overgrown",
       "width": 1600,
-      "inMM": null,
+      "inMM": 170,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Overgrown_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Overgrown.jpg"
@@ -323,7 +323,7 @@
       "sheet": 36,
       "title": "Path",
       "width": 1219,
-      "inMM": null,
+      "inMM": 192,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Path_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Path.jpg"
@@ -332,7 +332,7 @@
       "sheet": 37,
       "title": "Reckless",
       "width": 1600,
-      "inMM": null,
+      "inMM": 370,
       "height": 1193,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Reckless_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Reckless.jpg"
@@ -341,7 +341,7 @@
       "sheet": 38,
       "title": "Bounce",
       "width": 1228,
-      "inMM": null,
+      "inMM": 290,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Bounce_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Bounce.jpg"
@@ -359,7 +359,7 @@
       "sheet": 40,
       "title": "the Raven",
       "width": 1146,
-      "inMM": null,
+      "inMM": 290,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Raven_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2021_Raven.jpg"
@@ -368,8 +368,8 @@
       "sheet": 41,
       "title": "Relic",
       "width": 1600,
-      "inMM": null,
-      "height": 1199,
+      "inMM": 400,
+      "height": 1127,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Relic_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Relic.jpg"
     },
@@ -377,25 +377,25 @@
       "sheet": 42,
       "title": "The Deer",
       "width": 1245,
-      "inMM": null,
+      "inMM": 297,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deer_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Deer.jpg"
     },
     {
       "sheet": 43,
-      "title": "Rivals",
+      "title": "Rivals and friends",
       "width": 1600,
-      "inMM": null,
+      "inMM": 400,
       "height": 1077,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rivals_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Rivals.jpg"
     },
     {
       "sheet": 44,
-      "title": "Skeletal",
+      "title": "the X-Ray",
       "width": 1145,
-      "inMM": null,
+      "inMM": 290,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Skeletal_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Skeletal.jpg"
@@ -404,7 +404,7 @@
       "sheet": 45,
       "title": "Rowdy",
       "width": 1600,
-      "inMM": null,
+      "inMM": 420,
       "height": 1150,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Rowdy_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Rowdy.jpg"
@@ -413,7 +413,7 @@
       "sheet": 46,
       "title": "Spicy",
       "width": 1224,
-      "inMM": null,
+      "inMM": 200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Spicy_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Spicy.jpg"
@@ -438,18 +438,18 @@
     },
     {
       "sheet": 49,
-      "title": "Inferno",
+      "title": "hot trash",
       "width": 1600,
-      "inMM": null,
+      "inMM": 380,
       "height": 1277,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Inferno_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Inferno.jpg"
     },
     {
       "sheet": 50,
-      "title": "Sweep",
+      "title": "Sweeping up after you",
       "width": 1381,
-      "inMM": null,
+      "inMM": 210,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sweep_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Sweep.jpg"
@@ -467,7 +467,7 @@
       "sheet": 52,
       "title": "the Abduction",
       "width": 1200,
-      "inMM": null,
+      "inMM": 200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Rise_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Rise.jpg"
@@ -476,7 +476,7 @@
       "sheet": 53,
       "title": "the Toss",
       "width": 1600,
-      "inMM": null,
+      "inMM": 415,
       "height": 1114,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Toss_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Toss.jpg"
@@ -485,7 +485,7 @@
       "sheet": 54,
       "title": "Roasted",
       "width": 1600,
-      "inMM": null,
+      "inMM": 200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Roasted_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Roasted.jpg"
@@ -503,7 +503,7 @@
       "sheet": 56,
       "title": "two Stings",
       "width": 1600,
-      "inMM": null,
+      "inMM": 280,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Sting_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Sting.jpg"
@@ -512,7 +512,7 @@
       "sheet": 57,
       "title": "The Rescue",
       "width": 1172,
-      "inMM": null,
+      "inMM": 295,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Rescue_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Rescue.jpg"
@@ -521,7 +521,7 @@
       "sheet": 58,
       "title": "Puzzling",
       "width": 1600,
-      "inMM": null,
+      "inMM": 400,
       "height": 1188,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Puzzling_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Puzzling.jpg"
@@ -537,18 +537,18 @@
     },
     {
       "sheet": 60,
-      "title": "Weaving",
-      "width": 1600,
-      "inMM": null,
-      "height": 1219,
+      "title": "Weaving for Dummies",
+      "width": 2940,
+      "inMM": 0,
+      "height": 2240,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Weaving_preview.jpg",
-      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Weaving.jpg"
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Weaving.png"
     },
     {
       "sheet": 61,
       "title": "a Dagger",
       "width": 1200,
-      "inMM": null,
+      "inMM": 275,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Dagger_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Dagger.jpg"
@@ -557,16 +557,16 @@
       "sheet": 62,
       "title": "Ornate",
       "width": 1600,
-      "inMM": null,
+      "inMM": 297,
       "height": 1125,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ornate.jpg"
     },
     {
       "sheet": 63,
-      "title": "Dumb",
+      "title": "acorn map",
       "width": 1188,
-      "inMM": null,
+      "inMM": 297,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Dumb_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Dumb.jpg"
