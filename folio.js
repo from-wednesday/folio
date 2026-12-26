@@ -30,7 +30,7 @@
   const $ = (id) => document.getElementById(id);
   const dom = {
     stage: $('stage'), folio: $('folio'), sheets: $('sheets'), cover: $('cover'),
-    back: $('back'), spine: $('spine'),
+    back: $('back'),
     logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -739,8 +739,6 @@
     dom.back.style.transform = `rotateY(${-180 * f}deg)`;
     dom.back.classList.toggle('is-past-vertical', f > 0.5);
     dom.back.style.zIndex = f > 0 ? 100000 : 0;
-    dom.spine.hidden = f >= 1 || t <= 0.5;
-    dom.spine.classList.toggle('is-split', f > 0);
     dom.cover.style.transform = `rotateY(${angle}deg)`;
     const past = angle < -90;
     dom.cover.classList.toggle('is-past-vertical', past);

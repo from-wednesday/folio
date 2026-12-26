@@ -136,7 +136,8 @@ html, body {
   pointer-events: none;
 }
 
-/* Open: flat left half, narrow hinge groove, one rounded ridge to its right. */
+/* Open: flat left half, narrow hinge groove, one rounded ridge to its right.
+   Each half is glued to its own board, so it swings with that cover. */
 .spine {
   z-index: 2;
   left: calc(var(--tape-width) / -2);
@@ -159,9 +160,12 @@ html, body {
   box-shadow: 0 0 1px rgb(0 0 0 / .35);
 }
 
-/* While the back cover swings, the tape parts at the hinge: the left half stays
-   flat on the front board and the right half travels with the back cover. */
-.spine.is-split { clip-path: inset(0 50% 0 -2px); }
+/* The inside front face is mirrored, so its right edge is the one at the hinge. */
+.spine-left {
+  left: auto;
+  right: calc(var(--tape-width) / -2);
+  clip-path: inset(0 50% 0 -2px);
+}
 .spine-right { clip-path: inset(0 -2px 0 50%); }
 
 /* Closed: half the tape on each outer cover, rolling away at the spine edge. */
