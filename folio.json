@@ -26,7 +26,7 @@
       "sheet": 3,
       "title": "Empathy",
       "width": 1600,
-      "inMM": null,
+      "inMM": 282,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Bake_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Bake.jpg"
@@ -35,7 +35,7 @@
       "sheet": 4,
       "title": "Little Red Riding Hoodie",
       "width": 1156,
-      "inMM": null,
+      "inMM": 260,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Zip_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Zip.jpg"
@@ -44,7 +44,7 @@
       "sheet": 5,
       "title": "the Armadillo",
       "width": 1600,
-      "inMM": null,
+      "inMM": 380,
       "height": 1074,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Armadillo_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Armadillo.jpg"
@@ -53,7 +53,7 @@
       "sheet": 6,
       "title": "an Ogre",
       "width": 1600,
-      "inMM": null,
+      "inMM": 295,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Ogre_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Ogre.jpg"
@@ -62,7 +62,7 @@
       "sheet": 7,
       "title": "a self portrait",
       "width": 1276,
-      "inMM": null,
+      "inMM": 270,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Award_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Award.jpg"
@@ -71,7 +71,7 @@
       "sheet": 8,
       "title": "Baggage",
       "width": 1600,
-      "inMM": null,
+      "inMM": 280,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Trunk_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Trunk.jpg"
@@ -80,7 +80,7 @@
       "sheet": 9,
       "title": "Beacon",
       "width": 1090,
-      "inMM": null,
+      "inMM": 230,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Beacon_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Beacon.jpg"
@@ -89,7 +89,7 @@
       "sheet": 10,
       "title": "the Contraption",
       "width": 1600,
-      "inMM": null,
+      "inMM": 405,
       "height": 1254,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Contraption_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Contraption.jpg"
@@ -98,7 +98,7 @@
       "sheet": 11,
       "title": "a Tarot spread",
       "width": 1318,
-      "inMM": null,
+      "inMM": 260,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Deal_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Deal.jpg"
@@ -107,7 +107,7 @@
       "sheet": 12,
       "title": "Cosy Cthulhu",
       "width": 1600,
-      "inMM": null,
+      "inMM": 325,
       "height": 1495,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Mystical_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Mystical.jpg"
@@ -115,8 +115,8 @@
     {
       "sheet": 13,
       "title": "Crown",
-      "width": 1414,
-      "inMM": null,
+      "width": 1200,
+      "inMM": 210,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Crown_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Crown.jpg"
@@ -125,8 +125,8 @@
       "sheet": 14,
       "title": "Brody Dalle",
       "width": 1600,
-      "inMM": null,
-      "height": 1124,
+      "inMM": 297,
+      "height": 1127,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Heavy_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Heavy.jpg"
     },
@@ -134,7 +134,7 @@
       "sheet": 15,
       "title": "Exhausted",
       "width": 1200,
-      "inMM": null,
+      "inMM": 200,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2018_Exhausted_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2018_Exhausted.jpg"
@@ -143,7 +143,7 @@
       "sheet": 16,
       "title": "Blaster",
       "width": 1600,
-      "inMM": null,
+      "inMM": 325,
       "height": 1168,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Blast_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Blast.jpg"
@@ -151,8 +151,8 @@
     {
       "sheet": 17,
       "title": "Fire",
-      "width": 1179,
-      "inMM": null,
+      "width": 1200,
+      "inMM": 295,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2023_Fire_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Fire.jpg"
@@ -206,7 +206,7 @@
       "sheet": 23,
       "title": "Miniature",
       "width": 1110,
-      "inMM": null,
+      "inMM": 280,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Miniature_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Miniature.jpg"
@@ -233,7 +233,7 @@
       "sheet": 26,
       "title": "Hooray!",
       "width": 1600,
-      "inMM": null,
+      "inMM": 410,
       "height": 1154,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Hooray_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Hooray.jpg"
