@@ -340,7 +340,6 @@ window.createFolioZoom = (hooks) => {
       halt();
       scaleTo(k, anchor);
       render();
-      view.el.animate([{ opacity: 0.4 }, { opacity: 1 }], 180);
       showLoupe();
       return;
     }
@@ -444,6 +443,7 @@ window.createFolioZoom = (hooks) => {
     if (reducedMotion.matches) {
       halt();
       const leaving = view;
+      leaving.sheet.hide(false);                // back in place before the close look fades
       leaving.overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' })
         .onfinish = () => {
           if (view !== leaving) return;

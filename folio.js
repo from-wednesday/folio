@@ -337,8 +337,6 @@
 
     if (reducedMotion.matches) {
       finishMotion(index);
-      const node = state.mounted.get(index);
-      if (node) node.el.animate([{ opacity: 0.3 }, { opacity: 1 }], 160);
       return;
     }
 
