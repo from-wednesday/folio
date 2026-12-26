@@ -170,7 +170,7 @@
       "sheet": 19,
       "title": "Knot",
       "width": 1200,
-      "inMM": null,
+      "inMM": 240,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2021_Knot_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2021_Knot.jpg"
@@ -179,7 +179,7 @@
       "sheet": 20,
       "title": "Ragged",
       "width": 1600,
-      "inMM": null,
+      "inMM": 297,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ragged_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ragged.jpg"
@@ -188,7 +188,7 @@
       "sheet": 21,
       "title": "the Apple tree",
       "width": 967,
-      "inMM": null,
+      "inMM": 230,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Apple_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Apple.jpg"
@@ -197,7 +197,7 @@
       "sheet": 22,
       "title": "Swing",
       "width": 1600,
-      "inMM": null,
+      "inMM": 200,
       "height": 1555,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2019_Swing_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2019_Swing.jpg"
@@ -215,7 +215,7 @@
       "sheet": 24,
       "title": "Lesson",
       "width": 1600,
-      "inMM": null,
+      "inMM": 420,
       "height": 1120,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Lesson_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Lesson.jpg"
@@ -224,7 +224,7 @@
       "sheet": 25,
       "title": "Panic",
       "width": 1600,
-      "inMM": null,
+      "inMM": 297,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Panic_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Panic.jpg"
@@ -242,7 +242,7 @@
       "sheet": 27,
       "title": "a Bat",
       "width": 1600,
-      "inMM": null,
+      "inMM": 290,
       "height": 1200,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Bat_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Bat.jpg"
@@ -250,9 +250,9 @@
     {
       "sheet": 28,
       "title": "Nick Cave",
-      "width": 1600,
-      "inMM": null,
-      "height": 1541,
+      "width": 1148,
+      "inMM": 297,
+      "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_NickCave_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/personal_NickCave.jpg"
     },
@@ -458,7 +458,7 @@
       "sheet": 51,
       "title": "the Magpies",
       "width": 1600,
-      "inMM": null,
+      "inMM": 410,
       "height": 1126,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/personal_Magpies_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/personal_Magpies.jpg"
@@ -529,8 +529,8 @@
     {
       "sheet": 59,
       "title": "Gargoyle",
-      "width": 1200,
-      "inMM": null,
+      "width": 1280,
+      "inMM": 210,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2022_Gargoyle_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2022_Gargoyle.jpg"
