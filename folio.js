@@ -86,6 +86,7 @@
         title: String(raw.title || ''),
         width: raw.width > 0 ? raw.width : 1131,
         height: raw.height > 0 ? raw.height : 1600,
+        inMM: raw.inMM > 0 ? raw.inMM : null,   // real width of the drawing, for the rulers
         previewSource: raw.previewSource || null,
         loupeSource: raw.loupeSource || null,   // v2: fetch on demand only
         specularMask: raw.specularMask || null,
@@ -998,6 +999,7 @@
         title: item.title,
         width: item.width,
         height: item.height,
+        inMM: item.inMM,
         preview: item.previewSource,
         loupe: item.loupeSource,
         place() {

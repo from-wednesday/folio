@@ -18,6 +18,20 @@ window.createFolioZoom = (hooks) => {
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
   };
 
+  /* Sizes in px, taken from the ruler artwork. Only the horizontal spacing ever changes. */
+  const RULER = {
+    height: 72,
+    top: 16,                // where the ticks start
+    ticks: { whole: 16.6, half: 10.9, part: 5 },
+    unitRise: 3.8,          // "inch" and "cm" baseline, above the ticks
+    numberDrop: 37.4,       // number baseline, below the top of the ticks
+    fractionDrop: 31,
+    minSpacing: 3.5,        // finer divisions than this are left out
+    wide: { margin: 33, gap: 36 },     // screen edge, and either side of the title
+    narrow: { margin: 16, gap: 18 },   // under 600px
+  };
+  const FRACTIONS = { 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' };
+
   const { stage } = hooks;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -92,6 +106,99 @@ window.createFolioZoom = (hooks) => {
       `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${page.rotate * (1 - t)}deg)`;
     view.veil.style.opacity = t;
     if (view.caption) view.caption.style.opacity = t;
+    drawRulers(t);
+  }
+
+  /* ---------- Rulers ---------- */
+
+  const titleWidth = () => {
+    if (!view.caption) return 0;
+    const style = getComputedStyle(view.caption);
+    return view.caption.offsetWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  };
+
+  /* Where the rulers meet. The title sits there, `shift` px from the middle of the
+     screen. Leftwards it stops when the cm zero reaches the left margin, rightwards
+     when the inch ruler fills the screen. */
+  function rulerLayout() {
+    const { vw } = size();
+    const { margin, gap } = vw < 600 ? RULER.narrow : RULER.wide;
+    const half = view.ruler.titleWidth / 2;
+    const left = margin;
+    const right = vw - margin;
+    const at = clamp(vw / 2 + view.ruler.shift, left - gap - half, right + gap + half);
+    view.ruler.shift = at - vw / 2;
+    return { vw, left, right, at, inchEnd: Math.min(right, at - half - gap), cmStart: at + half + gap };
+  }
+
+  /* One ruler from x0 (its zero) to x1. `unit` is the px length of an inch or a cm
+     at the present zoom, `parts` the number of divisions drawn in each. */
+  function ruler(x0, x1, unit, parts, name, fraction) {
+    if (x1 < x0) return '';
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (x) => Math.round(x * dpr) / dpr;
+    const { top, ticks } = RULER;
+    let d = '';
+    for (let i = 0; i * unit / parts <= x1 - x0 + 0.01; i++) {
+      const h = i % parts === 0 ? ticks.whole
+        : parts % 2 === 0 && i % (parts / 2) === 0 ? ticks.half : ticks.part;
+      d += `M${snap(x0 + (i * unit) / parts - 0.5)} ${top}h1v${h}h-1z`;
+    }
+    let out = `<path d="${d}"/><text x="${x0 - 0.5}" y="${top - RULER.unitRise}">${name}</text>`;
+
+    const every = [1, 2, 5, 10, 20, 50].find((n) => n * unit >= 22) || 100;
+    // Fractions appear as the zoom makes room for them: halves, quarters, eighths.
+    const split = fraction ? [8, 4, 2].find((n) => unit / n >= 40) || 1 : 1;
+    for (let i = 0; (i * unit) / split <= x1 - x0 + 0.01; i++) {
+      const whole = i % split === 0;
+      if (whole && (i / split) % every !== 0) continue;
+      const x = x0 + (i * unit) / split;
+      out += whole
+        ? `<text x="${x}" y="${top + RULER.numberDrop}" text-anchor="middle">${i / split}</text>`
+        : `<text class="zoom-fraction" x="${x}" y="${top + RULER.fractionDrop}" text-anchor="middle">${FRACTIONS[(i % split) / split]}</text>`;
+    }
+    return out;
+  }
+
+  function drawRulers(t) {
+    const r = view && view.ruler;
+    if (!r || !r.el.isConnected) return;
+    const { vw, left, right, at, inchEnd, cmStart } = rulerLayout();
+    // The sheet's drawn width stands for inMM millimetres of the original.
+    const mm = (view.page.w * view.k) / view.sheet.inMM;
+    const inch = mm * 25.4;
+    const cm = mm * 10;
+    const inchParts = [32, 16, 8, 4, 2].find((n) => inch / n >= (n === 32 ? 10 : RULER.minSpacing)) || 1;
+    const cmParts = [10, 2].find((n) => cm / n >= RULER.minSpacing) || 1;
+
+    r.svg.setAttribute('width', vw);
+    r.svg.innerHTML = ruler(left, inchEnd, inch, inchParts, 'inch', true)
+      + ruler(cmStart, right, cm, cmParts, 'cm', false);
+    r.el.style.opacity = t;
+    r.el.style.transform = `translateY(${r.lift}px)`;
+    if (view.caption) {
+      view.caption.style.left = `${at}px`;
+      view.caption.style.translate = `-50% ${r.lift}px`;
+    }
+  }
+
+  function makeRulers() {
+    const el = document.createElement('div');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.className = 'zoom-ruler';
+    el.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('height', RULER.height);
+    el.append(svg);
+    return { el, svg, shift: 0, lift: 0, titleWidth: 0 };   // shift and lift: where it is dragged to
+  }
+
+  /* Move by a drag: sideways moves the meeting point, up and down moves the lot. */
+  function dragRulers(dx, dy) {
+    const r = view.ruler;
+    const { vh } = size();
+    r.shift += dx;
+    r.lift = clamp(r.lift + dy, RULER.height - vh, 12);
+    render();
   }
 
   /* ---------- Animation ---------- */
@@ -205,8 +312,11 @@ window.createFolioZoom = (hooks) => {
       overlay.append(caption);
     }
 
+    const ruler = sheet.inMM ? makeRulers() : null;
+    if (ruler) overlay.insertBefore(ruler.el, caption);
+
     view = {
-      sheet, overlay, veil, el, preview, caption,
+      sheet, overlay, veil, el, preview, caption, ruler,
       hold: 0, holding: false,
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
@@ -215,6 +325,10 @@ window.createFolioZoom = (hooks) => {
     view.cy = view.page.cy;
     render();
     stage.append(overlay);
+    if (ruler) {
+      ruler.titleWidth = titleWidth();
+      render();
+    }
     sheet.hide(true);
     stage.focus({ preventScroll: true });
     hooks.say(`Close view: ${sheet.title}`);
@@ -410,11 +524,15 @@ window.createFolioZoom = (hooks) => {
   });
 
   function startPan(id, p, now, moved) {
+    const onTitle = p.target === view.caption;
+    // A drag that starts on the rulers or their title moves them, not the artwork.
+    const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')
+      && (onTitle || view.ruler.el.contains(p.target));
     pan = {
-      id, moved, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now,
-      onSheet: view.el.contains(p.target), onTitle: p.target === view.caption, trail: [{ t: now, x: p.x, y: p.y }],
+      id, moved, onTitle, onRuler, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now,
+      onSheet: view.el.contains(p.target), trail: [{ t: now, x: p.x, y: p.y }],
     };
-    halt();
+    if (!onRuler) halt();
   }
 
   function onPointerDown(event) {
@@ -474,6 +592,7 @@ window.createFolioZoom = (hooks) => {
       view.overlay.classList.add('is-panning');
     }
     if (!pan.moved) return;
+    if (pan.onRuler) return dragRulers(dx, dy);
     view.cx += dx;
     view.cy += dy;
     constrain();
@@ -496,14 +615,16 @@ window.createFolioZoom = (hooks) => {
     const done = pan;
     pan = null;
     view.overlay.classList.remove('is-panning');
+    if (done.onRuler && done.moved) return showLoupe();   // stays where it is let go
 
     if (event.type === 'pointerup' && !done.moved && !spent && event.timeStamp - done.startT < 400) {
       if (done.onTitle) {                        // hidden until the next close look
         view.caption.classList.add('is-dismissed');
+        if (view.ruler) view.ruler.el.classList.add('is-dismissed');
         lastTap = null;
         return showLoupe();
       }
-      return tap(event, done.onSheet);
+      return done.onRuler ? showLoupe() : tap(event, done.onSheet);
     }
     const first = done.trail.find((s) => event.timeStamp - s.t < 90);
     const last = done.trail[done.trail.length - 1];
@@ -566,6 +687,10 @@ window.createFolioZoom = (hooks) => {
     halt();
     const before = view.k;
     view.page = view.sheet.place();
+    if (view.ruler) {
+      view.ruler.titleWidth = titleWidth();
+      view.ruler.lift = clamp(view.ruler.lift, RULER.height - size().vh, 12);
+    }
     const held = view.hold && view.hold < fitScale();
     view.k = clamp(before, held ? 1.001 : fitScale(), maxScale());
     view.hold = held ? view.k : 0;
