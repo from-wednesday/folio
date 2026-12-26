@@ -14,7 +14,7 @@ window.createFolioZoom = (hooks) => {
     slop: 8,                // px a tap may wander
     doubleTap: 320,         // ms
     assumedLoupeEdge: 4000, // long edge assumed until the loupe has arrived
-    pixelMax: 8,            // digital paintings: screen pixels per image pixel, at most
+    magnify: 4,             // screen pixels per image pixel, at the closest
     letGo: 0.25,            // a pinch released this close to the page goes back to it
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
   };
@@ -27,6 +27,7 @@ window.createFolioZoom = (hooks) => {
     unitRise: 3.8,          // "inch" and "cm" baseline, above the ticks
     numberDrop: 37.4,       // number baseline, below the top of the ticks
     fractionDrop: 31,
+    snap: 12,               // a dragged left zero this near the paper's edge takes to it
     noteBaseline: 39,       // "(digital painting)", level with the title
     minSpacing: 3.5,        // finer divisions than this are left out
     wide: { margin: 33, gap: 36 },     // screen edge, and either side of the title
@@ -55,9 +56,9 @@ window.createFolioZoom = (hooks) => {
     return Math.max(1.001, Math.min(vw / view.page.w, vh / view.page.h));
   }
 
-  /* 1:1 means one image pixel to one screen pixel. The first step (fit) is
-     always allowed, even where the image has fewer pixels than the screen.
-     A digital painting goes on past 1:1, once its loupe is there to show. */
+  /* 1:1 means one image pixel to one screen pixel; the zoom carries on to
+     ZOOM.magnify times that. The first step (fit) is always allowed, even where
+     the image has fewer pixels than the screen. */
   function maxScale() {
     const { page, preview, loupe, sheet } = view;
     let pixels = preview.naturalWidth || sheet.width;
@@ -65,16 +66,7 @@ window.createFolioZoom = (hooks) => {
     else if (loupe && !loupe.failed) {
       pixels = Math.max(pixels, ZOOM.assumedLoupeEdge * Math.min(1, sheet.width / sheet.height));
     }
-    const most = sheet.inMM === 0 && loupe && loupe.ready ? ZOOM.pixelMax : 1;
-    return Math.max(fitScale(), (most * pixels) / (page.w * (window.devicePixelRatio || 1)));
-  }
-
-  /* Past 1:1 a digital painting's pixels are hard squares, never smoothed. */
-  function sharpen() {
-    const { sheet, loupe, page, k } = view;
-    if (sheet.inMM !== 0 || !loupe || !loupe.ready) return;
-    const shown = page.w * k * (window.devicePixelRatio || 1);
-    loupe.img.classList.toggle('is-pixels', shown > loupe.img.naturalWidth * 1.001);
+    return Math.max(fitScale(), (ZOOM.magnify * pixels) / (page.w * (window.devicePixelRatio || 1)));
   }
 
   /* 0 = lying on the page, 1 = fully lifted: centred, straight, folio dimmed.
@@ -116,7 +108,6 @@ window.createFolioZoom = (hooks) => {
     view.el.style.height = `${h}px`;
     view.el.style.transform =
       `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${page.rotate * (1 - t)}deg)`;
-    sharpen();
     view.veil.style.opacity = t;
     if (view.caption) view.caption.style.opacity = t;
     drawRulers(t);
@@ -133,22 +124,27 @@ window.createFolioZoom = (hooks) => {
   /* The rulers run between the screen margins, or between the paper's edges where
      the sheet is narrower than that. They meet at the title, `shift` px from the middle
      of the screen: leftwards it stops when the cm zero reaches the left end,
-     rightwards when the inch ruler fills the whole length. */
+     rightwards when the inch ruler fills the whole length. Dragged leftwards, the
+     left zero travels with the title until it reaches the paper's edge (or the
+     screen's, where the paper runs beyond it) and snaps there. */
   function rulerLayout() {
     const { vw } = size();
     const { margin, gap } = vw < 600 ? RULER.narrow : RULER.wide;
     const half = view.ruler.titleWidth / 2;
     const paper = view.page.w * view.k;
     const edge = { left: view.cx - paper / 2, right: view.cx + paper / 2 };
-    // The left zero sits on the paper's edge. Once that edge has left the screen,
-    // the zero eases in to the usual margin rather than jumping there.
-    const left = edge.left >= 0 ? edge.left : Math.min(margin, -edge.left);
+    let left = Math.max(margin, edge.left);
+    const pull = view.ruler.dragged ? Math.min(0, view.ruler.shift) : 0;
+    if (pull < 0) {
+      const stop = Math.max(0, edge.left);
+      left = margin + pull - stop < RULER.snap ? stop : margin + pull;
+    }
     const right = Math.min(vw - margin, edge.right);
     const at = clamp(vw / 2 + view.ruler.shift, left - gap - half, right + gap + half);
     view.ruler.shift = at - vw / 2;
     return {
       vw, edge, left, right, at,
-      atEdge: { left: edge.left >= 0 || left < 8, right: edge.right < vw - margin },
+      atEdge: { left: edge.left > margin || left < 8, right: edge.right < vw - margin },
       inchEnd: Math.min(right, at - half - gap),
       cmStart: at + half + gap,
     };
@@ -205,10 +201,10 @@ window.createFolioZoom = (hooks) => {
   function pixelRuler(layout) {
     const { vw, edge, left, right, atEdge, inchEnd, cmStart } = layout;
     const px = (view.page.w * view.k) / view.sheet.width;    // screen length of one
-    const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => n * px >= 40) || 2000;
+    const step = [10, 20, 50, 100, 200, 500, 1000].find((n) => n * px >= 40) || 2000;
     const room = Math.max(0, Math.min(vw, edge.right) - cmStart);
     // Centred in the right ruler's place; short of room, it runs off the far end.
-    return ruler(left, inchEnd, step * px, Math.min(step, 10), 'px', false, atEdge, layout, step)
+    return ruler(left, inchEnd, step * px, 10, 'px', false, atEdge, layout, step)
       + `<svg x="${cmStart}" width="${room}" height="${RULER.height}" style="overflow: hidden">`
       + `<text class="zoom-note" x="${(right - cmStart) / 2}" y="${RULER.noteBaseline}" `
       + 'text-anchor="middle">(digital painting)</text></svg>';
@@ -251,7 +247,7 @@ window.createFolioZoom = (hooks) => {
     svg.setAttribute('height', RULER.height);
     el.append(svg);
     // shift and lift: where they are dragged to (no lift: resting). y: where they are drawn.
-    return { el, svg, shift: 0, lift: null, y: 0, titleWidth: 0 };
+    return { el, svg, shift: 0, dragged: false, lift: null, y: 0, titleWidth: 0 };
   }
 
   /* Move by a drag: sideways moves the meeting point, up and down moves the lot. */
@@ -260,6 +256,7 @@ window.createFolioZoom = (hooks) => {
     const { vh } = size();
     r.shift += dx;
     pan.rise += dy;
+    if (Math.abs(pan.x - pan.startX) > ZOOM.slop) r.dragged = true;   // sideways, on purpose
     // A sideways drag with a slight wobble leaves them resting on the paper.
     if (r.lift !== null || Math.abs(pan.rise) > ZOOM.slop) {
       r.lift = clamp(r.lift === null ? r.y + pan.rise : r.lift + dy, RULER.height - vh, 12);
@@ -429,13 +426,12 @@ window.createFolioZoom = (hooks) => {
     const loupe = view && view.loupe;
     if (!loupe || !loupe.ready || loupe.img.isConnected || view.exiting) return;
     view.el.append(loupe.img);
-    sharpen();
     loupe.img.getBoundingClientRect();           // start the fade from nothing
     loupe.img.classList.add('is-in');
     settleToCap();
   }
 
-  /* The real loupe may be smaller than assumed: ease back to its 1:1. */
+  /* The real loupe may be smaller than assumed: ease back to its own limit. */
   function settleToCap() {
     if (!view.exiting && view.k > maxScale() * 1.001) zoomTo(maxScale(), centre());
   }

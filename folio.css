@@ -342,9 +342,6 @@ html, body {
 
 .zoom-loupe.is-in { opacity: 1; }
 
-/* A digital painting beyond 1:1. */
-.zoom-loupe.is-pixels { image-rendering: pixelated; }
-
 .zoom-title {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
