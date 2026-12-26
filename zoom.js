@@ -117,23 +117,32 @@ window.createFolioZoom = (hooks) => {
     return view.caption.offsetWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   };
 
-  /* Where the rulers meet. The title sits there, `shift` px from the middle of the
-     screen. Leftwards it stops when the cm zero reaches the left margin, rightwards
-     when the inch ruler fills the screen. */
+  /* The rulers run between the screen margins, or between the paper's edges where
+     the sheet is narrower than that. They meet at the title, `shift` px from the middle
+     of the screen: leftwards it stops when the cm zero reaches the left end,
+     rightwards when the inch ruler fills the whole length. */
   function rulerLayout() {
     const { vw } = size();
     const { margin, gap } = vw < 600 ? RULER.narrow : RULER.wide;
     const half = view.ruler.titleWidth / 2;
-    const left = margin;
-    const right = vw - margin;
+    const paper = view.page.w * view.k;
+    const edge = { left: view.cx - paper / 2, right: view.cx + paper / 2 };
+    const left = Math.max(margin, edge.left);
+    const right = Math.min(vw - margin, edge.right);
     const at = clamp(vw / 2 + view.ruler.shift, left - gap - half, right + gap + half);
     view.ruler.shift = at - vw / 2;
-    return { vw, left, right, at, inchEnd: Math.min(right, at - half - gap), cmStart: at + half + gap };
+    return {
+      vw, edge, left, right, at,
+      atEdge: { left: edge.left > margin, right: edge.right < vw - margin },
+      inchEnd: Math.min(right, at - half - gap),
+      cmStart: at + half + gap,
+    };
   }
 
   /* One ruler from x0 (its zero) to x1. `unit` is the px length of an inch or a cm
-     at the present zoom, `parts` the number of divisions drawn in each. */
-  function ruler(x0, x1, unit, parts, name, fraction) {
+     at the present zoom, `parts` the number of divisions drawn in each. Numbers that
+     would hang over a paper edge (`atEdge`) are set just inside it. */
+  function ruler(x0, x1, unit, parts, name, fraction, atEdge, end) {
     if (x1 < x0) return '';
     const dpr = window.devicePixelRatio || 1;
     const snap = (x) => Math.round(x * dpr) / dpr;
@@ -153,9 +162,11 @@ window.createFolioZoom = (hooks) => {
       const whole = i % split === 0;
       if (whole && (i / split) % every !== 0) continue;
       const x = x0 + (i * unit) / split;
+      const anchor = atEdge.left && x - end.left < 8 ? 'start'
+        : atEdge.right && end.right - x < 8 ? 'end' : 'middle';
       out += whole
-        ? `<text x="${x}" y="${top + RULER.numberDrop}" text-anchor="middle">${i / split}</text>`
-        : `<text class="zoom-fraction" x="${x}" y="${top + RULER.fractionDrop}" text-anchor="middle">${FRACTIONS[(i % split) / split]}</text>`;
+        ? `<text x="${x}" y="${top + RULER.numberDrop}" text-anchor="${anchor}">${i / split}</text>`
+        : `<text class="zoom-fraction" x="${x}" y="${top + RULER.fractionDrop}" text-anchor="${anchor}">${FRACTIONS[(i % split) / split]}</text>`;
     }
     return out;
   }
@@ -163,7 +174,8 @@ window.createFolioZoom = (hooks) => {
   function drawRulers(t) {
     const r = view && view.ruler;
     if (!r || !r.el.isConnected) return;
-    const { vw, left, right, at, inchEnd, cmStart } = rulerLayout();
+    const layout = rulerLayout();
+    const { vw, edge, left, right, at, atEdge, inchEnd, cmStart } = layout;
     // The sheet's drawn width stands for inMM millimetres of the original.
     const mm = (view.page.w * view.k) / view.sheet.inMM;
     const inch = mm * 25.4;
@@ -172,13 +184,18 @@ window.createFolioZoom = (hooks) => {
     const cmParts = [10, 2].find((n) => cm / n >= RULER.minSpacing) || 1;
 
     r.svg.setAttribute('width', vw);
-    r.svg.innerHTML = ruler(left, inchEnd, inch, inchParts, 'inch', true)
-      + ruler(cmStart, right, cm, cmParts, 'cm', false);
+    r.svg.innerHTML = ruler(left, inchEnd, inch, inchParts, 'inch', true, atEdge, layout)
+      + ruler(cmStart, right, cm, cmParts, 'cm', false, atEdge, layout);
     r.el.style.opacity = t;
     r.el.style.transform = `translateY(${r.lift}px)`;
     if (view.caption) {
       view.caption.style.left = `${at}px`;
       view.caption.style.translate = `-50% ${r.lift}px`;
+      // Dragged past a paper edge, the title slides out of sight as it does off screen.
+      const box = view.caption.offsetWidth;
+      const cut = (px) => clamp(px, 0, box);
+      view.caption.style.clipPath =
+        `inset(0 ${cut(at + box / 2 - edge.right)}px 0 ${cut(edge.left - at + box / 2)}px)`;
     }
   }
 
