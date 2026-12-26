@@ -25,6 +25,7 @@ window.createFolioZoom = (hooks) => {
     top: 16,                // where the ticks start
     ticks: { whole: 16.6, half: 10.9, part: 5 },
     unitRise: 3.8,          // "inch" and "cm" baseline, above the ticks
+    pxNudge: 2,             // "px" moves right, so its descender clears the zero tick
     numberDrop: 37.4,       // number baseline, below the top of the ticks
     fractionDrop: 31,
     snap: 12,               // a dragged left zero this near the paper's edge takes to it
@@ -165,7 +166,7 @@ window.createFolioZoom = (hooks) => {
         : parts % 2 === 0 && i % (parts / 2) === 0 ? ticks.half : ticks.part;
       d += `M${Math.max(0, snap(x0 + (i * unit) / parts - 0.5))} ${top}h1v${h}h-1z`;
     }
-    let out = `<path d="${d}"/><text x="${Math.max(0, x0 - 0.5)}" y="${top - RULER.unitRise}">${name}</text>`;
+    let out = `<path d="${d}"/><text x="${Math.max(0, x0 - 0.5) + (name === 'px' ? RULER.pxNudge : 0)}" y="${top - RULER.unitRise}">${name}</text>`;
 
     const every = [1, 2, 5, 10, 20, 50].find((n) => n * unit >= 22) || 100;
     // Fractions appear as the zoom makes room for them: halves, quarters, eighths.
