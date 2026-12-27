@@ -113,6 +113,8 @@
     // Narrow: right page keeps a gutter and the left page runs off screen.
     // Wide: once both margins would match, the whole folio stays centred.
     const spineX = Math.min(vw - W * (1 + CONFIG.gutter), vw / 2);
+    // Only a sliver of the left page shows. drawer.js reads this.
+    dom.stage.classList.toggle('is-narrow', spineX < vw * 0.2);
     state.metrics = { vw, vh, W, H, spineX };
     dom.folio.style.width = `${W}px`;
     dom.folio.style.height = `${H}px`;
