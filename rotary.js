@@ -17,6 +17,8 @@ window.createFolioRotary = (hooks) => {
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     volume: 0.11,           // of the click
+    faint: 0.12,            // of the ink left behind the credit line, on narrow screens
+    fade: 32,               // px below the credit line over which it gets there
   };
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,6 +51,7 @@ window.createFolioRotary = (hooks) => {
   let radius = 560;
   let size = 16;
   let raf = 0;
+  let aim = 0;              // the line being eased towards
   let drag = null;
   const wheel = { timer: 0, last: 0, from: 0, travel: 0 };
 
@@ -100,7 +103,7 @@ window.createFolioRotary = (hooks) => {
     items.forEach((item, i) => {
       const angle = (i - pos) * step;             // positive below the middle
       const y = radius * Math.sin(angle);
-      const seen = Math.abs(angle) < 1.3 && Math.abs(y) < reach;
+      const seen = Math.abs(angle) < 1.5 && Math.abs(y) < reach;
       item.style.visibility = seen ? '' : 'hidden';
       if (!seen) return;
       const x = box.cx + radius * (1 - Math.cos(angle));
@@ -134,10 +137,14 @@ window.createFolioRotary = (hooks) => {
   function layout(next) {
     box = next;
     el.style.left = `${box.left}px`;
-    el.style.top = `${box.top}px`;
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
     hit.style.width = `${box.cx + 32}px`;
+    const mask = box.credit
+      ? `linear-gradient(rgb(0 0 0 / ${ROTARY.faint}) ${box.credit}px, #000 ${box.credit + ROTARY.fade}px)`
+      : '';
+    el.style.webkitMaskImage = mask;
+    el.style.maskImage = mask;
 
     // One size for the whole list, small enough that the longest title fits its half.
     const room = box.cx - ROTARY.gutter;
@@ -150,7 +157,11 @@ window.createFolioRotary = (hooks) => {
     el.style.setProperty('--room', `${Math.floor(room)}px`);
 
     pitch = size * ROTARY.leading;
-    radius = Math.max(pitch / ((ROTARY.step * Math.PI) / 180), box.clear + ROTARY.offscreen);
+    radius = Math.max(
+      pitch / ((ROTARY.step * Math.PI) / 180),
+      box.clear + ROTARY.offscreen,
+      box.height * 0.55,            // any tighter and the arc turns back before the edges
+    );
     render();
   }
 
@@ -169,6 +180,7 @@ window.createFolioRotary = (hooks) => {
   function goTo(index, velocity = 0) {
     stop();
     const target = clamp(index, 0, last);
+    aim = target;
     const from = pos;
     const distance = target - from;
     if (!distance) return move(target);
@@ -251,7 +263,7 @@ window.createFolioRotary = (hooks) => {
     },
 
     step(by) {
-      goTo((raf ? selected : Math.round(pos)) + by);
+      goTo((raf ? aim : Math.round(pos)) + by);      // quick presses add up
     },
 
     wheel(event) {

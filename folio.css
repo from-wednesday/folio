@@ -607,7 +607,9 @@ html, body {
 
 .rotary {
   position: absolute;
-  overflow: hidden;
+  top: 0;
+  overflow: hidden;           /* at the paper's own edge */
+  border-radius: 6px;         /* its corners, as drawer.js */
   outline: none;
   color: #26211c;
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;

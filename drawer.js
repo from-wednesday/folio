@@ -107,7 +107,7 @@ window.createFolioDrawer = (hooks) => {
    // WebKit (Safari, and every iOS browser) lags when moving the blurred shadow.
   el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
   const rotary = window.createFolioRotary({ titles: hooks.titles, say: hooks.say });
-  el.querySelector('.drawer-edge').after(rotary.el);
+  el.querySelector('.drawer-edge').before(rotary.el);    // the lit edge passes over the titles
   stage.append(el);
 
   let p = 0;                // 0 folded, 1 open
@@ -189,15 +189,14 @@ window.createFolioDrawer = (hooks) => {
       ? vw - w - t + DRAWER.corner      // flush, with the right-hand corners off screen
       : vw - edge - w - t;
 
-    // The list fills the paper, below the credit line when that has moved onto it.
-    const above = moved ? credit.offsetTop + credit.offsetHeight + 8 : DRAWER.corner;
+    // The list fills the paper to its edges.
     rotary.layout({
       left: t,
-      top: above,
       width: w,
-      height: h - above - DRAWER.corner,
+      height: h,
+      credit: moved ? credit.offsetTop + credit.offsetHeight : 0,   // titles fade behind it
       cx: Math.round(w / 2),                      // the level line ends at the sheet's centre
-      cy: top + th / 2 - above,                   // level with the tab's middle line
+      cy: top + th / 2,                           // level with the tab's middle line
       clear: vw - (openX + t + w / 2),            // from there to the window's right edge
     });
   }
