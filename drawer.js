@@ -20,6 +20,8 @@ window.createFolioDrawer = (hooks) => {
     flickPx: 12,
     flickMs: 300,
     spring: { stiffness: 170, damping: 24 },
+    arrival: { stiffness: 110, damping: 16 },   // looser, so it overshoots a little
+    clearance: 24,          // kept between the cover and the open tab, to cover the overshoot
   };
 
   const { stage } = hooks;
@@ -111,6 +113,8 @@ window.createFolioDrawer = (hooks) => {
   let drag = null;
   let swallow = false;      // the click that follows a press we have already used
   let available = false;
+  let intro = false;        // on screen early, while the cover is still opening
+  let arriving = false;     // not yet at the far end of its overshoot
   let foldedX = 0;
   let openX = 0;
 
@@ -233,8 +237,18 @@ window.createFolioDrawer = (hooks) => {
 
   const isOpen = () => target === 1;
 
-  function settle(to, v = 0) {
+  /* The far end of the overshoot: the credit line may show. */
+  function land() {
+    if (!arriving) return;
+    arriving = false;
+    stage.classList.remove('is-index-arriving');
+    stage.classList.add('is-index-landed');
+  }
+
+  function settle(to, v = 0, spring = DRAWER.spring) {
     const changed = to !== target;
+    const arrival = spring === DRAWER.arrival;
+    if (!arrival) land();                        // taken over part-way
     target = to;
     velocity = v;
     cancelAnimationFrame(raf);
@@ -244,19 +258,21 @@ window.createFolioDrawer = (hooks) => {
     if (changed) hooks.say(isOpen() ? 'Index open' : 'Index closed');
     if (reducedMotion.matches) {
       p = to;
+      land();
       return render();
     }
     let previous = performance.now();
     const step = (now) => {
       let remaining = clamp((now - previous) / 1000, 0, 0.064);
       previous = now;
-      const { stiffness, damping } = DRAWER.spring;
+      const { stiffness, damping } = spring;
       while (remaining > 0) {
         const dt = Math.min(remaining, 1 / 240);
         velocity += (-stiffness * (p - target) - damping * velocity) * dt;
         p += velocity * dt;
         remaining -= dt;
       }
+      if (arrival && p >= 1 && velocity <= 0) land();
       const done = Math.abs(p - target) < 0.001 && Math.abs(velocity) < 0.01;
       if (done) p = target;
       render();
@@ -265,9 +281,24 @@ window.createFolioDrawer = (hooks) => {
     raf = requestAnimationFrame(step);
   }
 
-  /* The tab is only on screen with the folio open and settled, and no close look. */
+  function arrive() {
+    if (intro) return;
+    intro = true;
+    refresh();
+    if (!available) return;
+    arriving = true;
+    stage.classList.add('is-index-arriving');
+    settle(1, 0, DRAWER.arrival);
+  }
+
+  /* Until the folio has settled, presses and keys still belong to the cover. */
+  const live = () => stage.classList.contains('is-folio-settled');
+
+  /* On screen with the folio open and no close look; early only when arriving. */
   function refresh() {
-    const next = stage.classList.contains('is-folio-settled')
+    const settled = live();
+    if (settled || !stage.classList.contains('is-folio-open')) intro = false;
+    const next = (settled || intro)
       && !stage.classList.contains('is-riffling')
       && !stage.querySelector(':scope > .zoom');
     if (next === available) return;
@@ -280,10 +311,12 @@ window.createFolioDrawer = (hooks) => {
         p = 0;
         render();
       }
+      arriving = false;
+      stage.classList.remove('is-index-arriving', 'is-index-landed');
     }
     el.classList.toggle('is-away', !available);
   }
-
+  
   /* ---------- Pointers ---------- */
 
   /* All of these listen first, on the window, so that while the drawer is out
@@ -300,7 +333,7 @@ window.createFolioDrawer = (hooks) => {
   function onPointerDown(event) {
     swallow = false;
     const inside = el.contains(event.target);
-    if (!available || (!inside && !isOpen())) return;
+    if (!available || !live() || (!inside && !isOpen())) return;
     if (isOpen() && inContent(event.target)) return event.stopImmediatePropagation();
     claim(event);
     swallow = true;
@@ -377,7 +410,7 @@ window.createFolioDrawer = (hooks) => {
   /* ---------- Keys, wheel and pinch ---------- */
 
   function onKeyDown(event) {
-    if (!available || event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return;
+    if (!available || !live() || event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return;
     const onTab = event.target === tab && (event.key === 'Enter' || event.key === ' ');
     if (onTab) return event.stopImmediatePropagation();   // the button's own click follows
     const toggle = event.key === 'i' || event.key === 'I';
@@ -423,4 +456,6 @@ window.createFolioDrawer = (hooks) => {
   measure();
   render();
   refresh();
+
+  return { arrive, reach: () => openX - DRAWER.clearance };
 };

@@ -34,6 +34,7 @@
     logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let drawer = null;           // set in init
 
   const state = {
     title: '',
@@ -54,6 +55,7 @@
     coverRaf: 0,
     closeTimer: 0,
     sequence: null,      // set while a ?sheet= link is being played out
+    introDue: false,     // closed with the front up: the next opening brings in the index
     metrics: null,
   };
 
@@ -741,6 +743,21 @@
     const past = angle < -90;
     dom.cover.classList.toggle('is-past-vertical', past);
     dom.cover.style.zIndex = past ? 1 : 100000;
+    introduceIndexWhenClear();
+  }
+
+  function introduceIndex() {
+    if (drawer && state.introDue && !state.sequence) drawer.arrive();
+  }
+
+  /* Only once the cover is opening by itself and is out of the sheet's path. */
+  function introduceIndexWhenClear() {
+    const opening = state.phase === 'opening' && !state.coverDrag
+      && state.swing?.key === 'openness' && state.swing.to === 1;
+    if (!drawer || !opening) return;
+    const spine = dom.back.getBoundingClientRect().left;
+    const edge = dom.cover.getBoundingClientRect().right;
+    if (edge <= Math.max(drawer.reach(), spine + 1)) introduceIndex();
   }
 
   function setPhase(phase) {
@@ -756,7 +773,12 @@
     dom.stage.classList.toggle('is-folio-open', phase === 'open' || phase === 'opening');
     dom.stage.classList.toggle('is-folio-settled', phase === 'open');
     dom.sheets.inert = closed;
+    if (closed) state.introDue = state.side === 'front';
     syncFolioLayout();
+    if (phase === 'open') {
+      introduceIndex();        // if it hasn't set off already, e.g. reduced motion
+      state.introDue = false;
+    }
   }
 
   function animateCover(target, done, key = 'openness') {
@@ -1173,7 +1195,7 @@
     // Before the zoom layer, so that it too hears nothing during a linked opening.
     holdInputDuringSequence();
     // Before the zoom layer, so that it hears nothing while the drawer is out.
-    if (window.createFolioDrawer) window.createFolioDrawer({ stage: dom.stage, say: zoomHooks.say });
+    if (window.createFolioDrawer) drawer = window.createFolioDrawer({ stage: dom.stage, say: zoomHooks.say });
     // After the folio's own resize handler, so the zoom layer reads new positions.
     if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
     startSequence();

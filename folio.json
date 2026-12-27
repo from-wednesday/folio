@@ -7,6 +7,7 @@
     {
       "sheet": 1,
       "title": "the Ram",
+      "original": 0,
       "width": 1600,
       "inMM": 390,
       "height": 1097,
@@ -16,6 +17,7 @@
     {
       "sheet": 2,
       "title": "a Saddle",
+      "original": 500,
       "width": 1177,
       "inMM": 250,
       "height": 1600,
@@ -25,15 +27,17 @@
     {
       "sheet": 3,
       "title": "empathy",
+      "original": 600,
       "width": 1600,
       "inMM": 282,
       "height": 1600,
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Bake_preview.jpg",
-      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2023_Bake.jpg"
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Bake.jpg"
     },
     {
       "sheet": 4,
       "title": "Little Red Riding Hoodie",
+      "original": 500,
       "width": 1156,
       "inMM": 260,
       "height": 1600,
@@ -43,6 +47,7 @@
     {
       "sheet": 5,
       "title": "the Armadillo",
+      "original": 300,
       "width": 1600,
       "inMM": 380,
       "height": 1074,
@@ -52,6 +57,7 @@
     {
       "sheet": 6,
       "title": "an Ogre in NewYork",
+      "original": 600,
       "width": 1600,
       "inMM": 295,
       "height": 1600,
@@ -61,6 +67,7 @@
     {
       "sheet": 7,
       "title": "a self portrait",
+      "original": 0,
       "width": 1276,
       "inMM": 270,
       "height": 1600,
@@ -70,6 +77,7 @@
     {
       "sheet": 8,
       "title": "Excess Baggage",
+      "original": 400,
       "width": 1600,
       "inMM": 280,
       "height": 1600,
@@ -79,6 +87,7 @@
     {
       "sheet": 9,
       "title": "Beacon",
+      "original": 500,
       "width": 1090,
       "inMM": 230,
       "height": 1600,
@@ -88,6 +97,7 @@
     {
       "sheet": 10,
       "title": "the Contraption",
+      "original": 600,
       "width": 1600,
       "inMM": 405,
       "height": 1254,
@@ -97,6 +107,7 @@
     {
       "sheet": 11,
       "title": "a Tarot spread",
+      "original": 600,
       "width": 1318,
       "inMM": 260,
       "height": 1600,
@@ -106,6 +117,7 @@
     {
       "sheet": 12,
       "title": "Cosy Cthulhu",
+      "original": 600,
       "width": 1600,
       "inMM": 325,
       "height": 1495,
@@ -115,6 +127,7 @@
     {
       "sheet": 13,
       "title": "Crown",
+      "original": 400,
       "width": 1200,
       "inMM": 210,
       "height": 1600,
@@ -124,6 +137,7 @@
     {
       "sheet": 14,
       "title": "Brody Dalle",
+      "original": 0,
       "width": 1600,
       "inMM": 297,
       "height": 1127,
@@ -133,6 +147,7 @@
     {
       "sheet": 15,
       "title": "exhausted",
+      "original": 0,
       "width": 1200,
       "inMM": 200,
       "height": 1600,
@@ -142,6 +157,7 @@
     {
       "sheet": 16,
       "title": "Blaster",
+      "original": 400,
       "width": 1600,
       "inMM": 325,
       "height": 1168,
@@ -151,6 +167,7 @@
     {
       "sheet": 17,
       "title": "Fire!",
+      "original": 500,
       "width": 1200,
       "inMM": 295,
       "height": 1600,
@@ -160,6 +177,7 @@
     {
       "sheet": 18,
       "title": "Lady Godiva",
+      "original": 600,
       "width": 1600,
       "inMM": 395,
       "height": 997,
@@ -169,6 +187,7 @@
     {
       "sheet": 19,
       "title": "a Knot",
+      "original": 400,
       "width": 1200,
       "inMM": 214,
       "height": 1600,
@@ -178,6 +197,7 @@
     {
       "sheet": 20,
       "title": "Ragged",
+      "original": 500,
       "width": 1600,
       "inMM": 269,
       "height": 1600,
@@ -187,6 +207,7 @@
     {
       "sheet": 21,
       "title": "the Apple tree",
+      "original": 0,
       "width": 967,
       "inMM": 230,
       "height": 1600,
@@ -196,6 +217,7 @@
     {
       "sheet": 22,
       "title": "the Swing",
+      "original": 0,
       "width": 1600,
       "inMM": 200,
       "height": 1555,
@@ -205,6 +227,7 @@
     {
       "sheet": 23,
       "title": "the Miniature",
+      "original": 400,
       "width": 1110,
       "inMM": 280,
       "height": 1600,
@@ -214,6 +237,7 @@
     {
       "sheet": 24,
       "title": "Zombie 101",
+      "original": 500,
       "width": 1600,
       "inMM": 420,
       "height": 1120,
@@ -223,6 +247,7 @@
     {
       "sheet": 25,
       "title": "Panic",
+      "original": 500,
       "width": 1600,
       "inMM": 335,
       "height": 1600,
@@ -232,6 +257,7 @@
     {
       "sheet": 26,
       "title": "Hooray!",
+      "original": 500,
       "width": 1600,
       "inMM": 410,
       "height": 1154,
@@ -241,6 +267,7 @@
     {
       "sheet": 27,
       "title": "a Bat",
+      "original": 0,
       "width": 1600,
       "inMM": 290,
       "height": 1200,
@@ -250,6 +277,7 @@
     {
       "sheet": 28,
       "title": "Nick Cave portrait",
+      "original": 0,
       "width": 1148,
       "inMM": 297,
       "height": 1600,
@@ -259,6 +287,7 @@
     {
       "sheet": 29,
       "title": "Firefly",
+      "original": 500,
       "width": 1600,
       "inMM": 376,
       "height": 1126,
@@ -268,6 +297,7 @@
     {
       "sheet": 30,
       "title": "Flightless",
+      "original": 600,
       "width": 1130,
       "inMM": 292,
       "height": 1600,
@@ -277,6 +307,7 @@
     {
       "sheet": 31,
       "title": "Confused",
+      "original": 600,
       "width": 1600,
       "inMM": 420,
       "height": 1040,
@@ -286,6 +317,7 @@
     {
       "sheet": 32,
       "title": "Cruel intentions",
+      "original": 500,
       "width": 1141,
       "inMM": 200,
       "height": 1600,
@@ -295,6 +327,7 @@
     {
       "sheet": 33,
       "title": "Mindful, Mindless",
+      "original": 0,
       "width": 1600,
       "inMM": 360,
       "height": 1247,
@@ -304,6 +337,7 @@
     {
       "sheet": 34,
       "title": "Vacant",
+      "original": 300,
       "width": 1200,
       "inMM": 256,
       "height": 1600,
@@ -313,6 +347,7 @@
     {
       "sheet": 35,
       "title": "Overgrown",
+      "original": 0,
       "width": 1600,
       "inMM": 170,
       "height": 1600,
@@ -322,6 +357,7 @@
     {
       "sheet": 36,
       "title": "Path",
+      "original": 300,
       "width": 1219,
       "inMM": 185,
       "height": 1600,
@@ -331,6 +367,7 @@
     {
       "sheet": 37,
       "title": "Reckless",
+      "original": 600,
       "width": 1600,
       "inMM": 370,
       "height": 1193,
@@ -340,6 +377,7 @@
     {
       "sheet": 38,
       "title": "Bounce",
+      "original": 400,
       "width": 1228,
       "inMM": 279,
       "height": 1600,
@@ -349,6 +387,7 @@
     {
       "sheet": 39,
       "title": "Tusk",
+      "original": 500,
       "width": 1600,
       "inMM": 333,
       "height": 1347,
@@ -358,6 +397,7 @@
     {
       "sheet": 40,
       "title": "the Raven",
+      "original": 300,
       "width": 1146,
       "inMM": 290,
       "height": 1600,
@@ -367,6 +407,7 @@
     {
       "sheet": 41,
       "title": "Relic",
+      "original": 500,
       "width": 1600,
       "inMM": 400,
       "height": 1127,
@@ -376,6 +417,7 @@
     {
       "sheet": 42,
       "title": "The Deer",
+      "original": 0,
       "width": 1245,
       "inMM": 297,
       "height": 1600,
@@ -385,6 +427,7 @@
     {
       "sheet": 43,
       "title": "Rivals and friends",
+      "original": 400,
       "width": 1600,
       "inMM": 400,
       "height": 1077,
@@ -394,6 +437,7 @@
     {
       "sheet": 44,
       "title": "the X-Ray",
+      "original": 400,
       "width": 1145,
       "inMM": 268,
       "height": 1600,
@@ -403,6 +447,7 @@
     {
       "sheet": 45,
       "title": "Rowdy",
+      "original": 600,
       "width": 1600,
       "inMM": 395,
       "height": 1150,
@@ -412,6 +457,7 @@
     {
       "sheet": 46,
       "title": "Spicy",
+      "original": 300,
       "width": 1224,
       "inMM": 200,
       "height": 1600,
@@ -421,6 +467,7 @@
     {
       "sheet": 47,
       "title": "Stinky",
+      "original": 400,
       "width": 1600,
       "inMM": 305,
       "height": 1600,
@@ -430,6 +477,7 @@
     {
       "sheet": 48,
       "title": "Gary!",
+      "original": 500,
       "width": 1147,
       "inMM": 290,
       "height": 1600,
@@ -439,6 +487,7 @@
     {
       "sheet": 49,
       "title": "hot trash",
+      "original": 400,
       "width": 1600,
       "inMM": 366,
       "height": 1277,
@@ -448,6 +497,7 @@
     {
       "sheet": 50,
       "title": "Sweeping up after you",
+      "original": 500,
       "width": 1381,
       "inMM": 212,
       "height": 1600,
@@ -457,6 +507,7 @@
     {
       "sheet": 51,
       "title": "the Magpies",
+      "original": 400,
       "width": 1600,
       "inMM": 404,
       "height": 1126,
@@ -466,6 +517,7 @@
     {
       "sheet": 52,
       "title": "the Abduction",
+      "original": 0,
       "width": 1200,
       "inMM": 200,
       "height": 1600,
@@ -475,6 +527,7 @@
     {
       "sheet": 53,
       "title": "the Toss",
+      "original": 500,
       "width": 1600,
       "inMM": 415,
       "height": 1114,
@@ -484,6 +537,7 @@
     {
       "sheet": 54,
       "title": "Roasted",
+      "original": 0,
       "width": 1600,
       "inMM": 200,
       "height": 1600,
@@ -493,6 +547,7 @@
     {
       "sheet": 55,
       "title": "Trophy",
+      "original": 400,
       "width": 1600,
       "inMM": 420,
       "height": 1067,
@@ -502,6 +557,7 @@
     {
       "sheet": 56,
       "title": "two Stings",
+      "original": 0,
       "width": 1600,
       "inMM": 280,
       "height": 1600,
@@ -511,6 +567,7 @@
     {
       "sheet": 57,
       "title": "The Rescue",
+      "original": 500,
       "width": 1172,
       "inMM": 295,
       "height": 1600,
@@ -520,6 +577,7 @@
     {
       "sheet": 58,
       "title": "Puzzling",
+      "original": 400,
       "width": 1600,
       "inMM": 315,
       "height": 1188,
@@ -529,6 +587,7 @@
     {
       "sheet": 59,
       "title": "Gargoyle",
+      "original": 600,
       "width": 1280,
       "inMM": 190,
       "height": 1600,
@@ -538,6 +597,7 @@
     {
       "sheet": 60,
       "title": "Weaving for Dummies",
+      "original": 0,
       "width": 2940,
       "inMM": 0,
       "height": 2240,
@@ -547,6 +607,7 @@
     {
       "sheet": 61,
       "title": "a Dagger",
+      "original": 400,
       "width": 1200,
       "inMM": 275,
       "height": 1600,
@@ -556,6 +617,7 @@
     {
       "sheet": 62,
       "title": "Ornate",
+      "original": 0,
       "width": 1600,
       "inMM": 297,
       "height": 1125,
@@ -565,6 +627,7 @@
     {
       "sheet": 63,
       "title": "acorn map",
+      "original": 600,
       "width": 1188,
       "inMM": 250,
       "height": 1600,

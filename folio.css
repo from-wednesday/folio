@@ -455,10 +455,13 @@ html, body {
 .colophon-closed,
 .stage.is-folio-settled .colophon-open { transition-delay: .3s; }
 
-.stage.is-folio-settled .colophon-open {
+.stage.is-folio-settled:where(:not(.is-index-arriving)) .colophon-open,
+.stage.is-index-landed .colophon-open {
   opacity: 1;
   visibility: visible;
 }
+
+.stage.is-index-landed .colophon-open { transition-delay: 0s; }
 
 .stage.is-folio-open .colophon-closed { transition-delay: 0s; }
 
@@ -561,7 +564,9 @@ html, body {
   visibility: hidden;
 }
 
-.drawer-credit.is-shown { visibility: inherit; }
+.drawer-credit.is-shown { visibility: inherit; transition: opacity .3s; }
+
+.stage.is-index-arriving .drawer-credit { opacity: 0; transition: none; }
 
 /* The drawer passes under the credit line. */
 .colophon { z-index: 2; }
