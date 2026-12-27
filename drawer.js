@@ -104,6 +104,8 @@ window.createFolioDrawer = (hooks) => {
   const shadow = el.querySelector('.drawer-shadow');
   const credit = el.querySelector('.drawer-credit');
   const creditText = credit.firstElementChild;
+   // WebKit (Safari, and every iOS browser) lags when moving the blurred shadow.
+  el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
   stage.append(el);
 
   let p = 0;                // 0 folded, 1 open
