@@ -252,10 +252,15 @@ window.createFolioDrawer = (hooks) => {
     event.stopImmediatePropagation();
   };
 
+  /* Controls inside the drawer keep their own pointers, keys and scrolling;
+     they are only kept from the folio behind. */
+  const inContent = (node) => node instanceof Element && !!node.closest('.drawer-content');
+
   function onPointerDown(event) {
     swallow = false;
     const inside = el.contains(event.target);
     if (!available || (!inside && !isOpen())) return;
+    if (isOpen() && inContent(event.target)) return event.stopImmediatePropagation();
     claim(event);
     swallow = true;
     if (event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
@@ -336,6 +341,7 @@ window.createFolioDrawer = (hooks) => {
     if (onTab) return event.stopImmediatePropagation();   // the button's own click follows
     const toggle = event.key === 'i' || event.key === 'I';
     if (!toggle && !isOpen()) return;
+    if (!toggle && event.key !== 'Escape' && inContent(event.target)) return event.stopImmediatePropagation();
     if (/^F\d+$/.test(event.key)) return;
     claim(event);
     if (event.repeat || stage.querySelector('.sheet.is-dragging')) return;
@@ -346,6 +352,7 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function onZoomInput(event) {
+    if (isOpen() && event.type === 'wheel' && inContent(event.target)) return event.stopImmediatePropagation();
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) claim(event);
   }
 
@@ -375,4 +382,7 @@ window.createFolioDrawer = (hooks) => {
   measure();
   render();
   refresh();
+  if (window.createFolioTuner) {
+    window.createFolioTuner({ el, DRAWER, SHADOW, redraw: () => { measure(); render(); } });
+  }
 };
