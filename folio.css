@@ -587,6 +587,22 @@ html, body {
 
 .drawer.is-webkit .drawer-shadow { display: none; }
 
+/* Stand-in shadow with no filters. It sits under the paper. */
+.drawer.is-webkit::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 38px;          /* the paper, without the tab */
+  background: linear-gradient(90deg,
+    rgb(0 0 0 / .17), transparent 30% 70%, rgb(0 0 0 / .17));
+  box-shadow:
+    -35px 0 42px -14px rgb(0 0 0 / .23),
+    35px 0 42px -14px rgb(0 0 0 / .23);
+  opacity: 0;
+  transition: opacity .35s;
+}
+
+.drawer.is-webkit.is-open::before,
+.drawer.is-webkit.is-dragging::before { opacity: 1; }
 /* ---------- Utility ---------- */
 .notice {
   position: absolute;
