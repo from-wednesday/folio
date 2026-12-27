@@ -23,6 +23,7 @@
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
     linkWaitMax: 3000,             // ms: the longest it waits there for the images it will show
     linkBeat: 120,                 // ms between the cover landing and the first sheet leaving
+    goPause: 80,                   // ms after "go" before the first sheet leaves, as the index folds
     riffleStep: 130,               // ms between sheets leaving, on average
     spring: { stiffness: 170, damping: 24 },
   };
@@ -1119,7 +1120,7 @@
     // Time is counted in drawn frames, so a background tab waits until it is looked at.
     let previous = null;
     let waited = 0;
-    let clock = -CONFIG.linkBeat;
+    let clock = linked ? -CONFIG.linkBeat : 0;
     let opened = false;
     let next = 0;                                // position in flyers
     const step = (now) => {
@@ -1128,7 +1129,8 @@
 
       if (!opened) {
         waited += elapsed;
-        if (waited >= CONFIG.linkPause && (imagesReady() || waited >= CONFIG.linkWaitMax)) {
+        const pause = linked ? CONFIG.linkPause : CONFIG.goPause;
+        if (waited >= pause && (imagesReady() || waited >= CONFIG.linkWaitMax)) {
           opened = true;
           if (reducedMotion.matches) {
             state.index = target;                // no riffle: open at the sheet
@@ -1160,6 +1162,14 @@
       return;
     }
     runSequence(target, false);
+  }
+
+  /* Fetch, but don't show, what "go" would land on, so it need not wait. */
+  function warmSheet(target) {
+    const lo = Math.max(0, target - CONFIG.window);
+    for (const work of state.works.slice(lo, target + CONFIG.window + 1)) {
+      if (work.previewSource) new Image().src = work.previewSource;
+    }
   }
 
   /* The same address a ?sheet= link uses, keeping any other parameters. */
@@ -1269,6 +1279,7 @@
         current: currentSheet,
         go: goToSheet,
         share: shareSheet,
+        warm: warmSheet,
       });
     }
     // After the folio's own resize handler, so the zoom layer reads new positions.

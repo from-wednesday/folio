@@ -108,6 +108,7 @@ window.createFolioDrawer = (hooks) => {
     titles: hooks.titles,
     say: hooks.say,
     share: hooks.share,
+    warm: hooks.warm,
     go(index) {                  // put the index away, then turn to the sheet
       settle(0);
       stage.focus({ preventScroll: true });

@@ -634,9 +634,6 @@ html, body {
   top: 0;
   left: 0;
   width: max-content;
-  max-width: var(--room, none);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   transform-origin: 100% 50%;
   -webkit-text-stroke: 0 currentColor;
@@ -645,44 +642,61 @@ html, body {
   cursor: pointer;
 }
 
+.rotary.is-capped .rotary-item {
+  max-width: var(--room);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .rotary:focus-visible .rotary-item[aria-selected="true"] {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .35em;
 }
 
-/* The buttons beside the level line. */
+/* The buttons beside the level line, as one segmented pill. */
 .rotary-actions {
   position: absolute;
   display: flex;
-  gap: 8px;
   translate: 0 -50%;
+  overflow: hidden;
+  border: 1px solid rgb(38 33 28 / .32);
+  border-radius: 999px;
+  background: rgb(255 255 255 / .3);
   pointer-events: auto;
   touch-action: none;
 }
 
 .rotary-actions button {
-  min-width: 52px;
+  min-width: 48px;
   height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgb(38 33 28 / .32);
-  border-radius: 6px;
-  background: rgb(255 255 255 / .3);
+  padding: 0 14px;
+  border: 0;
+  background: none;
   color: #26211c;
   font: 400 15px / 1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: .06em;
+  white-space: nowrap;
   cursor: pointer;
 }
 
+.rotary-actions button + button { border-left: 1px solid rgb(38 33 28 / .22); }
+.rotary-actions button:first-child { padding-left: 17px; }    /* clear of the round ends */
+.rotary-actions button:last-child { padding-right: 17px; }
 .rotary-actions button:enabled:hover { background: rgb(255 255 255 / .6); }
 .rotary-actions button:enabled:active { background: rgb(38 33 28 / .12); }
-.rotary-actions button:disabled { opacity: .32; cursor: default; }
-.rotary-actions button:focus-visible { outline: 2px solid #26211c; outline-offset: 2px; }
+.rotary-actions button:disabled { color: rgb(38 33 28 / .3); cursor: default; }
+.rotary-actions button:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid #26211c;
+  outline-offset: -4px;
+}
 
 /* Tighter on narrow screens, so the titles keep their size. */
 @media (max-width: 600px) {
-  .rotary-actions { gap: 6px; }
-  .rotary-actions button { min-width: 40px; padding: 0 9px; font-size: 13px; }
+  .rotary-actions button { min-width: 38px; padding: 0 9px; font-size: 13px; }
+  .rotary-actions button:first-child { padding-left: 12px; }
+  .rotary-actions button:last-child { padding-right: 12px; }
 }
 
 /* ---------- Utility ---------- */

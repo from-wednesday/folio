@@ -15,8 +15,9 @@ window.createFolioRotary = (hooks) => {
     offscreen: 80,          // px the origin sits beyond the right edge of the window, at least
     bold: 0.045,            // extra stroke on the middle line, in type sizes
     gap: 24,                // px from the titles to the buttons
-    pad: 20,                // px from the last button to the sheet's right edge
-    narrow: { gap: 10, pad: 8 },   // the same on narrow screens
+    pad: 20,                // px from the buttons to the sheet's right edge
+    span: 241,              // px from the titles to that edge at least; spare goes to the left
+    narrow: { gap: 10, pad: 8, span: 163 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     volume: 0.11,           // of the click
@@ -181,24 +182,30 @@ window.createFolioRotary = (hooks) => {
   /* The longest title and the buttons decide how wide the sheet is. Given the widest
      it may be, size the type and return the width it needs. */
   function fit(widest) {
-    const { gap, pad } = tight.matches ? ROTARY.narrow : ROTARY;
+    const { gap, pad, span } = tight.matches ? ROTARY.narrow : ROTARY;
     const beside = gap + actions.offsetWidth + pad;
-    const room = Math.floor(widest - beside);
+    const margin = Math.max(0, span - beside);       // left of the longest title
+    const room = Math.floor(widest - beside - margin);
     size = clamp(window.innerHeight * 0.019, ...ROTARY.size);
-    el.style.setProperty('--room', 'none');
+    el.classList.remove('is-capped');
+    // To the fraction of a pixel: a title capped even slightly short loses its end.
     const measure = () => {
       el.style.fontSize = `${size}px`;
-      return Math.max(...items.map((item) => item.offsetWidth));
+      return Math.ceil(Math.max(...items.map((item) => parseFloat(getComputedStyle(item).width))));
     };
     let longest = measure();
     if (longest > room) {
       size = Math.max(ROTARY.floor, Math.floor((size * room * 10) / longest) / 10);
       longest = measure();
     }
-    longest = Math.min(longest, room);
-    el.style.setProperty('--room', `${longest}px`);
-    // The longest title starts at the paper's left edge, so it ends this far in.
-    return { cx: longest, gap, width: longest + beside };
+    // Only type already at its smallest is ever cut short.
+    if (longest > room) {
+      longest = room;
+      el.style.setProperty('--room', `${room}px`);
+      el.classList.add('is-capped');
+    }
+    const cx = margin + longest;                     // where the level line ends
+    return { cx, gap, width: cx + beside };
   }
 
   function layout(next) {
@@ -233,7 +240,11 @@ window.createFolioRotary = (hooks) => {
     wheel.timer = 0;
   };
 
-  const announce = () => say(`Sheet ${selected + 1} of ${titles.length}: ${titles[selected]}`);
+  /* The dial has come to rest. */
+  function announce() {
+    say(`Sheet ${selected + 1} of ${titles.length}: ${titles[selected]}`);
+    if (selected !== current) hooks.warm(selected);    // ready in case of "go"
+  }
 
   /* Ease onto a line, setting off at the speed it was thrown (lines per second). */
   function goTo(index, velocity = 0) {
