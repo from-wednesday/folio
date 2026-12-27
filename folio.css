@@ -585,7 +585,7 @@ html, body {
   .drawer.is-away { transition: none; }
 }
 
-.drawer.is-webkit.is-dragging .drawer-shadow { display: none; }
+.drawer.is-webkit .drawer-shadow { display: none; }
 
 /* ---------- Utility ---------- */
 .notice {
