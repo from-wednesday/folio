@@ -31,14 +31,14 @@ window.createFolioDrawer = (hooks) => {
   /* One shadow under the whole sheet, which bows a little: it touches at the middle of
      the top and bottom edges, and the shadow drifts and softens towards the sides. */
   const SHADOW = {
-    drop: 14,               // beyond the top and bottom edges at the corners
-    spread: 5,              // beyond the sides, before blurring
+    drop: 32,               // beyond the top and bottom edges at the corners
+    spread: 21,             // beyond the sides, before blurring
   };
 
   /* Lifted at the sides, the paper blurs more there than down the middle. */
   const EDGE = {
-    blur: 7,                // px, at the two sides
-    reach: 0.3,             // how far in from each side it fades away, as a share of the sheet
+    blur: 9.5,              // px, at the two sides
+    reach: 0.5,             // how far in from each side it fades away, as a share of the sheet
   };
 
   /* Five equal lines on an arc, all pointing at one centre off to the right. */
@@ -57,21 +57,21 @@ window.createFolioDrawer = (hooks) => {
       <defs>
         <!-- Middle and sides are blurred by different amounts, so it softens outwards. -->
         <linearGradient id="drawer-outer">
-          <stop offset="0" stop-opacity=".13"/><stop offset=".2" stop-opacity=".10"/>
+          <stop offset="0" stop-opacity=".23"/><stop offset=".2" stop-opacity=".175"/>
           <stop offset=".5" stop-opacity="0"/>
-          <stop offset=".8" stop-opacity=".10"/><stop offset="1" stop-opacity=".13"/>
+          <stop offset=".8" stop-opacity=".175"/><stop offset="1" stop-opacity=".23"/>
         </linearGradient>
         <linearGradient id="drawer-inner">
-          <stop offset="0" stop-opacity="0"/><stop offset=".2" stop-opacity=".025"/>
-          <stop offset=".5" stop-opacity=".085"/>
-          <stop offset=".8" stop-opacity=".025"/><stop offset="1" stop-opacity="0"/>
+          <stop offset="0" stop-opacity="0"/><stop offset=".2" stop-opacity=".05"/>
+          <stop offset=".5" stop-opacity=".06"/>
+          <stop offset=".8" stop-opacity=".05"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="drawer-touch">
-          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".14"/><stop offset="1" stop-opacity="0"/>
+          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".09"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
-        <filter id="drawer-wide" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="11"/></filter>
-        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4"/></filter>
-        <filter id="drawer-tight" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <filter id="drawer-wide" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="21"/></filter>
+        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5.5"/></filter>
+        <filter id="drawer-tight" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation=".4"/></filter>
       </defs>
       <path class="drawer-ends" filter="url(#drawer-wide)" fill="url(#drawer-outer)"/>
       <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-inner)"/>
@@ -82,10 +82,10 @@ window.createFolioDrawer = (hooks) => {
     <svg class="drawer-edge" aria-hidden="true">
       <defs>
         <linearGradient id="drawer-light" x1="0" y1="0" x2=".25" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
-          <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+          <stop offset="0" stop-color="#fff" stop-opacity=".68"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".23"/>
           <stop offset=".85" stop-color="#2a2016" stop-opacity=".06"/>
-          <stop offset="1" stop-color="#2a2016" stop-opacity=".22"/>
+          <stop offset="1" stop-color="#2a2016" stop-opacity=".32"/>
         </linearGradient>
         <clipPath id="drawer-inside"><path/></clipPath>
       </defs>
@@ -198,7 +198,6 @@ window.createFolioDrawer = (hooks) => {
     sides.style.maskImage = mask;
     sides.style.webkitBackdropFilter = blur;
     sides.style.backdropFilter = blur;
-    sides.style.display = EDGE.blur && EDGE.reach ? '' : 'none';     // costs nothing when off
   }
 
   function drawShadow(w, h, top) {
@@ -424,7 +423,4 @@ window.createFolioDrawer = (hooks) => {
   measure();
   render();
   refresh();
-  if (window.createFolioTuner) {
-    window.createFolioTuner({ el, DRAWER, SHADOW, EDGE, redraw: () => { measure(); render(); } });
-  }
 };

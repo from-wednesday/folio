@@ -502,9 +502,9 @@ html, body {
 
 /* Tracing paper: a thin white veil, slightly blurred, with a little tooth. */
 .drawer-paper {
-  background: rgb(255 255 255 / .19);   /* over the dark desk: the credit line's grey */
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(255 255 255 / .35);   /* the same white as the credit line */
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
   pointer-events: auto;
   touch-action: none;
 }
@@ -514,7 +514,7 @@ html, body {
   position: absolute;
   inset: 0;
   background: var(--grain);
-  opacity: var(--grain-opacity, .07);
+  opacity: .11;
 }
 
 .drawer-tab {
@@ -575,39 +575,6 @@ html, body {
   .drawer,
   .drawer.is-away { transition: none; }
 }
-
-/* Tuning panel, present only with ?tune (tune.js). */
-.drawer-tune {
-  position: absolute;
-  inset: 0 0 0 38px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  align-content: start;
-  gap: 8px 28px;
-  padding: 44px 32px 24px;
-  overflow-y: auto;
-  font: 400 12px / 1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1f1b17;
-  text-shadow: 0 0 6px rgb(255 255 255 / .9);
-  pointer-events: none;
-}
-
-.drawer-tune h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-
-.tune-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  margin-bottom: 10px;
-  pointer-events: auto;
-}
-
-.tune-row output { font-variant-numeric: tabular-nums; }
-.tune-row input { grid-column: 1 / -1; width: 100%; margin: 3px 0; accent-color: #55524e; }
-.tune-row small { grid-column: 1 / -1; font-size: 10.5px; color: #3d3934; }
-
-.tune-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
-.tune-actions button { font: inherit; padding: 4px 14px; pointer-events: auto; }
-.tune-actions textarea { flex-basis: 100%; font: inherit; pointer-events: auto; user-select: text; }
 
 /* ---------- Utility ---------- */
 
