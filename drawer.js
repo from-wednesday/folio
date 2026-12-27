@@ -108,6 +108,7 @@ window.createFolioDrawer = (hooks) => {
   el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
   const rotary = window.createFolioRotary({
     titles: hooks.titles,
+    prices: hooks.prices,
     say: hooks.say,
     share: hooks.share,
     warm: hooks.warm,
@@ -121,7 +122,7 @@ window.createFolioDrawer = (hooks) => {
       hooks.LeaveCloseView(() => hooks.go(index, landed));
     },
   });
-  el.querySelector('.drawer-edge').before(rotary.el, rotary.actions);  // the lit edge passes over
+  el.querySelector('.drawer-edge').before(rotary.el, ...rotary.notes, rotary.actions);  // the lit edge passes over
   rotary.actions.inert = true;
   stage.append(el);
 
@@ -387,12 +388,14 @@ window.createFolioDrawer = (hooks) => {
     infoMode = true;
     stage.classList.add('is-info');
     el.setAttribute('aria-modal', 'false');
+    rotary.SetInfoContent(true);
     if (target === HALF) settle(OPEN);
   }
 
   function CloseViewLeft() {
     infoMode = false;
     stage.classList.remove('is-info');
+    rotary.SetInfoContent(false);
     el.setAttribute('aria-modal', String(isOpen()));
   }
 

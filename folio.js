@@ -90,6 +90,8 @@
       .map((raw, i) => ({
         sheet: Number.isInteger(raw.sheet) ? raw.sheet : i + 1,
         title: String(raw.title || ''),
+        // Price of the original in whole Australian dollars. 0: no longer available.
+        original: raw.original >= 0 ? Math.round(raw.original) : null,
         width: raw.width > 0 ? raw.width : 1131,
         height: raw.height > 0 ? raw.height : 1600,
         // Real width of the drawing, for the rulers. 0 marks a digital painting.
@@ -1303,6 +1305,7 @@
         stage: dom.stage,
         say: zoomHooks.say,
         titles: state.works.map((work) => work.title),
+        prices: state.works.map((work) => work.original),
         current: currentSheet,
         go: goToSheet,
         share: shareSheet,

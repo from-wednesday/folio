@@ -671,7 +671,7 @@ html, body {
 /* The bar beside the level line. rotary.js draws its outline and morphs it. */
 .rotary-actions {
   position: absolute;
-  width: 168px;
+  width: 208px;
   height: 46px;
   translate: 0 -50%;
   pointer-events: auto;
@@ -730,8 +730,38 @@ html, body {
 
 /* Smaller on narrow screens, so the titles keep their size. */
 @media (max-width: 600px) {
-  .rotary-actions { width: 116px; }
+  .rotary-actions { width: 132px; }
   .rotary-actions button { font-size: 13px; }
+}
+
+/* Info mode: the words above and below the bar. */
+.rotary-note {
+  position: absolute;
+  translate: -50% -50%;
+  color: #26211c;
+  font: 400 15px / 1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: .02em;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.rotary-note.is-shown { visibility: visible; }
+.rotary-note p { margin: 0; }
+.rotary-note p + p { margin-top: .9em; }
+.rotary-price span { font: 300 24px / 1.2 "Folio Price", Georgia, serif; letter-spacing: .02em; }
+
+@media (max-width: 600px) {
+  .rotary-note { font-size: 12px; }
+  .rotary-price span { font-size: 19px; }
+}
+
+/* Source Serif 4 Light (SIL Open Font License), cut down to "A$0123456789,". */
+@font-face {
+  font-family: "Folio Price";
+  font-weight: 300;
+  src: url("data:font/woff2;base64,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") format("woff2");
 }
 
 /* ---------- Utility ---------- */

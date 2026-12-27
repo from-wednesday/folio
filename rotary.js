@@ -6,7 +6,7 @@
 window.createFolioRotary = (hooks) => {
   'use strict';
 
-  const { titles, say } = hooks;
+  const { titles, prices, say } = hooks;
 
   const ROTARY = {
     size: [15, 20],         // px, smallest and largest type, following window height
@@ -74,6 +74,36 @@ window.createFolioRotary = (hooks) => {
   const [go, info, share] = actions.querySelectorAll('button');
   const bar = { w: 0, h: 0 };
 
+  /* Info mode's words, one block above the bar and its mirror below. */
+  const notes = ['above', 'below'].map((place) => {
+    const note = document.createElement('div');
+    note.className = `rotary-note rotary-note-${place}`;
+    return note;
+  });
+  const [above, below] = notes;
+  above.innerHTML = '<p></p><p class="rotary-price"><span></span> plus postage</p>';
+  below.textContent = 'Interested in an archival print, custom framing, or something specific about this piece? Get in touch to discuss options.';
+  const [status, priceLine] = above.children;
+  const dollars = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 });
+  let infoContent = false;
+
+  /* Swap the bar between info | share and buy | enquire, with the words to match. */
+  function SetInfoContent(on) {
+    infoContent = on;
+    clearTimeout(label);
+    info.textContent = on ? 'buy' : 'info';
+    share.textContent = on ? 'enquire' : 'share';
+    const price = prices[current];
+    status.textContent = price > 0
+      ? 'This original is available for purchase. Ships flat in rigid archival packaging.'
+      : 'The original of this work is no longer available (private collection / retained by artist).';
+    status.hidden = price === null;
+    priceLine.hidden = !(price > 0);
+    priceLine.firstElementChild.textContent = price > 0 ? `A$${dollars.format(price)}` : '';
+    for (const note of notes) note.classList.toggle('is-shown', on);
+    render();
+  }
+
   /* m runs from 0, the sheet showing (info | share), to 1, any other (go). The left
      end sharpens from a round cap to a point, towards the title, as the split closes. */
   function morph(m) {
@@ -102,14 +132,20 @@ window.createFolioRotary = (hooks) => {
       button.style.visibility = shown ? '' : 'hidden';
     }
     actions.classList.toggle('is-go', m > 0.5);
+    // The words belong to the sheet showing, so they leave as the dial turns away.
+    for (const note of notes) note.style.opacity = clamp(1 - 2 * m, 0, 1);
   }
 
   go.addEventListener('click', () => hooks.go(selected));
-  info.addEventListener('click', () => hooks.info());
+  info.addEventListener('click', () => {
+    if (!infoContent) hooks.info();            // "buy" does nothing yet
+  });
 
   let label = 0;
   share.addEventListener('click', async () => {
+    if (infoContent) return;                      // "enquire" does nothing yet
     const result = await hooks.share(selected);
+    if (infoContent) return;
     if (result === 'shared') return;              // the share menu said it all
     say(result === 'copied' ? 'Link copied' : 'The link could not be copied');
     share.textContent = result === 'copied' ? 'copied' : 'failed';
@@ -180,6 +216,14 @@ window.createFolioRotary = (hooks) => {
     if (!box) return;
     const step = pitch / radius;
     const reach = box.height / 2 + 200;
+    const m = Math.max(fading, following ? 0 : clamp(Math.abs(pos - current), 0, 1));
+    const words = infoContent ? clamp(1 - 2 * m, 0, 1) : 0;
+    // Where the words are, in the list's own coordinates.
+    const areas = words ? notes.map((note) => ({
+      left: parseFloat(note.style.left) - box.left - note.offsetWidth / 2,
+      y: parseFloat(note.style.top),
+      half: note.offsetHeight / 2,
+    })) : [];
     items.forEach((item, i) => {
       const angle = (i - pos) * step;             // positive below the middle
       const y = radius * Math.sin(angle);
@@ -188,12 +232,16 @@ window.createFolioRotary = (hooks) => {
       if (!seen) return;
       const x = box.cx + radius * (1 - Math.cos(angle));
       item.style.transform = `translate(${x}px, ${box.cy + y}px) translate(-100%, -50%) rotate(${-angle}rad)`;
+      // A title curving into the words fades back while they are there.
+      const under = Math.max(0, ...areas.map((a) => clamp((x - a.left + 12) / 24, 0, 1)
+        * clamp((a.half + pitch / 2 - Math.abs(box.cy + y - a.y)) / 12, 0, 1)));
+      item.style.opacity = under ? (1 - (1 - ROTARY.faint) * under * words).toFixed(3) : '';
       // Weight is an outline in the ink colour, so no letter moves or changes width.
       const weight = clamp(1 - Math.abs(i - pos), 0, 1);
       item.style.webkitTextStrokeWidth = `${(weight * ROTARY.bold * size).toFixed(3)}px`;
     });
     // The bar follows the dial, as the weight does.
-    morph(following ? fading : Math.max(fading, clamp(Math.abs(pos - current), 0, 1)));
+    morph(m);
   }
 
   function mark(index) {
@@ -259,6 +307,16 @@ window.createFolioRotary = (hooks) => {
     dot.style.top = `${box.cy}px`;
     actions.style.left = `${box.left + box.bar}px`;
     actions.style.top = `${box.cy}px`;
+    // Each note is centred on the bar, and midway from it to that end of the paper.
+    const middle = box.bar + bar.w / 2;
+    const room = 2 * Math.min(middle - box.cx - 16, box.width - middle - 8);
+    const inset = box.credit || 0;                  // the credit line, when it is on the paper
+    const offset = (box.cy - bar.h / 2 - inset) / 2 + bar.h / 2;
+    notes.forEach((note, i) => {
+      note.style.left = `${box.left + middle}px`;
+      note.style.top = `${box.cy + (i ? offset : -offset)}px`;
+      note.style.width = `${clamp(room, bar.w, 300)}px`;
+    });
     const mask = box.credit
       ? `linear-gradient(rgb(0 0 0 / ${ROTARY.faint}) ${box.credit}px, #000 ${box.credit + ROTARY.fade}px)`
       : '';
@@ -349,6 +407,8 @@ window.createFolioRotary = (hooks) => {
   return {
     el,
     actions,
+    notes,
+    SetInfoContent,
     fit,
     layout,
 
