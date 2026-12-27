@@ -142,6 +142,7 @@ window.createFolioDrawer = (hooks) => {
   let intro = false;        // on screen early, while the cover is still opening
   let arriving = false;     // not yet at the far end of its overshoot
   let infoMode = false;     // over the close look: open or folded, nothing between
+  let folioScroll = null;   // where the pointer was for a scroll that began on the folio
   let foldedX = 0;
   let openX = 0;
 
@@ -414,6 +415,7 @@ window.createFolioDrawer = (hooks) => {
 
   function onPointerDown(event) {
     swallow = false;
+    folioScroll = null;
     const inside = el.contains(event.target);
     // Outside the index belongs to the close look, and so do the keys that follow.
     if (infoMode && !inside) return stage.focus({ preventScroll: true });
@@ -450,6 +452,8 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function onPointerMove(event) {
+    if (folioScroll && Math.hypot(event.clientX - folioScroll.x, event.clientY - folioScroll.y)
+      > DRAWER.lockDistance) folioScroll = null;
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.startX;
     if (drag.list && !drag.axis) {
@@ -550,6 +554,7 @@ window.createFolioDrawer = (hooks) => {
     if (!toggle && event.key !== 'Escape' && inContent(event.target)) return event.stopImmediatePropagation();
     if (/^F\d+$/.test(event.key)) return;
     claim(event);
+    folioScroll = null;
     if (event.target === rotary.el && (event.key === 'Enter' || event.key === ' ')) {
       if (!event.repeat) rotary.choose();
       return;
@@ -561,7 +566,17 @@ window.createFolioDrawer = (hooks) => {
     }
   }
 
+  /* The index can slide out under a resting pointer (from half out, as the close look
+     arrives). A scroll that began on the folio stays with zoom.js until the pointer
+     moves, so the list doesn't turn by accident. */
   function onZoomInput(event) {
+    if (event.type === 'wheel') {
+      if (folioScroll) return;
+      if (isOpen() && !event.metaKey && !el.contains(event.target)
+        && (infoMode || OnCurrentPiece(event.target))) {
+        folioScroll = { x: event.clientX, y: event.clientY };
+      }
+    }
     if (infoMode && !el.contains(event.target)) return;
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
       if (OnCurrentPiece(event.target)) return;   // zoom.js takes it
