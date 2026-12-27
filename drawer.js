@@ -106,6 +106,8 @@ window.createFolioDrawer = (hooks) => {
   const creditText = credit.firstElementChild;
    // WebKit (Safari, and every iOS browser) lags when moving the blurred shadow.
   el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
+  const rotary = window.createFolioRotary({ titles: hooks.titles, say: hooks.say });
+  el.querySelector('.drawer-edge').after(rotary.el);
   stage.append(el);
 
   let p = 0;                // 0 folded, 1 open
@@ -186,6 +188,18 @@ window.createFolioDrawer = (hooks) => {
     openX = stage.classList.contains('is-narrow')
       ? vw - w - t + DRAWER.corner      // flush, with the right-hand corners off screen
       : vw - edge - w - t;
+
+    // The list fills the paper, below the credit line when that has moved onto it.
+    const above = moved ? credit.offsetTop + credit.offsetHeight + 8 : DRAWER.corner;
+    rotary.layout({
+      left: t,
+      top: above,
+      width: w,
+      height: h - above - DRAWER.corner,
+      cx: Math.round(w / 2),                      // the level line ends at the sheet's centre
+      cy: top + th / 2 - above,                   // level with the tab's middle line
+      clear: vw - (openX + t + w / 2),            // from there to the window's right edge
+    });
   }
 
   /* The stronger blur is one layer, faded away towards the middle. Its mask is the
@@ -253,6 +267,7 @@ window.createFolioDrawer = (hooks) => {
     const changed = to !== target;
     const arrival = spring === DRAWER.arrival;
     if (!arrival) land();                        // taken over part-way
+    if (to === 1 && p < 0.01) rotary.sync(hooks.current());
     target = to;
     velocity = v;
     cancelAnimationFrame(raf);
@@ -344,9 +359,15 @@ window.createFolioDrawer = (hooks) => {
     if (event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
     if (!inside) return settle(0);
     cancelAnimationFrame(raf);
-    event.target.setPointerCapture(event.pointerId);
+    if (p < 0.01) rotary.sync(hooks.current());
+    const list = rotary.contains(event.target) ? rotary.press(event.target) : null;
+    if (list) rotary.el.focus({ preventScroll: true, focusVisible: false });
+    (list ? rotary.el : event.target).setPointerCapture(event.pointerId);
     drag = {
       id: event.pointerId,
+      list,                     // a press on the list may turn it, or still fold the drawer
+      axis: null,
+      startY: event.clientY,
       onTab: tab.contains(event.target),
       from: target,
       startX: event.clientX,
@@ -361,6 +382,13 @@ window.createFolioDrawer = (hooks) => {
   function onPointerMove(event) {
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.startX;
+    if (drag.list && !drag.axis) {
+      const dy = event.clientY - drag.startY;
+      if (Math.hypot(dx, dy) < DRAWER.lockDistance) return;
+      drag.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+      if (drag.axis === 'y') rotary.dragStart(event.clientY, event.timeStamp);
+    }
+    if (drag.axis === 'y') return rotary.dragMove(event.clientY, event.timeStamp);
     if (!drag.locked) {
       if (Math.abs(dx) < DRAWER.lockDistance) return;
       drag.locked = true;
@@ -381,6 +409,14 @@ window.createFolioDrawer = (hooks) => {
     const done = drag;
     drag = null;
     el.classList.remove('is-dragging');
+    if (done.list) {
+      if (done.axis === 'y') {
+        rotary.release(event.timeStamp);
+        return settle(done.from);
+      }
+      if (!done.axis && event.type === 'pointerup') rotary.tap(done.list);
+      else rotary.snap();
+    }
     if (event.type !== 'pointerup') return settle(done.from);
     // A tap: the tab goes the other way, the paper does nothing.
     if (!done.locked) return settle(done.onTab ? 1 - done.from : done.from);
@@ -419,6 +455,10 @@ window.createFolioDrawer = (hooks) => {
     if (onTab) return event.stopImmediatePropagation();   // the button's own click follows
     const toggle = event.key === 'i' || event.key === 'I';
     if (!toggle && !isOpen()) return;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      claim(event);
+      return rotary.step(event.key === 'ArrowUp' ? -1 : 1);
+    }
     if (!toggle && event.key !== 'Escape' && inContent(event.target)) return event.stopImmediatePropagation();
     if (/^F\d+$/.test(event.key)) return;
     claim(event);
@@ -431,7 +471,10 @@ window.createFolioDrawer = (hooks) => {
 
   function onZoomInput(event) {
     if (isOpen() && event.type === 'wheel' && inContent(event.target)) return event.stopImmediatePropagation();
-    if (isOpen() && !(event.type === 'wheel' && event.metaKey)) claim(event);
+    if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
+      claim(event);
+      if (event.type === 'wheel' && rotary.contains(event.target)) rotary.wheel(event);
+    }
   }
 
   window.addEventListener('pointerdown', onPointerDown, true);
@@ -445,8 +488,9 @@ window.createFolioDrawer = (hooks) => {
   }
   window.addEventListener('blur', () => {
     if (!drag) return;
-    const { from } = drag;
+    const { from, list } = drag;
     drag = null;
+    if (list) rotary.snap();
     el.classList.remove('is-dragging');
     settle(from);
   });

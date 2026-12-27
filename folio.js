@@ -1197,7 +1197,14 @@
     // Before the zoom layer, so that it too hears nothing during a linked opening.
     holdInputDuringSequence();
     // Before the zoom layer, so that it hears nothing while the drawer is out.
-    if (window.createFolioDrawer) drawer = window.createFolioDrawer({ stage: dom.stage, say: zoomHooks.say });
+    if (window.createFolioDrawer) {
+      drawer = window.createFolioDrawer({
+        stage: dom.stage,
+        say: zoomHooks.say,
+        titles: state.works.map((work) => work.title),
+        current: () => Math.min(state.index, state.works.length - 1),
+      });
+    }
     // After the folio's own resize handler, so the zoom layer reads new positions.
     if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
     startSequence();

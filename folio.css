@@ -603,6 +603,52 @@ html, body {
 
 .drawer.is-webkit.is-open::before,
 .drawer.is-webkit.is-dragging::before { opacity: 1; }
+/* ---------- Rotary list (rotary.js) ---------- */
+
+.rotary {
+  position: absolute;
+  overflow: hidden;
+  outline: none;
+  color: #26211c;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .04em;
+}
+
+.rotary-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+/* Every line is placed by its right-hand end, and turns about it. */
+.rotary-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: var(--room, none);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform-origin: 100% 50%;
+  -webkit-text-stroke: 0 currentColor;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.rotary:focus-visible .rotary-item[aria-selected="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .35em;
+}
+
 /* ---------- Utility ---------- */
 .notice {
   position: absolute;
