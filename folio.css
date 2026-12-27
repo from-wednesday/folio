@@ -571,6 +571,7 @@ html, body {
 .drawer-credit.is-shown { visibility: inherit; transition: opacity .3s; }
 
 .stage.is-index-arriving .drawer-credit { opacity: 0; transition: none; }
+.stage.is-index-arriving .drawer:not(.is-away) { transition: none; }   /* the spring does it */
 
 /* The drawer passes under the credit line. */
 .colophon { z-index: 2; }
@@ -654,23 +655,38 @@ html, body {
   text-underline-offset: .35em;
 }
 
-/* The buttons beside the level line, as one segmented pill. */
+/* The bar beside the level line. rotary.js draws its outline and morphs it. */
 .rotary-actions {
   position: absolute;
-  display: flex;
+  width: 168px;
+  height: 46px;
   translate: 0 -50%;
-  overflow: hidden;
-  border: 1px solid rgb(38 33 28 / .32);
-  border-radius: 999px;
-  background: rgb(255 255 255 / .3);
   pointer-events: auto;
   touch-action: none;
 }
 
+.rotary-actions svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rotary-outline {
+  fill: rgb(255 255 255 / .3);
+  stroke: rgb(38 33 28 / .32);
+  stroke-linejoin: round;
+}
+
+.rotary-split { stroke: rgb(38 33 28 / .22); }
+
 .rotary-actions button {
-  min-width: 48px;
-  height: 44px;
-  padding: 0 14px;
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  padding: 0;
   border: 0;
   background: none;
   color: #26211c;
@@ -680,23 +696,29 @@ html, body {
   cursor: pointer;
 }
 
-.rotary-actions button + button { border-left: 1px solid rgb(38 33 28 / .22); }
-.rotary-actions button:first-child { padding-left: 17px; }    /* clear of the round ends */
-.rotary-actions button:last-child { padding-right: 17px; }
-.rotary-actions button:enabled:hover { background: rgb(255 255 255 / .6); }
-.rotary-actions button:enabled:active { background: rgb(38 33 28 / .12); }
-.rotary-actions button:disabled { color: rgb(38 33 28 / .3); cursor: default; }
+.rotary-actions [data-action="go"] { left: 1px; right: 1px; padding-left: 10px; }  /* past the point */
+.rotary-actions [data-action="share"] { left: 1px; width: calc(50% - 1px); border-radius: 999px 0 0 999px; }
+.rotary-actions [data-action="buy"] { right: 1px; width: calc(50% - 1px); border-radius: 0 999px 999px 0; }
+
+.rotary-actions [data-action="share"]:hover,
+.rotary-actions [data-action="buy"]:hover { background: rgb(255 255 255 / .5); }
+.rotary-actions [data-action="share"]:active,
+.rotary-actions [data-action="buy"]:active { background: rgb(38 33 28 / .12); }
+.rotary-actions.is-go:has(button:hover) .rotary-outline { fill: rgb(255 255 255 / .65); }
+.rotary-actions.is-go:has(button:active) .rotary-outline { fill: rgb(38 33 28 / .12); }
+
 .rotary-actions button:focus-visible {
   border-radius: 999px;
   outline: 2px solid #26211c;
   outline-offset: -4px;
 }
+.rotary-actions.is-go button:focus-visible { outline: none; }
+.rotary-actions.is-go:has(button:focus-visible) .rotary-outline { stroke: #26211c; stroke-width: 2; }
 
-/* Tighter on narrow screens, so the titles keep their size. */
+/* Smaller on narrow screens, so the titles keep their size. */
 @media (max-width: 600px) {
-  .rotary-actions button { min-width: 38px; padding: 0 9px; font-size: 13px; }
-  .rotary-actions button:first-child { padding-left: 12px; }
-  .rotary-actions button:last-child { padding-right: 12px; }
+  .rotary-actions { width: 116px; }
+  .rotary-actions button { font-size: 13px; }
 }
 
 /* ---------- Utility ---------- */

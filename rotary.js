@@ -14,10 +14,12 @@ window.createFolioRotary = (hooks) => {
     step: 4.5,              // degrees between lines, less where the origin must be further off
     offscreen: 80,          // px the origin sits beyond the right edge of the window, at least
     bold: 0.045,            // extra stroke on the middle line, in type sizes
-    gap: 24,                // px from the titles to the buttons
-    pad: 20,                // px from the buttons to the sheet's right edge
-    span: 241,              // px from the titles to that edge at least; spare goes to the left
-    narrow: { gap: 10, pad: 8, span: 163 },   // the same on narrow screens
+    share: 3,               // the sheet is this many times the list's width, room permitting
+    most: 0.7,              // of the window: as wide as it goes for the sake of looks
+    margin: 26,             // px left of the longest title
+    gap: 24,                // px at least between the titles and the button bar
+    pad: 20,                // px at least from the bar to the sheet's right edge
+    narrow: { margin: 12, gap: 10, pad: 8 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     volume: 0.11,           // of the click
@@ -49,25 +51,50 @@ window.createFolioRotary = (hooks) => {
     return item;
   });
 
-  // Level with the middle line. .drawer-content keeps their presses from moving the drawer.
+  // Level with the middle line: one bar with two faces. .drawer-content keeps its
+  // presses from moving the drawer.
   const actions = document.createElement('div');
   actions.className = 'rotary-actions drawer-content';
   actions.setAttribute('role', 'group');
   actions.setAttribute('aria-label', 'Selected sheet');
-  for (const name of ['go', 'share', 'buy']) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.action = name;
-    button.textContent = name;
-    actions.append(button);
-  }
-  const [go, share, buy] = actions.children;
+  actions.innerHTML = `
+    <svg aria-hidden="true"><path class="rotary-outline"/><path class="rotary-split"/></svg>
+    <button type="button" data-action="go">go</button>
+    <button type="button" data-action="share">share</button>
+    <button type="button" data-action="buy">buy</button>`;
+  const outline = actions.querySelector('.rotary-outline');
+  const split = actions.querySelector('.rotary-split');
+  const [go, share, buy] = actions.querySelectorAll('button');
+  const bar = { w: 0, h: 0 };
 
-  /* "go" is for any other sheet; "share" and "buy" are for the one showing. */
-  function enable() {
-    const here = selected === current;
-    go.disabled = here;
-    share.disabled = buy.disabled = !here;
+  /* m runs from 0, the sheet showing (share | buy), to 1, any other (go). The left
+     end sharpens from a round cap to a point, towards the title, as the split closes. */
+  function morph(m) {
+    const w = bar.w - 0.5;
+    const h = bar.h - 0.5;
+    const r = (bar.h - 1) / 2;
+    const mid = bar.h / 2;
+    const left = 0.5;
+    const shoulder = left + r;
+    const mix = (round, point) => (round + (point - round) * m).toFixed(2);
+    const k = 0.5523 * r;                          // a quarter circle, as a curve
+    // Each half of the left end: the two control points of a curve to the tip.
+    const x1 = mix(shoulder - k, shoulder - r / 3);
+    const x2 = mix(left, left + r / 3);
+    const y1 = mix(0.5, 0.5 + r / 3);
+    const y2 = mix(mid - k, mid - r / 3);
+    outline.setAttribute('d', `M${shoulder} 0.5H${w - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${shoulder}`
+      + `C${x1} ${(bar.h - y1).toFixed(2)} ${x2} ${(bar.h - y2).toFixed(2)} ${left} ${mid}`
+      + `C${x2} ${y2} ${x1} ${y1} ${shoulder} 0.5Z`);
+    const half = (r * clamp(1 - 2 * m, 0, 1));     // the divider draws in from the middle
+    split.setAttribute('d', half ? `M${bar.w / 2} ${mid - half}V${mid + half}` : '');
+    for (const [button, seen] of [[go, 2 * m - 1], [share, 1 - 2 * m], [buy, 1 - 2 * m]]) {
+      const shown = clamp(seen, 0, 1);
+      if (!shown && document.activeElement === button) el.focus({ preventScroll: true });
+      button.style.opacity = shown;
+      button.style.visibility = shown ? '' : 'hidden';
+    }
+    actions.classList.toggle('is-go', m > 0.5);
   }
 
   go.addEventListener('click', () => hooks.go(selected));
@@ -77,13 +104,9 @@ window.createFolioRotary = (hooks) => {
     const result = await hooks.share(selected);
     if (result === 'shared') return;              // the share menu said it all
     say(result === 'copied' ? 'Link copied' : 'The link could not be copied');
-    share.style.width = `${share.offsetWidth}px`; // the sheet is sized round these
     share.textContent = result === 'copied' ? 'copied' : 'failed';
     clearTimeout(label);
-    label = setTimeout(() => {
-      share.textContent = 'share';
-      share.style.width = '';
-    }, 1600);
+    label = setTimeout(() => { share.textContent = 'share'; }, 1600);
   });
 
   let pos = 0;              // which line is level; fractional only while moving
@@ -156,6 +179,8 @@ window.createFolioRotary = (hooks) => {
       const weight = clamp(1 - Math.abs(i - pos), 0, 1);
       item.style.webkitTextStrokeWidth = `${(weight * ROTARY.bold * size).toFixed(3)}px`;
     });
+    // The bar follows the dial, as the weight does.
+    morph(clamp(Math.abs(pos - current), 0, 1));
   }
 
   function mark(index) {
@@ -165,7 +190,6 @@ window.createFolioRotary = (hooks) => {
     if (!items[selected]) return;
     items[selected].setAttribute('aria-selected', 'true');
     el.setAttribute('aria-activedescendant', items[selected].id);
-    enable();
   }
 
   /* Every movement by the visitor comes through here, so each line clicks as it passes. */
@@ -179,13 +203,15 @@ window.createFolioRotary = (hooks) => {
     render();
   }
 
-  /* The longest title and the buttons decide how wide the sheet is. Given the widest
-     it may be, size the type and return the width it needs. */
+  /* The list takes about a third of the sheet, the bar sitting centred in the rest.
+     Given the widest the sheet may be, size the type and return the width. */
   function fit(widest) {
-    const { gap, pad, span } = tight.matches ? ROTARY.narrow : ROTARY;
-    const beside = gap + actions.offsetWidth + pad;
-    const margin = Math.max(0, span - beside);       // left of the longest title
-    const room = Math.floor(widest - beside - margin);
+    const { margin, gap, pad } = tight.matches ? { ...ROTARY, ...ROTARY.narrow } : ROTARY;
+    bar.w = actions.offsetWidth;
+    bar.h = actions.offsetHeight;
+    actions.querySelector('svg').setAttribute('viewBox', `0 0 ${bar.w} ${bar.h}`);
+    const beside = gap + bar.w + pad;
+    const room = Math.floor(widest - margin - beside);
     size = clamp(window.innerHeight * 0.019, ...ROTARY.size);
     el.classList.remove('is-capped');
     // To the fraction of a pixel: a title capped even slightly short loses its end.
@@ -205,7 +231,9 @@ window.createFolioRotary = (hooks) => {
       el.classList.add('is-capped');
     }
     const cx = margin + longest;                     // where the level line ends
-    return { cx, gap, width: cx + beside };
+    const wished = Math.min(ROTARY.share * cx, ROTARY.most * window.innerWidth);
+    const width = Math.min(widest, Math.max(cx + beside, wished));
+    return { cx, width, bar: Math.round(cx + (width - cx - bar.w) / 2) };
   }
 
   function layout(next) {
@@ -214,7 +242,7 @@ window.createFolioRotary = (hooks) => {
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
     hit.style.width = `${box.width}px`;
-    actions.style.left = `${box.left + box.cx + box.gap}px`;
+    actions.style.left = `${box.left + box.bar}px`;
     actions.style.top = `${box.cy}px`;
     const mask = box.credit
       ? `linear-gradient(rgb(0 0 0 / ${ROTARY.faint}) ${box.credit}px, #000 ${box.credit + ROTARY.fade}px)`
@@ -290,7 +318,6 @@ window.createFolioRotary = (hooks) => {
       pos = current === home ? clamp(Math.round(pos), 0, last) : current;
       home = current;
       mark(pos);
-      enable();
       render();
     },
 

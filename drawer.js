@@ -18,8 +18,9 @@ window.createFolioDrawer = (hooks) => {
     flickPx: 12,
     flickMs: 300,
     spring: { stiffness: 170, damping: 24 },
-    arrival: { stiffness: 110, damping: 18 },   // higher damping, less overshoot
-    clearance: 24,          // kept between the cover and the open tab, to cover the overshoot
+    arrival: { stiffness: 110, damping: 12.6 }, // lower damping, more overshoot
+    arriveFrom: 260,        // px beyond the folded place it sets out from; it overshoots by about a tenth
+    clearance: 24,          // kept between the cover and the arriving tab
   };
 
   const { stage } = hooks;
@@ -208,7 +209,7 @@ window.createFolioDrawer = (hooks) => {
       height: h,
       credit: moved ? credit.offsetTop + credit.offsetHeight : 0,   // titles fade behind it
       cx: list.cx,                                // where the level line ends
-      gap: list.gap,
+      bar: list.bar,                              // where the button bar starts
       cy: top + th / 2,                           // level with the tab's middle line
       clear: vw - (openX + t + list.cx),          // from there to the window's right edge
     });
@@ -306,7 +307,7 @@ window.createFolioDrawer = (hooks) => {
         remaining -= dt;
       }
       const done = Math.abs(p - target) < 0.001 && Math.abs(velocity) < 0.01;
-      if (arrival && (done || (p >= 1 && velocity <= 0))) land();
+      if (arrival && (done || (p >= to && velocity <= 0))) land();
       if (done) p = target;
       render();
       if (!done) raf = requestAnimationFrame(step);
@@ -314,6 +315,7 @@ window.createFolioDrawer = (hooks) => {
     raf = requestAnimationFrame(step);
   }
 
+  /* The tab flies in, pokes out past its place and settles folded: seen, not opened. */
   function arrive() {
     if (intro) return;
     intro = true;
@@ -321,7 +323,9 @@ window.createFolioDrawer = (hooks) => {
     if (!available) return;
     arriving = true;
     stage.classList.add('is-index-arriving');
-    settle(1, 0, DRAWER.arrival);
+    p = -DRAWER.arriveFrom / (foldedX - openX);
+    render();
+    settle(0, 0, DRAWER.arrival);
   }
 
   /* Until the folio has settled, presses and keys still belong to the cover. */
@@ -519,5 +523,5 @@ window.createFolioDrawer = (hooks) => {
   render();
   refresh();
 
-  return { arrive, reach: () => openX - DRAWER.clearance, forget: rotary.forget };
+  return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget };
 };
