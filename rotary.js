@@ -1,6 +1,7 @@
 /* Rotary list: the sheet titles, ranged right and turning about one centre off to the
-   right of the screen. Only the line in the middle is level. drawer.js owns it and
-   passes it the pointers, wheel and keys. It selects; it does not navigate. */
+   right of the screen. Only the line in the middle is level, with its buttons beside
+   it. drawer.js owns it and passes it the pointers, wheel and keys. It selects; the
+   buttons are placed but do nothing yet. */
 window.createFolioRotary = (hooks) => {
   'use strict';
 
@@ -13,7 +14,9 @@ window.createFolioRotary = (hooks) => {
     step: 4.5,              // degrees between lines, less where the origin must be further off
     offscreen: 80,          // px the origin sits beyond the right edge of the window, at least
     bold: 0.045,            // extra stroke on the middle line, in type sizes
-    gutter: 20,             // px kept clear at the sheet's left edge
+    gap: 24,                // px from the titles to the buttons
+    pad: 20,                // px from the last button to the sheet's right edge
+    narrow: { gap: 10, pad: 8 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     volume: 0.11,           // of the click
@@ -23,6 +26,7 @@ window.createFolioRotary = (hooks) => {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const tight = window.matchMedia('(max-width: 600px)');         // as folio.css
   const last = titles.length - 1;
 
   const el = document.createElement('div');
@@ -43,6 +47,19 @@ window.createFolioRotary = (hooks) => {
     el.append(item);
     return item;
   });
+
+  // Level with the middle line. .drawer-content keeps their presses from moving the drawer.
+  const actions = document.createElement('div');
+  actions.className = 'rotary-actions drawer-content';
+  actions.setAttribute('role', 'group');
+  actions.setAttribute('aria-label', 'Selected sheet');
+  for (const name of ['go', 'share', 'buy']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.action = name;
+    button.textContent = name;
+    actions.append(button);
+  }
 
   let pos = 0;              // which line is level; fractional only while moving
   let selected = -1;
@@ -134,27 +151,42 @@ window.createFolioRotary = (hooks) => {
     render();
   }
 
+  /* The longest title and the buttons decide how wide the sheet is. Given the widest
+     it may be, size the type and return the width it needs. */
+  function fit(widest) {
+    const { gap, pad } = tight.matches ? ROTARY.narrow : ROTARY;
+    const beside = gap + actions.offsetWidth + pad;
+    const room = Math.floor(widest - beside);
+    size = clamp(window.innerHeight * 0.019, ...ROTARY.size);
+    el.style.setProperty('--room', 'none');
+    const measure = () => {
+      el.style.fontSize = `${size}px`;
+      return Math.max(...items.map((item) => item.offsetWidth));
+    };
+    let longest = measure();
+    if (longest > room) {
+      size = Math.max(ROTARY.floor, Math.floor((size * room * 10) / longest) / 10);
+      longest = measure();
+    }
+    longest = Math.min(longest, room);
+    el.style.setProperty('--room', `${longest}px`);
+    // The longest title starts at the paper's left edge, so it ends this far in.
+    return { cx: longest, gap, width: longest + beside };
+  }
+
   function layout(next) {
     box = next;
     el.style.left = `${box.left}px`;
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
-    hit.style.width = `${box.cx + 32}px`;
+    hit.style.width = `${box.width}px`;
+    actions.style.left = `${box.left + box.cx + box.gap}px`;
+    actions.style.top = `${box.cy}px`;
     const mask = box.credit
       ? `linear-gradient(rgb(0 0 0 / ${ROTARY.faint}) ${box.credit}px, #000 ${box.credit + ROTARY.fade}px)`
       : '';
     el.style.webkitMaskImage = mask;
     el.style.maskImage = mask;
-
-    // One size for the whole list, small enough that the longest title fits its half.
-    const room = box.cx - ROTARY.gutter;
-    size = clamp(window.innerHeight * 0.019, ...ROTARY.size);
-    el.style.fontSize = `${size}px`;
-    el.style.setProperty('--room', 'none');
-    const longest = Math.max(...items.map((item) => item.offsetWidth));
-    if (longest > room) size = Math.max(ROTARY.floor, Math.floor((size * room * 10) / longest) / 10);
-    el.style.fontSize = `${size}px`;
-    el.style.setProperty('--room', `${Math.floor(room)}px`);
 
     pitch = size * ROTARY.leading;
     radius = Math.max(
@@ -208,6 +240,8 @@ window.createFolioRotary = (hooks) => {
 
   return {
     el,
+    actions,
+    fit,
     layout,
 
     /* Put a sheet in the middle, silently: used as the drawer is called out. */

@@ -651,6 +651,39 @@ html, body {
   text-underline-offset: .35em;
 }
 
+/* The buttons beside the level line. */
+.rotary-actions {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  translate: 0 -50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.rotary-actions button {
+  min-width: 52px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgb(38 33 28 / .32);
+  border-radius: 6px;
+  background: rgb(255 255 255 / .3);
+  color: #26211c;
+  font: 400 15px / 1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+
+.rotary-actions button:hover { background: rgb(255 255 255 / .6); }
+.rotary-actions button:active { background: rgb(38 33 28 / .12); }
+.rotary-actions button:focus-visible { outline: 2px solid #26211c; outline-offset: 2px; }
+
+/* Tighter on narrow screens, so the titles keep their size. */
+@media (max-width: 600px) {
+  .rotary-actions { gap: 6px; }
+  .rotary-actions button { min-width: 40px; padding: 0 9px; font-size: 13px; }
+}
+
 /* ---------- Utility ---------- */
 .notice {
   position: absolute;

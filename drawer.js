@@ -12,8 +12,6 @@ window.createFolioDrawer = (hooks) => {
     fillet: 6,              // the small curve where tab meets paper; out of sight when folded
     edge: 32,               // open: paper to window edge where there is no credit line to measure
     height: 0.88,           // of the window; a full portrait sheet is 0.92
-    width: 0.5,             // of the window, until there are contents to size it
-    minWidth: 320,          // on phones, as far as the screen allows
     creditGap: 40,          // from the centre to each half of the credit line, as folio.css
     lockDistance: 7,
     commitPx: 40,
@@ -107,7 +105,8 @@ window.createFolioDrawer = (hooks) => {
    // WebKit (Safari, and every iOS browser) lags when moving the blurred shadow.
   el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
   const rotary = window.createFolioRotary({ titles: hooks.titles, say: hooks.say });
-  el.querySelector('.drawer-edge').before(rotary.el);    // the lit edge passes over the titles
+  el.querySelector('.drawer-edge').before(rotary.el, rotary.actions);  // the lit edge passes over
+  rotary.actions.inert = true;
   stage.append(el);
 
   let p = 0;                // 0 folded, 1 open
@@ -156,8 +155,11 @@ window.createFolioDrawer = (hooks) => {
     // room on this side as it has on the other. This right edge holds at any width.
     const line = document.querySelector('.colophon-open').getBoundingClientRect();
     const edge = line.width ? Math.round(2 * (vw - line.right) + line.width) : DRAWER.edge;
-    const room = vw - edge - (t - fillet);      // the widest that leaves the tab on screen
-    const w = Math.round(Math.min(room, Math.max(vw * DRAWER.width, DRAWER.minWidth)));
+    // The widest that leaves the tab on screen. Flush, the right corners may go off it.
+    const flush = stage.classList.contains('is-narrow');
+    const room = flush ? vw - t + DRAWER.corner : vw - edge - (t - fillet);
+    const list = rotary.fit(room - (flush ? DRAWER.corner : 0));
+    const w = Math.ceil(list.width) + (flush ? DRAWER.corner : 0);
     const h = Math.round(vh * DRAWER.height);
     const y = Math.round((vh - h) / 2);
 
@@ -185,7 +187,7 @@ window.createFolioDrawer = (hooks) => {
     drawSides(d, w, h);
 
     foldedX = vw - (t - fillet);                // the fillet starts just off the screen
-    openX = stage.classList.contains('is-narrow')
+    openX = flush
       ? vw - w - t + DRAWER.corner      // flush, with the right-hand corners off screen
       : vw - edge - w - t;
 
@@ -195,9 +197,10 @@ window.createFolioDrawer = (hooks) => {
       width: w,
       height: h,
       credit: moved ? credit.offsetTop + credit.offsetHeight : 0,   // titles fade behind it
-      cx: Math.round(w / 2),                      // the level line ends at the sheet's centre
+      cx: list.cx,                                // where the level line ends
+      gap: list.gap,
       cy: top + th / 2,                           // level with the tab's middle line
-      clear: vw - (openX + t + w / 2),            // from there to the window's right edge
+      clear: vw - (openX + t + list.cx),          // from there to the window's right edge
     });
   }
 
@@ -271,6 +274,7 @@ window.createFolioDrawer = (hooks) => {
     velocity = v;
     cancelAnimationFrame(raf);
     el.classList.toggle('is-open', isOpen());
+    rotary.actions.inert = !isOpen();           // off screen when folded
     el.setAttribute('aria-modal', String(isOpen()));
     tab.setAttribute('aria-expanded', String(isOpen()));
     if (changed) hooks.say(isOpen() ? 'Index open' : 'Index closed');
@@ -469,10 +473,10 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function onZoomInput(event) {
-    if (isOpen() && event.type === 'wheel' && inContent(event.target)) return event.stopImmediatePropagation();
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
       claim(event);
-      if (event.type === 'wheel' && rotary.contains(event.target)) rotary.wheel(event);
+      // Anywhere on the sheet, its buttons included, a scroll turns the list.
+      if (event.type === 'wheel' && el.contains(event.target)) rotary.wheel(event);
     }
   }
 
