@@ -655,6 +655,16 @@ html, body {
   text-underline-offset: .35em;
 }
 
+/* Stays put beside the level line, whatever is turning past. */
+.rotary-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #26211c;
+}
+
 /* The bar beside the level line. rotary.js draws its outline and morphs it. */
 .rotary-actions {
   position: absolute;
@@ -697,13 +707,13 @@ html, body {
 }
 
 .rotary-actions [data-action="go"] { left: 1px; right: 1px; padding-left: 10px; }  /* past the point */
-.rotary-actions [data-action="share"] { left: 1px; width: calc(50% - 1px); border-radius: 999px 0 0 999px; }
-.rotary-actions [data-action="buy"] { right: 1px; width: calc(50% - 1px); border-radius: 0 999px 999px 0; }
+.rotary-actions [data-action="info"] { left: 1px; width: calc(50% - 1px); border-radius: 999px 0 0 999px; }
+.rotary-actions [data-action="share"] { right: 1px; width: calc(50% - 1px); border-radius: 0 999px 999px 0; }
 
-.rotary-actions [data-action="share"]:hover,
-.rotary-actions [data-action="buy"]:hover { background: rgb(255 255 255 / .5); }
-.rotary-actions [data-action="share"]:active,
-.rotary-actions [data-action="buy"]:active { background: rgb(38 33 28 / .12); }
+.rotary-actions [data-action="info"]:hover,
+.rotary-actions [data-action="share"]:hover { background: rgb(255 255 255 / .5); }
+.rotary-actions [data-action="info"]:active,
+.rotary-actions [data-action="share"]:active { background: rgb(38 33 28 / .12); }
 .rotary-actions.is-go:has(button:hover) .rotary-outline { fill: rgb(255 255 255 / .65); }
 .rotary-actions.is-go:has(button:active) .rotary-outline { fill: rgb(38 33 28 / .12); }
 

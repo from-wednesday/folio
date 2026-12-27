@@ -2,7 +2,7 @@
    right of the screen. Only the line in the middle is level, with its buttons beside
    it. drawer.js owns it and passes it the pointers, wheel and keys. Turning it only
    selects; the buttons act on the selection, and pressing the chosen title again visits
-   it with the index left out. "buy" does nothing yet. */
+   it with the index left out. A fixed dot marks the chosen place. "info" does nothing yet. */
 window.createFolioRotary = (hooks) => {
   'use strict';
 
@@ -20,7 +20,8 @@ window.createFolioRotary = (hooks) => {
     margin: 26,             // px left of the longest title
     gap: 24,                // px at least between the titles and the button bar
     pad: 20,                // px at least from the bar to the sheet's right edge
-    narrow: { margin: 12, gap: 10, pad: 8 },   // the same on narrow screens
+    dot: 12,                // px from where the level line ends to the middle of the dot
+    narrow: { margin: 12, gap: 14, pad: 8, dot: 7 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     morph: 240,             // ms for the bar to change faces after a visit
@@ -42,6 +43,10 @@ window.createFolioRotary = (hooks) => {
   const hit = document.createElement('div');      // where a swipe turns the list
   hit.className = 'rotary-hit';
   el.append(hit);
+  const dot = document.createElement('div');      // marks the chosen place; the list moves past it
+  dot.className = 'rotary-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  el.append(dot);
   const items = titles.map((title, i) => {
     const item = document.createElement('div');
     item.className = 'rotary-item';
@@ -62,14 +67,14 @@ window.createFolioRotary = (hooks) => {
   actions.innerHTML = `
     <svg aria-hidden="true"><path class="rotary-outline"/><path class="rotary-split"/></svg>
     <button type="button" data-action="go">go</button>
-    <button type="button" data-action="share">share</button>
-    <button type="button" data-action="buy">buy</button>`;
+    <button type="button" data-action="info">info</button>
+    <button type="button" data-action="share">share</button>`;
   const outline = actions.querySelector('.rotary-outline');
   const split = actions.querySelector('.rotary-split');
-  const [go, share, buy] = actions.querySelectorAll('button');
+  const [go, info, share] = actions.querySelectorAll('button');
   const bar = { w: 0, h: 0 };
 
-  /* m runs from 0, the sheet showing (share | buy), to 1, any other (go). The left
+  /* m runs from 0, the sheet showing (info | share), to 1, any other (go). The left
      end sharpens from a round cap to a point, towards the title, as the split closes. */
   function morph(m) {
     const w = bar.w - 0.5;
@@ -90,7 +95,7 @@ window.createFolioRotary = (hooks) => {
       + `C${x2} ${y2} ${x1} ${y1} ${shoulder} 0.5Z`);
     const half = (r * clamp(1 - 2 * m, 0, 1));     // the divider draws in from the middle
     split.setAttribute('d', half ? `M${bar.w / 2} ${mid - half}V${mid + half}` : '');
-    for (const [button, seen] of [[go, 2 * m - 1], [share, 1 - 2 * m], [buy, 1 - 2 * m]]) {
+    for (const [button, seen] of [[go, 2 * m - 1], [info, 1 - 2 * m], [share, 1 - 2 * m]]) {
       const shown = clamp(seen, 0, 1);
       if (!shown && document.activeElement === button) el.focus({ preventScroll: true });
       button.style.opacity = shown;
@@ -239,7 +244,7 @@ window.createFolioRotary = (hooks) => {
     const cx = margin + longest;                     // where the level line ends
     const wished = Math.min(ROTARY.share * cx, ROTARY.most * window.innerWidth);
     const width = Math.min(widest, Math.max(cx + beside, wished));
-    return { cx, width, bar: Math.round(cx + (width - cx - bar.w) / 2) };
+    return { cx, width, bar: Math.round(cx + Math.max(gap, (width - cx - bar.w) / 2)) };
   }
 
   function layout(next) {
@@ -248,6 +253,8 @@ window.createFolioRotary = (hooks) => {
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
     hit.style.width = `${box.width}px`;
+    dot.style.left = `${box.cx + (tight.matches ? ROTARY.narrow : ROTARY).dot}px`;
+    dot.style.top = `${box.cy}px`;
     actions.style.left = `${box.left + box.bar}px`;
     actions.style.top = `${box.cy}px`;
     const mask = box.credit
@@ -309,7 +316,7 @@ window.createFolioRotary = (hooks) => {
   }
 
   /* The chosen title has been pressed: travel there with the index still out. As the
-     sheet lands, the bar eases across to share | buy. */
+     sheet lands, the bar eases across to info | share. */
   function visit(index) {
     if (index === current) return;
     current = home = index;
