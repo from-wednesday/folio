@@ -584,7 +584,6 @@ html, body {
   .drawer,
   .drawer.is-away { transition: none; }
 }
-.drawer-sides { display: none; }   /* TEMP TEST */
 
 /* ---------- Utility ---------- */
 
