@@ -28,19 +28,12 @@ window.createFolioDrawer = (hooks) => {
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const SVG = 'http://www.w3.org/2000/svg';
 
-  /* The sheet bows a little: it touches along the middle of its bottom edge, and the
-     shadow drops away and softens towards the two bottom corners. */
+  /* One shadow under the whole sheet, which bows a little: it touches at the middle of
+     the top and bottom edges, and the shadow drifts and softens towards the sides. */
   const SHADOW = {
-    inset: 8,               // in from the sides, so the blur barely spreads past them
-    reach: 14,              // how far in behind the paper it goes
-    drop: 14,               // beyond the edge at the corners
+    drop: 14,               // beyond the top and bottom edges at the corners
+    spread: 5,              // beyond the sides, before blurring
   };
-
-  /* Drawn for the bottom edge, and mirrored for the top. */
-  const shadow = `
-    <path class="drawer-ends" filter="url(#drawer-wide)" fill="url(#drawer-outer)"/>
-    <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-inner)"/>
-    <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>`;
 
   /* Five equal lines on an arc, all pointing at one centre off to the right. */
   const icon = [-16, -8, 0, 8, 16].map((deg) => {
@@ -56,24 +49,27 @@ window.createFolioDrawer = (hooks) => {
   el.innerHTML = `
     <svg class="drawer-shadow" aria-hidden="true">
       <defs>
-        <!-- Middle and ends are blurred by different amounts, so it softens outwards. -->
+        <!-- Middle and sides are blurred by different amounts, so it softens outwards. -->
         <linearGradient id="drawer-outer">
-          <stop offset="0" stop-opacity=".09"/><stop offset=".35" stop-opacity="0"/>
-          <stop offset=".65" stop-opacity="0"/><stop offset="1" stop-opacity=".09"/>
+          <stop offset="0" stop-opacity=".13"/><stop offset=".2" stop-opacity=".10"/>
+          <stop offset=".5" stop-opacity="0"/>
+          <stop offset=".8" stop-opacity=".10"/><stop offset="1" stop-opacity=".13"/>
         </linearGradient>
         <linearGradient id="drawer-inner">
-          <stop offset="0" stop-opacity="0"/><stop offset=".35" stop-opacity=".09"/>
-          <stop offset=".65" stop-opacity=".09"/><stop offset="1" stop-opacity="0"/>
+          <stop offset="0" stop-opacity="0"/><stop offset=".2" stop-opacity=".025"/>
+          <stop offset=".5" stop-opacity=".085"/>
+          <stop offset=".8" stop-opacity=".025"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="drawer-touch">
-          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/>
+          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".14"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
         <filter id="drawer-wide" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="11"/></filter>
-        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4"/></filter>
         <filter id="drawer-tight" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.6"/></filter>
       </defs>
-      <g>${shadow}</g>
-      <g class="drawer-top">${shadow}</g>
+      <path class="drawer-ends" filter="url(#drawer-wide)" fill="url(#drawer-outer)"/>
+      <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-inner)"/>
+      <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>
     </svg>
     <div class="drawer-paper"></div>
     <svg class="drawer-edge" aria-hidden="true">
@@ -95,6 +91,7 @@ window.createFolioDrawer = (hooks) => {
 
   const paper = el.querySelector('.drawer-paper');
   const tab = el.querySelector('.drawer-tab');
+  const shadow = el.querySelector('.drawer-shadow');
   const credit = el.querySelector('.drawer-credit');
   const creditText = credit.firstElementChild;
   stage.append(el);
@@ -169,19 +166,18 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function drawShadow(w, h) {
-    const { inset, reach, drop } = SHADOW;
-    const x0 = DRAWER.tab + inset;
-    const x1 = DRAWER.tab + w - inset;
+    const { drop, spread } = SHADOW;
+    const x0 = DRAWER.tab - spread;
+    const x1 = DRAWER.tab + w + spread;
     const mid = (x0 + x1) / 2;
     // Each curve's control point sits as far inside the edge as its ends sit outside.
-    const lift = `M${x0} ${h - reach}H${x1}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`;
-    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', lift);
-    for (const path of el.querySelectorAll('.drawer-contact')) {
-      path.setAttribute('d', `M${x0} ${h - 2}H${x1}Q${mid} ${h + 5} ${x0} ${h - 2}Z`);
-    }
-    el.querySelector('.drawer-top').setAttribute('transform', `matrix(1 0 0 -1 0 ${h})`);
+    const sheet = `M${x0} ${-drop}Q${mid} ${drop} ${x1} ${-drop}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`;
+    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', sheet);
+    // A little firmer where it touches.
+    el.querySelector('.drawer-contact').setAttribute('d',
+      `M${x0 + 10} 2H${x1 - 10}Q${mid} -5 ${x0 + 10} 2ZM${x0 + 10} ${h - 2}H${x1 - 10}Q${mid} ${h + 5} ${x0 + 10} ${h - 2}Z`);
     for (const filter of el.querySelectorAll('.drawer-shadow filter')) {
-      for (const [name, value] of [['x', -20], ['y', h - 70], ['width', DRAWER.tab + w + 60], ['height', 140]]) {
+      for (const [name, value] of [['x', -60], ['y', -60], ['width', DRAWER.tab + w + 120], ['height', h + 120]]) {
         filter.setAttribute(name, value);
       }
     }
@@ -189,6 +185,7 @@ window.createFolioDrawer = (hooks) => {
 
   function render() {
     el.style.transform = `translateX(${foldedX + (openX - foldedX) * p}px)`;
+    shadow.style.opacity = clamp(p * 4, 0, 1);     // nothing to cast while folded away
   }
 
   /* ---------- Motion ---------- */

@@ -496,7 +496,7 @@ html, body {
 
 /* Tracing paper: a thin white veil, slightly blurred, with a little tooth. */
 .drawer-paper {
-  background: rgb(255 255 255 / .18);   /* over the dark desk: the credit line's grey */
+  background: rgb(255 255 255 / .19);   /* over the dark desk: the credit line's grey */
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   pointer-events: auto;
