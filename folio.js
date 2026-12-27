@@ -16,7 +16,7 @@
     commitPx: 40,                  // a drag this long turns the sheet, however slow
     flickPx: 12,                   // a quick gesture only needs this much
     flickMs: 300,                  // "quick" means released within this time
-    gutter: 0.09,                  // right margin, as a share of a page (tape width)
+    gutter: 0.03,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
@@ -109,7 +109,7 @@
     const vw = dom.stage.clientWidth;
     const vh = dom.stage.clientHeight;
     const H = vh;
-    const W = Math.round(Math.min(vw * 0.82, H * CONFIG.pageRatio));
+    const W = Math.round(Math.min(vw * 0.88, H * CONFIG.pageRatio));
     // Narrow: right page keeps a gutter and the left page runs off screen.
     // Wide: once both margins would match, the whole folio stays centred.
     const spineX = Math.min(vw - W * (1 + CONFIG.gutter), vw / 2);
