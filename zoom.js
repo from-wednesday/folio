@@ -456,18 +456,40 @@ window.createFolioZoom = (hooks) => {
 
   function finish() {
     halt();
-    const { sheet, overlay, loupe } = view;
+    const { sheet, overlay, loupe, after } = view;
     if (loupe) { loupe.img.removeAttribute('src'); }   // keep only one loupe in memory
     sheet.hide(false);
     overlay.remove();
     view = null;
     pan = null;
+    hooks.closed();
     hooks.announce();
+    if (after) after();
+  }
+
+  /* For the index's info mode: bring a sheet to fit, as the first "+" does. */
+  function OpenCloseView(index) {
+    if (!view) {
+      if (!enter(index)) return false;
+      zoomTo(fitScale(), centre());
+    } else if (view.exiting && interruptible()) {
+      view.exiting = false;
+      zoomTo(fitScale(), centre());
+    }
+    return true;
+  }
+
+  /* Go back to the folio, then carry on. */
+  function LeaveCloseView(after) {
+    if (!view) return after();
+    view.after = after;
+    exit();
   }
 
   /* ---------- Steps (keys and mouse wheel) ---------- */
 
-  const interruptible = () => !(view.exiting && reducedMotion.matches);
+  // A view that is leaving for another sheet can't be caught again.
+  const interruptible = () => !view.after && !(view.exiting && reducedMotion.matches);
   const heading = () => (view.zoom ? Math.exp(view.zoom.target) : view.k);
 
   function stepIn(anchor) {
@@ -715,6 +737,7 @@ window.createFolioZoom = (hooks) => {
     const inward = event.key === '+' || event.key === '=';
     const outward = event.key === '-' || event.key === '_';
     if (!view && !inward) return;                // the folio's own keys
+    if (event.key === 'Tab' && stage.classList.contains('is-info')) return;   // reach the index
     if (/^F\d+$/.test(event.key)) return;        // leave reload and dev tools alone
     event.preventDefault();
     event.stopPropagation();
@@ -782,4 +805,6 @@ window.createFolioZoom = (hooks) => {
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
     document.addEventListener(type, onGesture, { passive: false });
   }
+
+  return { OpenCloseView, LeaveCloseView };
 };

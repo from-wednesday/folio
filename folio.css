@@ -552,6 +552,9 @@ html, body {
 .drawer.is-dragging,
 .drawer.is-dragging * { cursor: grabbing; }
 
+/* Info mode: above the close look, which is z-index 3. */
+.stage.is-info .drawer { z-index: 4; }
+
 /* The credit line, when the margin can't hold it. */
 .drawer-credit {
   position: absolute;

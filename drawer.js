@@ -111,12 +111,15 @@ window.createFolioDrawer = (hooks) => {
     say: hooks.say,
     share: hooks.share,
     warm: hooks.warm,
+    info: () => EnterInfoMode(),
     go(index) {                  // put the index away, then turn to the sheet
       settle(0);
       stage.focus({ preventScroll: true });
-      hooks.go(index);
+      hooks.LeaveCloseView(() => hooks.go(index));
     },
-    visit: hooks.go,              // the same journey, with the index left out
+    visit(index, landed) {        // the same journey, with the index left out
+      hooks.LeaveCloseView(() => hooks.go(index, landed));
+    },
   });
   el.querySelector('.drawer-edge').before(rotary.el, rotary.actions);  // the lit edge passes over
   rotary.actions.inert = true;
@@ -138,6 +141,7 @@ window.createFolioDrawer = (hooks) => {
   let available = false;
   let intro = false;        // on screen early, while the cover is still opening
   let arriving = false;     // not yet at the far end of its overshoot
+  let infoMode = false;     // over the close look: open or folded, nothing between
   let foldedX = 0;
   let openX = 0;
 
@@ -294,7 +298,7 @@ window.createFolioDrawer = (hooks) => {
     const changed = (to !== FOLDED) !== isOpen();
     const arrival = spring === DRAWER.arrival;
     if (!arrival) land();                        // taken over part-way
-    if (to !== FOLDED && p < 0.01) rotary.sync(hooks.current());
+    if (to !== FOLDED && p < 0.01 && !infoMode) rotary.sync(hooks.current());
     if (to === FOLDED) rotary.rest();
     target = to;
     velocity = v;
@@ -305,7 +309,7 @@ window.createFolioDrawer = (hooks) => {
       rotary.el.focus({ preventScroll: true });
     }
     rotary.actions.inert = to !== OPEN;
-    el.setAttribute('aria-modal', String(isOpen()));
+    el.setAttribute('aria-modal', String(isOpen() && !infoMode));
     tab.setAttribute('aria-expanded', String(isOpen()));
     if (changed) hooks.say(isOpen() ? 'Index open' : 'Index closed');
     if (reducedMotion.matches) {
@@ -356,7 +360,7 @@ window.createFolioDrawer = (hooks) => {
     if (settled || !stage.classList.contains('is-folio-open')) intro = false;
     const next = (settled || intro)
       && !stage.classList.contains('is-riffling')
-      && !stage.querySelector(':scope > .zoom');
+      && (infoMode || !stage.querySelector(':scope > .zoom'));
     if (next === available) return;
     available = next;
     if (!available) {
@@ -373,6 +377,22 @@ window.createFolioDrawer = (hooks) => {
     el.classList.toggle('is-away', !available);
   }
   
+  /* ---------- Info mode ---------- */
+
+  /* The index stays out while the sheet behind it comes to the close look. */
+  function EnterInfoMode() {
+    infoMode = true;          // set first, so the close look doesn't put the index away
+    stage.classList.add('is-info');
+    if (!hooks.OpenCloseView(hooks.current())) return CloseViewLeft();
+    el.setAttribute('aria-modal', 'false');
+  }
+
+  function CloseViewLeft() {
+    infoMode = false;
+    stage.classList.remove('is-info');
+    el.setAttribute('aria-modal', String(isOpen()));
+  }
+
   /* ---------- Pointers ---------- */
 
   /* All of these listen first, on the window, so that while the drawer is out
@@ -389,6 +409,8 @@ window.createFolioDrawer = (hooks) => {
   function onPointerDown(event) {
     swallow = false;
     const inside = el.contains(event.target);
+    // Outside the index belongs to the close look, and so do the keys that follow.
+    if (infoMode && !inside) return stage.focus({ preventScroll: true });
     if (!available || !live() || (!inside && !isOpen())) return;
     if (isOpen() && inContent(event.target)) return event.stopImmediatePropagation();
     claim(event);
@@ -396,7 +418,7 @@ window.createFolioDrawer = (hooks) => {
     if (event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
     if (!inside) return settle(0);
     cancelAnimationFrame(raf);
-    if (p < 0.01) rotary.sync(hooks.current());
+    if (p < 0.01 && !infoMode) rotary.sync(hooks.current());
     const list = rotary.contains(event.target) ? rotary.press(event.target) : null;
     if (list) rotary.el.focus({ preventScroll: true, focusVisible: false });
     (list ? rotary.el : event.target).setPointerCapture(event.pointerId);
@@ -474,7 +496,8 @@ window.createFolioDrawer = (hooks) => {
      heading when let go, and never short of the next one along after a clear pull. */
   function landing(done, event, v) {
     const heading = p + v * DRAWER.coast;
-    const nearest = [FOLDED, HALF, OPEN].reduce((best, place) => (
+    const places = infoMode ? [FOLDED, OPEN] : [FOLDED, HALF, OPEN];
+    const nearest = places.reduce((best, place) => (
       Math.abs(restingAt(place) - heading) < Math.abs(restingAt(best) - heading) ? place : best
     ));
     if (nearest !== done.from) return nearest;
@@ -484,7 +507,7 @@ window.createFolioDrawer = (hooks) => {
     const pulledBack = peak - travelled > Math.max(30, peak * 0.4);
     const quick = event.timeStamp - done.startT < DRAWER.flickMs;
     if (pulledBack || travelled <= (quick ? DRAWER.flickPx : DRAWER.commitPx)) return done.from;
-    return clamp(done.from + Math.sign(pull), FOLDED, OPEN);
+    return places[clamp(places.indexOf(done.from) + Math.sign(pull), 0, places.length - 1)];
   }
 
   const tapped = (from) => (from === OPEN ? FOLDED : OPEN);
@@ -509,6 +532,7 @@ window.createFolioDrawer = (hooks) => {
     if (onTab) return event.stopImmediatePropagation();   // the button's own click follows
     const toggle = event.key === 'i' || event.key === 'I';
     if (!toggle && !isOpen()) return;
+    if (infoMode && !toggle && !el.contains(event.target)) return;   // the close look's keys
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       claim(event);
       return rotary.step(event.key === 'ArrowUp' ? -1 : 1);
@@ -528,6 +552,7 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function onZoomInput(event) {
+    if (infoMode && !el.contains(event.target)) return;
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
       claim(event);
       // Anywhere on the sheet, its buttons included, a scroll turns the list.
@@ -564,5 +589,5 @@ window.createFolioDrawer = (hooks) => {
   render();
   refresh();
 
-  return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget };
+  return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget, CloseViewLeft };
 };

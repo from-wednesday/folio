@@ -2,7 +2,7 @@
    right of the screen. Only the line in the middle is level, with its buttons beside
    it. drawer.js owns it and passes it the pointers, wheel and keys. Turning it only
    selects; the buttons act on the selection, and pressing the chosen title again visits
-   it with the index left out. A fixed dot marks the chosen place. "info" does nothing yet. */
+   it with the index left out. A fixed dot marks the chosen place. "info" opens info mode. */
 window.createFolioRotary = (hooks) => {
   'use strict';
 
@@ -105,6 +105,7 @@ window.createFolioRotary = (hooks) => {
   }
 
   go.addEventListener('click', () => hooks.go(selected));
+  info.addEventListener('click', () => hooks.info());
 
   let label = 0;
   share.addEventListener('click', async () => {

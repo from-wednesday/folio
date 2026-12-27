@@ -37,6 +37,7 @@
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let drawer = null;           // set in init
+  let closeLook = null;        // zoom.js, set in init
 
   const state = {
     title: '',
@@ -1013,6 +1014,7 @@
     say: (text) => { dom.announcer.textContent = text; },
     announce,
     interrupt: cancelDrag,
+    closed: () => drawer?.CloseViewLeft(),
     /* Which pile a pointer is over. Keys and wheel pass 'auto': right, else left. */
     sideAt: (x) => (x < dom.back.getBoundingClientRect().left ? 'left' : 'right'),
     pick(side) {
@@ -1295,10 +1297,12 @@
         go: goToSheet,
         share: shareSheet,
         warm: warmSheet,
+        OpenCloseView: (index) => !!closeLook?.OpenCloseView(index),
+        LeaveCloseView: (after) => (closeLook ? closeLook.LeaveCloseView(after) : after()),
       });
     }
     // After the folio's own resize handler, so the zoom layer reads new positions.
-    if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
+    if (window.createFolioZoom) closeLook = window.createFolioZoom(zoomHooks);
     startSequence();
   }
 
