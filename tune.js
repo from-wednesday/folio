@@ -2,7 +2,7 @@
    the address carries ?tune, and keeps its values in this browser alone.
    Delete this file and its script tag once the settings are final. */
 if (new URLSearchParams(window.location.search).has('tune')) {
-  window.createFolioTuner = ({ el, DRAWER, SHADOW, redraw }) => {
+  window.createFolioTuner = ({ el, DRAWER, SHADOW, EDGE, redraw }) => {
 
     const STORE = 'folio.tune';
     const paper = el.querySelector('.drawer-paper');
@@ -19,7 +19,8 @@ if (new URLSearchParams(window.location.search).has('tune')) {
       const blur = el.querySelector(`#${id} feGaussianBlur`);
       return { value: +blur.getAttribute('stdDeviation'), apply: (v) => blur.setAttribute('stdDeviation', v) };
     };
-    const shape = (key) => ({ value: SHADOW[key], apply: (v) => { SHADOW[key] = v; redraw(); } });
+    const geometry = (source, key) => ({ value: source[key], apply: (v) => { source[key] = v; redraw(); } });
+    const shape = (key) => geometry(SHADOW, key);
 
     // Each row: name, what it does, min, max, step, and where the value lives.
     const GROUPS = [
@@ -27,13 +28,15 @@ if (new URLSearchParams(window.location.search).has('tune')) {
         ['White', 'How milky the sheet is', 0, 0.6, 0.01, {
           value: 0.19, apply: (v) => { paper.style.background = `rgb(255 255 255 / ${v})`; },
         }],
-        ['Blur (px)', 'Softens the work beneath', 0, 10, 0.5, {
+        ['Blur (px)', 'Softens the whole sheet', 0, 10, 0.5, {
           value: 3,
           apply: (v) => {
             paper.style.backdropFilter = `blur(${v}px)`;
             paper.style.webkitBackdropFilter = `blur(${v}px)`;
           },
         }],
+        ['Edge blur (px)', 'Extra blur at the sides', 0, 24, 0.5, geometry(EDGE, 'blur')],
+        ['Edge blur reach', 'How far in from each side', 0, 0.5, 0.01, geometry(EDGE, 'reach')],
         ['Grain', 'Tooth of the paper', 0, 0.3, 0.01, {
           value: 0.07, apply: (v) => el.style.setProperty('--grain-opacity', v),
         }],

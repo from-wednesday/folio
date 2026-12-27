@@ -35,6 +35,12 @@ window.createFolioDrawer = (hooks) => {
     spread: 5,              // beyond the sides, before blurring
   };
 
+  /* Lifted at the sides, the paper blurs more there than down the middle. */
+  const EDGE = {
+    blur: 7,                // px, at the two sides
+    reach: 0.3,             // how far in from each side it fades away, as a share of the sheet
+  };
+
   /* Five equal lines on an arc, all pointing at one centre off to the right. */
   const icon = [-16, -8, 0, 8, 16].map((deg) => {
     const a = (deg * Math.PI) / 180;
@@ -71,6 +77,7 @@ window.createFolioDrawer = (hooks) => {
       <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-inner)"/>
       <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>
     </svg>
+    <div class="drawer-sides"></div>
     <div class="drawer-paper"></div>
     <svg class="drawer-edge" aria-hidden="true">
       <defs>
@@ -90,6 +97,7 @@ window.createFolioDrawer = (hooks) => {
     </button>`;
 
   const paper = el.querySelector('.drawer-paper');
+  const sides = el.querySelector('.drawer-sides');
   const tab = el.querySelector('.drawer-tab');
   const shadow = el.querySelector('.drawer-shadow');
   const credit = el.querySelector('.drawer-credit');
@@ -166,9 +174,31 @@ window.createFolioDrawer = (hooks) => {
     for (const path of el.querySelectorAll('.drawer-edge path')) path.setAttribute('d', d);
     drawShadow(w, h, top);
     paper.style.clipPath = `path('${d}')`;
+    drawSides(d, w, h);
 
     foldedX = vw - (t - fillet);                // the fillet starts just off the screen
     openX = vw - edge - w - t;
+  }
+
+  /* The stronger blur is one layer, faded away towards the middle. Its mask is the
+     paper's own outline filled with that fade, so one mask both shapes and fades it:
+     Chrome loses the fade if the layer also has a clip-path. The tab is all side. */
+  function drawSides(d, w, h) {
+    const { tab: t } = DRAWER;
+    const width = t + w;
+    const at = (x) => (x / width).toFixed(4);
+    const svg = `<svg xmlns="${SVG}" width="${width}" height="${h}">`
+      + `<linearGradient id="f" gradientUnits="userSpaceOnUse" x2="${width}">`
+      + `<stop offset="${at(t)}"/><stop offset="${at(t + w * EDGE.reach)}" stop-opacity="0"/>`
+      + `<stop offset="${at(width - w * EDGE.reach)}" stop-opacity="0"/><stop offset="1"/>`
+      + `</linearGradient><path d="${d}" fill="url(#f)"/></svg>`;
+    const mask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const blur = `blur(${EDGE.blur}px)`;
+    sides.style.webkitMaskImage = mask;
+    sides.style.maskImage = mask;
+    sides.style.webkitBackdropFilter = blur;
+    sides.style.backdropFilter = blur;
+    sides.style.display = EDGE.blur && EDGE.reach ? '' : 'none';     // costs nothing when off
   }
 
   function drawShadow(w, h, top) {
@@ -395,6 +425,6 @@ window.createFolioDrawer = (hooks) => {
   render();
   refresh();
   if (window.createFolioTuner) {
-    window.createFolioTuner({ el, DRAWER, SHADOW, redraw: () => { measure(); render(); } });
+    window.createFolioTuner({ el, DRAWER, SHADOW, EDGE, redraw: () => { measure(); render(); } });
   }
 };

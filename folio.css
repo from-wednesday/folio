@@ -486,12 +486,18 @@ html, body {
 }
 
 .drawer > svg,
+.drawer-sides,
 .drawer-paper {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.drawer-sides {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 /* Tracing paper: a thin white veil, slightly blurred, with a little tooth. */
