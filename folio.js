@@ -1030,6 +1030,7 @@
   function endSequence() {
     cancelAnimationFrame(state.sequence.raf);
     state.sequence = null;
+    dom.stage.classList.remove('is-riffling');
     dropSheetParam();
     syncFolioLayout();
     if (state.phase === 'open') announce();
@@ -1055,6 +1056,7 @@
       raf: 0,
     };
     state.sequence = sequence;
+    dom.stage.classList.add('is-riffling');
     syncFolioLayout();                           // start fetching the destination now
 
     // When each sheet leaves: unhurried at both ends, quickest in the middle.
@@ -1170,6 +1172,8 @@
     document.addEventListener('visibilitychange', cancelDrag);
     // Before the zoom layer, so that it too hears nothing during a linked opening.
     holdInputDuringSequence();
+    // Before the zoom layer, so that it hears nothing while the drawer is out.
+    if (window.createFolioDrawer) window.createFolioDrawer({ stage: dom.stage, say: zoomHooks.say });
     // After the folio's own resize handler, so the zoom layer reads new positions.
     if (window.createFolioZoom) window.createFolioZoom(zoomHooks);
     startSequence();
