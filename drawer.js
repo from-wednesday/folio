@@ -26,6 +26,14 @@ window.createFolioDrawer = (hooks) => {
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const SVG = 'http://www.w3.org/2000/svg';
 
+  /* The sheet bows a little: it touches along the middle of its bottom edge, and the
+     shadow drops away and softens towards the two bottom corners. */
+  const SHADOW = {
+    inset: 8,               // in from the sides, so the blur barely spreads past them
+    reach: 16,              // how far up behind the paper it starts
+    drop: 15,               // below the bottom edge at the corners
+  };
+
   /* Five equal lines on an arc, all pointing at one centre off to the right. */
   const icon = [-20, -10, 0, 10, 20].map((deg) => {
     const a = (deg * Math.PI) / 180;
@@ -40,24 +48,31 @@ window.createFolioDrawer = (hooks) => {
   el.innerHTML = `
     <svg class="drawer-shadow" aria-hidden="true">
       <defs>
-        <filter id="drawer-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
-        <mask id="drawer-outside" maskUnits="userSpaceOnUse" x="-60" y="-60" width="200%" height="200%">
-          <rect x="-60" y="-60" width="200%" height="200%" fill="#fff"/><path fill="#000"/>
-        </mask>
+        <linearGradient id="drawer-bow">
+          <stop offset="0" stop-opacity=".26"/><stop offset=".12" stop-opacity=".32"/>
+          <stop offset=".5" stop-opacity=".22"/>
+          <stop offset=".88" stop-opacity=".32"/><stop offset="1" stop-opacity=".26"/>
+        </linearGradient>
+        <linearGradient id="drawer-touch">
+          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".42"/><stop offset="1" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="drawer-tight" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.6"/></filter>
       </defs>
-      <g mask="url(#drawer-outside)"><path filter="url(#drawer-soft)" transform="translate(5 8)" fill="rgb(0 0 0 / .38)"/></g>
+      <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-bow)"/>
+      <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>
     </svg>
     <div class="drawer-paper"></div>
     <svg class="drawer-edge" aria-hidden="true">
       <defs>
         <linearGradient id="drawer-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
-          <stop offset=".45" stop-color="#fff" stop-opacity=".4"/>
-          <stop offset="1" stop-color="#2a2016" stop-opacity=".35"/>
+          <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset=".45" stop-color="#fff" stop-opacity=".14"/>
+          <stop offset="1" stop-color="#2a2016" stop-opacity=".12"/>
         </linearGradient>
         <clipPath id="drawer-inside"><path/></clipPath>
       </defs>
-      <path fill="none" stroke="url(#drawer-light)" stroke-width="2.5" clip-path="url(#drawer-inside)"/>
+      <path fill="none" stroke="url(#drawer-light)" stroke-width="2" clip-path="url(#drawer-inside)"/>
     </svg>
     <p class="drawer-credit"><span></span></p>
     <button type="button" class="drawer-tab" aria-label="Index" aria-expanded="false">
@@ -120,11 +135,29 @@ window.createFolioDrawer = (hooks) => {
     el.style.height = `${h}px`;
     tab.style.top = `${top}px`;
     const d = outline(w, h, top);
-    for (const path of el.querySelectorAll('.drawer-shadow path, .drawer-edge path')) path.setAttribute('d', d);
+    for (const path of el.querySelectorAll('.drawer-edge path')) path.setAttribute('d', d);
+    drawShadow(w, h);
     paper.style.clipPath = `path('${d}')`;
 
     foldedX = vw - t;
     openX = Math.round((vw - w) / 2) - t;
+  }
+
+  function drawShadow(w, h) {
+    const { inset, reach, drop } = SHADOW;
+    const x0 = DRAWER.tab + inset;
+    const x1 = DRAWER.tab + w - inset;
+    const mid = (x0 + x1) / 2;
+    // The curve's control point sits as far above the edge as its ends sit below.
+    el.querySelector('.drawer-lift').setAttribute('d',
+      `M${x0} ${h - reach}H${x1}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`);
+    el.querySelector('.drawer-contact').setAttribute('d',
+      `M${x0} ${h - 2}H${x1}Q${mid} ${h + 5} ${x0} ${h - 2}Z`);
+    for (const filter of el.querySelectorAll('.drawer-shadow filter')) {
+      for (const [name, value] of [['x', 0], ['y', h - 60], ['width', DRAWER.tab + w + 40], ['height', 120]]) {
+        filter.setAttribute(name, value);
+      }
+    }
   }
 
   function render() {
