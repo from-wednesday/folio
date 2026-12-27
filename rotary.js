@@ -122,6 +122,7 @@ window.createFolioRotary = (hooks) => {
   let raf = 0;
   let fading = 0;           // how much "go" is left in the bar after a visit
   let fadeRaf = 0;
+  let visits = 0;           // so a late landing can't disturb a newer state
   let aim = 0;              // the line being eased towards
   let tapped = null;        // the line a press has just sent for, while on its way
   let drag = null;
@@ -307,13 +308,19 @@ window.createFolioRotary = (hooks) => {
     raf = requestAnimationFrame(frame);
   }
 
-  /* The chosen title has been pressed: travel there with the index still out. The
-     sheet is now the current one, so the bar eases across to share | buy. */
+  /* The chosen title has been pressed: travel there with the index still out. As the
+     sheet lands, the bar eases across to share | buy. */
   function visit(index) {
     if (index === current) return;
-    hooks.visit(index);
     current = home = index;
     cancelAnimationFrame(fadeRaf);
+    fading = 1;                                  // "go" stays until the sheet is there
+    render();
+    const visit = ++visits;
+    hooks.visit(index, () => { if (visit === visits) fadeGo(); });
+  }
+
+  function fadeGo() {
     let start = null;
     const frame = (now) => {
       if (start === null) start = now;
@@ -322,7 +329,6 @@ window.createFolioRotary = (hooks) => {
       render();
       if (t < 1) fadeRaf = requestAnimationFrame(frame);
     };
-    fading = 1;
     frame(performance.now());
   }
 
@@ -340,6 +346,7 @@ window.createFolioRotary = (hooks) => {
     sync(index) {
       stop();
       cancelAnimationFrame(fadeRaf);
+      visits++;
       fading = 0;
       current = clamp(index, 0, last);
       pos = current === home ? clamp(Math.round(pos), 0, last) : current;

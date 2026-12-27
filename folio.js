@@ -24,6 +24,7 @@
     linkWaitMax: 3000,             // ms: the longest it waits there for the images it will show
     linkBeat: 120,                 // ms between the cover landing and the first sheet leaving
     goPause: 80,                   // ms after "go" before the first sheet leaves, as the index folds
+    landing: 0.2,                  // share of the last turn still to go when it counts as landing
     riffleStep: 130,               // ms between sheets leaving, on average
     spring: { stiffness: 170, damping: 24 },
   };
@@ -1065,7 +1066,14 @@
     window.history.replaceState(window.history.state, '', url);
   }
 
+  function land(sequence) {
+    const { landed } = sequence;
+    sequence.landed = null;
+    if (landed) landed();
+  }
+
   function endSequence() {
+    land(state.sequence);
     cancelAnimationFrame(state.sequence.raf);
     state.sequence = null;
     dom.stage.classList.remove('is-riffling');
@@ -1086,7 +1094,7 @@
 
   /* Turn sheets one after another until the target is on the right, opening the cover
      first for a link. Only sheets with images are seen: the few at each end. */
-  function runSequence(target, linked) {
+  function runSequence(target, linked, landed) {
     const start = state.index;
     const back = target < start;
     // [from, to) is left out.
@@ -1102,6 +1110,7 @@
       back,
       from: reducedMotion.matches ? to : from,
       to,
+      landed,                                    // called once, as the last sheet comes down
       raf: 0,
     };
     state.sequence = sequence;
@@ -1141,7 +1150,12 @@
       } else if (state.phase === 'open') {
         clock += elapsed;
         while (next < count && leaves[next] <= clock) settleSheetMove(flyers[next++], !back);
-        if (next === count && state.motion.size === 0) return endSequence();
+        if (next === count) {
+          const landing = [...state.motion]
+            .every(([i, m]) => Math.abs(m.p - restingP(i)) < CONFIG.landing);
+          if (landing) land(sequence);
+          if (state.motion.size === 0) return endSequence();
+        }
       }
       sequence.raf = requestAnimationFrame(step);
     };
@@ -1150,7 +1164,7 @@
 
   /* ---------- From the index: go and share ---------- */
 
-  function goToSheet(target) {
+  function goToSheet(target, landed) {
     if (state.phase !== 'open' || state.sequence || target === state.index) return;
     cancelDrag();
     for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
@@ -1159,9 +1173,10 @@
       state.index = target;
       syncFolioLayout();
       announce();
+      if (landed) landed();
       return;
     }
-    runSequence(target, false);
+    runSequence(target, false, landed);
   }
 
   /* Fetch, but don't show, what "go" would land on, so it need not wait. */

@@ -14,7 +14,8 @@ window.createFolioDrawer = (hooks) => {
     height: 0.88,           // of the window; a full portrait sheet is 0.92
     creditGap: 40,          // from the centre to each half of the credit line, as folio.css
     lockDistance: 7,
-    commitPx: 40,
+    commitPx: 40,           // a drag this long always moves it on by at least one place
+    coast: 0.18,            // seconds of travel a release carries on for, to pick the place
     flickPx: 12,
     flickMs: 300,
     spring: { stiffness: 170, damping: 24 },
@@ -121,8 +122,15 @@ window.createFolioDrawer = (hooks) => {
   rotary.actions.inert = true;
   stage.append(el);
 
+  /* It rests in one of three places. Half out shows the list, with the buttons just
+     off screen; only a drag leads there. */
+  const FOLDED = 0;
+  const HALF = 1;
+  const OPEN = 2;
+
   let p = 0;                // 0 folded, 1 open
-  let target = 0;
+  let target = FOLDED;      // the place it is at, or heading for
+  let halfway = 0.5;        // p when half out
   let velocity = 0;
   let raf = 0;
   let drag = null;
@@ -202,6 +210,7 @@ window.createFolioDrawer = (hooks) => {
     openX = flush
       ? vw - w - t + DRAWER.corner      // flush, with the right-hand corners off screen
       : vw - edge - w - t;
+    halfway = (foldedX - (vw - t - list.bar)) / (foldedX - openX);
 
     // The list fills the paper to its edges.
     rotary.layout({
@@ -263,11 +272,15 @@ window.createFolioDrawer = (hooks) => {
   function render() {
     el.style.transform = `translateX(${foldedX + (openX - foldedX) * p}px)`;
     shadow.style.opacity = clamp(p * 4, 0, 1);     // nothing to cast while folded away
+    // A credit line on the paper stays centred on as much of it as shows.
+    const hidden = clamp((1 - p) / (1 - halfway), 0, 1) * (1 - halfway) * (foldedX - openX);
+    credit.style.right = `${Math.round(hidden)}px`;
   }
 
   /* ---------- Motion ---------- */
 
-  const isOpen = () => target === 1;
+  const isOpen = () => target !== FOLDED;
+  const restingAt = (place) => [0, halfway, 1][place];
 
   /* The far end of the overshoot: the credit line may show. */
   function land() {
@@ -278,21 +291,25 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function settle(to, v = 0, spring = DRAWER.spring) {
-    const changed = to !== target;
+    const changed = (to !== FOLDED) !== isOpen();
     const arrival = spring === DRAWER.arrival;
     if (!arrival) land();                        // taken over part-way
-    if (to === 1 && p < 0.01) rotary.sync(hooks.current());
-    if (to === 0) rotary.rest();
+    if (to !== FOLDED && p < 0.01) rotary.sync(hooks.current());
+    if (to === FOLDED) rotary.rest();
     target = to;
     velocity = v;
     cancelAnimationFrame(raf);
     el.classList.toggle('is-open', isOpen());
-    rotary.actions.inert = !isOpen();           // off screen when folded
+    // The buttons are off screen unless it is all the way out.
+    if (to !== OPEN && rotary.actions.contains(document.activeElement)) {
+      rotary.el.focus({ preventScroll: true });
+    }
+    rotary.actions.inert = to !== OPEN;
     el.setAttribute('aria-modal', String(isOpen()));
     tab.setAttribute('aria-expanded', String(isOpen()));
     if (changed) hooks.say(isOpen() ? 'Index open' : 'Index closed');
     if (reducedMotion.matches) {
-      p = to;
+      p = restingAt(to);
       land();
       return render();
     }
@@ -301,15 +318,16 @@ window.createFolioDrawer = (hooks) => {
       let remaining = clamp((now - previous) / 1000, 0, 0.064);
       previous = now;
       const { stiffness, damping } = spring;
+      const goal = restingAt(target);
       while (remaining > 0) {
         const dt = Math.min(remaining, 1 / 240);
-        velocity += (-stiffness * (p - target) - damping * velocity) * dt;
+        velocity += (-stiffness * (p - goal) - damping * velocity) * dt;
         p += velocity * dt;
         remaining -= dt;
       }
-      const done = Math.abs(p - target) < 0.001 && Math.abs(velocity) < 0.01;
-      if (arrival && (done || (p >= to && velocity <= 0))) land();
-      if (done) p = target;
+      const done = Math.abs(p - goal) < 0.001 && Math.abs(velocity) < 0.01;
+      if (arrival && (done || (p >= goal && velocity <= 0))) land();
+      if (done) p = goal;
       render();
       if (!done) raf = requestAnimationFrame(step);
     };
@@ -392,7 +410,8 @@ window.createFolioDrawer = (hooks) => {
       startX: event.clientX,
       startP: p,
       startT: event.timeStamp,
-      peak: 0,
+      out: 0,                   // furthest travel each way, px
+      in: 0,
       locked: false,
       samples: [{ t: event.timeStamp, p }],
     };
@@ -416,7 +435,8 @@ window.createFolioDrawer = (hooks) => {
     let next = drag.startP - dx / (foldedX - openX);
     if (next > 1) next = 1 + Math.min((next - 1) * 0.12, 0.04);
     p = Math.max(0, next);
-    drag.peak = Math.max(drag.peak, drag.from ? dx : -dx);
+    drag.out = Math.max(drag.out, -dx);
+    drag.in = Math.max(drag.in, dx);
     drag.samples.push({ t: event.timeStamp, p });
     if (drag.samples.length > 8) drag.samples.shift();
     render();
@@ -437,8 +457,8 @@ window.createFolioDrawer = (hooks) => {
       else rotary.snap();
     }
     if (event.type !== 'pointerup') return settle(done.from);
-    // A tap: the tab goes the other way, the paper does nothing.
-    if (!done.locked) return settle(done.onTab ? 1 - done.from : done.from);
+    // A tap: the tab pulls it right out or puts it away, the paper does nothing.
+    if (!done.locked) return settle(done.onTab ? tapped(done.from) : done.from);
 
     const recent = done.samples.filter((s) => event.timeStamp - s.t < 100);
     let v = 0;
@@ -447,18 +467,33 @@ window.createFolioDrawer = (hooks) => {
       const b = recent[recent.length - 1];
       if (b.t > a.t) v = clamp(((b.p - a.p) / (b.t - a.t)) * 1000, -6, 6);
     }
-    const travelled = (event.clientX - done.startX) * (done.from ? 1 : -1);
-    const pulledBack = done.peak - travelled > Math.max(30, done.peak * 0.4);
-    const quick = event.timeStamp - done.startT < DRAWER.flickMs;
-    const turns = !pulledBack && travelled > (quick ? DRAWER.flickPx : DRAWER.commitPx);
-    settle(turns ? 1 - done.from : done.from, v);
+    settle(landing(done, event, v), v);
   }
+
+  /* Which of the three places a drag was meant for: the one nearest to where it was
+     heading when let go, and never short of the next one along after a clear pull. */
+  function landing(done, event, v) {
+    const heading = p + v * DRAWER.coast;
+    const nearest = [FOLDED, HALF, OPEN].reduce((best, place) => (
+      Math.abs(restingAt(place) - heading) < Math.abs(restingAt(best) - heading) ? place : best
+    ));
+    if (nearest !== done.from) return nearest;
+    const pull = done.startX - event.clientX;          // positive when drawing it out
+    const peak = pull > 0 ? done.out : done.in;
+    const travelled = Math.abs(pull);
+    const pulledBack = peak - travelled > Math.max(30, peak * 0.4);
+    const quick = event.timeStamp - done.startT < DRAWER.flickMs;
+    if (pulledBack || travelled <= (quick ? DRAWER.flickPx : DRAWER.commitPx)) return done.from;
+    return clamp(done.from + Math.sign(pull), FOLDED, OPEN);
+  }
+
+  const tapped = (from) => (from === OPEN ? FOLDED : OPEN);
 
   function onClick(event) {
     if (event.detail === 0) {                    // Enter or Space on the tab
       if (tab.contains(event.target)) {
         event.stopImmediatePropagation();
-        settle(1 - target);
+        settle(tapped(target));
       }
       return;
     }
@@ -487,7 +522,7 @@ window.createFolioDrawer = (hooks) => {
     }
     if (event.repeat || stage.querySelector('.sheet.is-dragging')) return;
     if (toggle || event.key === 'Escape') {
-      settle(toggle ? 1 - target : 0);
+      settle(toggle && !isOpen() ? OPEN : FOLDED);
       stage.focus({ preventScroll: true });
     }
   }
@@ -519,6 +554,7 @@ window.createFolioDrawer = (hooks) => {
   });
   window.addEventListener('resize', () => {
     measure();
+    if (!drag) p = restingAt(target);
     render();
   });
 
