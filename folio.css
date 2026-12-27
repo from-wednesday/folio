@@ -479,11 +479,10 @@ html, body {
   z-index: 1;
   pointer-events: none;
   transition: translate .35s ease, visibility 0s;
-  will-change: transform;     /* own layer, so a drag moves it rather than repainting it */
 }
 
-/* Fades in over the first quarter of the travel: don't redraw its blurs to do it. */
-.drawer-shadow { will-change: opacity; }
+/* A bitmap, drawn and placed by drawer.js. */
+.drawer-shadow { position: absolute; }
 
 /* Right off the screen, tab and all. */
 .drawer.is-away {

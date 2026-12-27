@@ -101,7 +101,14 @@ window.createFolioDrawer = (hooks) => {
   const paper = el.querySelector('.drawer-paper');
   const sides = el.querySelector('.drawer-sides');
   const tab = el.querySelector('.drawer-tab');
-  const shadow = el.querySelector('.drawer-shadow');
+  /* Safari is too slow to move live SVG blurs, so the SVG stays off the page
+     and a bitmap of it is shown instead. */
+  const shadowSource = el.querySelector('.drawer-shadow');
+  const shadow = document.createElement('canvas');
+  shadow.className = 'drawer-shadow';
+  shadow.setAttribute('aria-hidden', 'true');
+  shadowSource.replaceWith(shadow);
+  const shadowImage = new Image();
   const credit = el.querySelector('.drawer-credit');
   const creditText = credit.firstElementChild;
   stage.append(el);
@@ -206,26 +213,40 @@ window.createFolioDrawer = (hooks) => {
 
   function drawShadow(w, h, top) {
     const { drop, spread } = SHADOW;
+    const bleed = 60;                       // room around the sheet for the blur
     const x0 = DRAWER.tab - spread;
     const x1 = DRAWER.tab + w + spread;
     const mid = (x0 + x1) / 2;
+    const width = DRAWER.tab + w + 2 * bleed;
+    const height = h + 2 * bleed;
     // Each curve's control point sits as far inside the edge as its ends sit outside.
     const sheet = `M${x0} ${-drop}Q${mid} ${drop} ${x1} ${-drop}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}${tabCurve(top, -spread)}Z`;
-    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', sheet);
+    for (const path of shadowSource.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', sheet);
     // The shading is placed by the sheet's two sides, so the tab doesn't shift it.
-    for (const gradient of el.querySelectorAll('.drawer-shadow linearGradient')) {
+    for (const gradient of shadowSource.querySelectorAll('linearGradient')) {
       for (const [name, value] of [['gradientUnits', 'userSpaceOnUse'], ['x1', x0], ['x2', x1], ['y1', 0], ['y2', 0]]) {
         gradient.setAttribute(name, value);
       }
     }
     // A little firmer where it touches.
-    el.querySelector('.drawer-contact').setAttribute('d',
+    shadowSource.querySelector('.drawer-contact').setAttribute('d',
       `M${x0 + 10} 2H${x1 - 10}Q${mid} -5 ${x0 + 10} 2ZM${x0 + 10} ${h - 2}H${x1 - 10}Q${mid} ${h + 5} ${x0 + 10} ${h - 2}Z`);
-    for (const filter of el.querySelectorAll('.drawer-shadow filter')) {
-      for (const [name, value] of [['x', -60], ['y', -60], ['width', DRAWER.tab + w + 120], ['height', h + 120]]) {
+    for (const filter of shadowSource.querySelectorAll('filter')) {
+      for (const [name, value] of [['x', -bleed], ['y', -bleed], ['width', width], ['height', height]]) {
         filter.setAttribute(name, value);
       }
     }
+    for (const [name, value] of [['width', width], ['height', height], ['viewBox', `${-bleed} ${-bleed} ${width} ${height}`]]) {
+      shadowSource.setAttribute(name, value);
+    }
+
+    shadowImage.onload = () => {
+      shadow.width = width;                 // also clears the old drawing
+      shadow.height = height;
+      shadow.getContext('2d').drawImage(shadowImage, 0, 0);
+    };
+    shadow.style.left = shadow.style.top = `${-bleed}px`;
+    shadowImage.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(shadowSource))}`;
   }
 
   function render() {
