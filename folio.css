@@ -585,8 +585,9 @@ html, body {
   .drawer.is-away { transition: none; }
 }
 
-/* ---------- Utility ---------- */
+.drawer.is-webkit.is-dragging .drawer-shadow { display: none; }
 
+/* ---------- Utility ---------- */
 .notice {
   position: absolute;
   top: 50%;
