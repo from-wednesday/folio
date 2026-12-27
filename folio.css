@@ -405,9 +405,9 @@ html, body {
    folio.js marks the stage and they cross over. */
 .colophon {
   position: fixed;
-  top: 50%;
+  top: 0;
+  bottom: 0;
   right: 12px;
-  translate: 0 -50%;
   display: grid;
   place-items: center;
   margin: 0;
@@ -424,10 +424,27 @@ html, body {
 
 /* The old line leaves before the new one arrives, so they never read as a jumble.
    The open line also waits for the cover to land. */
-.colophon span {
+.colophon > span {
   grid-area: 1 / 1;
   transition: opacity .3s, visibility .3s;
 }
+
+/* Two halves, leaving room at the centre for the index tab, and centred on its icon. */
+.colophon > .colophon-open {
+  position: relative;
+  left: 3px;
+  place-self: stretch;
+  width: 1lh;
+}
+
+.colophon-above,
+.colophon-below {
+  position: absolute;
+  left: 0;
+}
+
+.colophon-above { bottom: calc(50% + 40px); }
+.colophon-below { top: calc(50% + 40px); }
 
 .colophon-open,
 .stage.is-folio-open .colophon-closed {
@@ -479,10 +496,7 @@ html, body {
 
 /* Tracing paper: a thin white veil, slightly blurred, with a little tooth. */
 .drawer-paper {
-  /* The tab is a touch denser, so its icon still reads against the dark desk. */
-  background:
-    linear-gradient(90deg, rgb(255 255 255 / .26) 32px, transparent 32px),
-    rgb(255 255 255 / .3);
+  background: rgb(255 255 255 / .3);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   pointer-events: auto;
@@ -515,13 +529,10 @@ html, body {
 
 .drawer-tab path {
   fill: none;
-  stroke: #fff;
+  stroke: rgb(255 255 255 / .7);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
-
-/* Too soft to see as a shape; it holds the white lines against cream paper. */
-.drawer-tab svg { filter: drop-shadow(0 0 2px rgb(30 20 10 / .6)); }
 
 .drawer-tab:focus-visible { outline: 2px solid rgb(243 239 230 / .8); outline-offset: -4px; }
 

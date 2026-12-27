@@ -12,7 +12,7 @@ window.createFolioDrawer = (hooks) => {
     height: 0.88,           // of the window; a full portrait sheet is 0.92
     width: 0.5,             // of the window, until there are contents to size it
     minWidth: 320,          // on phones, as far as the screen allows
-    clearance: 6,           // px wanted between the tab and the credit line
+    creditGap: 40,          // from the centre to each half of the credit line, as folio.css
     lockDistance: 7,
     commitPx: 40,
     flickPx: 12,
@@ -30,15 +30,21 @@ window.createFolioDrawer = (hooks) => {
      shadow drops away and softens towards the two bottom corners. */
   const SHADOW = {
     inset: 8,               // in from the sides, so the blur barely spreads past them
-    reach: 16,              // how far up behind the paper it starts
-    drop: 15,               // below the bottom edge at the corners
+    reach: 14,              // how far in behind the paper it goes
+    drop: 14,               // beyond the edge at the corners
   };
 
+  /* Drawn for the bottom edge, and mirrored for the top. */
+  const shadow = `
+    <path class="drawer-ends" filter="url(#drawer-wide)" fill="url(#drawer-outer)"/>
+    <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-inner)"/>
+    <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>`;
+
   /* Five equal lines on an arc, all pointing at one centre off to the right. */
-  const icon = [-20, -10, 0, 10, 20].map((deg) => {
+  const icon = [-16, -8, 0, 8, 16].map((deg) => {
     const a = (deg * Math.PI) / 180;
-    const at = (r) => `${(35 - r * Math.cos(a)).toFixed(2)} ${(13 + r * Math.sin(a)).toFixed(2)}`;
-    return `M${at(34)}L${at(22)}`;
+    const at = (r) => `${(54.5 - r * Math.cos(a)).toFixed(2)} ${(16 + r * Math.sin(a)).toFixed(2)}`;
+    return `M${at(53)}L${at(41)}`;
   }).join('');
 
   const el = document.createElement('div');
@@ -48,27 +54,33 @@ window.createFolioDrawer = (hooks) => {
   el.innerHTML = `
     <svg class="drawer-shadow" aria-hidden="true">
       <defs>
-        <linearGradient id="drawer-bow">
-          <stop offset="0" stop-opacity=".26"/><stop offset=".12" stop-opacity=".32"/>
-          <stop offset=".5" stop-opacity=".22"/>
-          <stop offset=".88" stop-opacity=".32"/><stop offset="1" stop-opacity=".26"/>
+        <!-- Middle and ends are blurred by different amounts, so it softens outwards. -->
+        <linearGradient id="drawer-outer">
+          <stop offset="0" stop-opacity=".09"/><stop offset=".35" stop-opacity="0"/>
+          <stop offset=".65" stop-opacity="0"/><stop offset="1" stop-opacity=".09"/>
+        </linearGradient>
+        <linearGradient id="drawer-inner">
+          <stop offset="0" stop-opacity="0"/><stop offset=".35" stop-opacity=".09"/>
+          <stop offset=".65" stop-opacity=".09"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="drawer-touch">
-          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".42"/><stop offset="1" stop-opacity="0"/>
+          <stop offset="0" stop-opacity="0"/><stop offset=".5" stop-opacity=".16"/><stop offset="1" stop-opacity="0"/>
         </linearGradient>
-        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="drawer-wide" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="11"/></filter>
+        <filter id="drawer-soft" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5"/></filter>
         <filter id="drawer-tight" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.6"/></filter>
       </defs>
-      <path class="drawer-lift" filter="url(#drawer-soft)" fill="url(#drawer-bow)"/>
-      <path class="drawer-contact" filter="url(#drawer-tight)" fill="url(#drawer-touch)"/>
+      <g>${shadow}</g>
+      <g class="drawer-top">${shadow}</g>
     </svg>
     <div class="drawer-paper"></div>
     <svg class="drawer-edge" aria-hidden="true">
       <defs>
-        <linearGradient id="drawer-light" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="drawer-light" x1="0" y1="0" x2=".25" y2="1">
           <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
-          <stop offset=".45" stop-color="#fff" stop-opacity=".14"/>
-          <stop offset="1" stop-color="#2a2016" stop-opacity=".12"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+          <stop offset=".85" stop-color="#2a2016" stop-opacity=".06"/>
+          <stop offset="1" stop-color="#2a2016" stop-opacity=".22"/>
         </linearGradient>
         <clipPath id="drawer-inside"><path/></clipPath>
       </defs>
@@ -76,7 +88,7 @@ window.createFolioDrawer = (hooks) => {
     </svg>
     <p class="drawer-credit"><span></span></p>
     <button type="button" class="drawer-tab" aria-label="Index" aria-expanded="false">
-      <svg xmlns="${SVG}" viewBox="0 0 16 26" width="16" height="26" aria-hidden="true"><path d="${icon}"/></svg>
+      <svg xmlns="${SVG}" viewBox="0 0 16 32" width="16" height="32" aria-hidden="true"><path d="${icon}"/></svg>
     </button>`;
 
   const paper = el.querySelector('.drawer-paper');
@@ -109,24 +121,21 @@ window.createFolioDrawer = (hooks) => {
   function measure() {
     const vw = stage.clientWidth;
     const vh = stage.clientHeight;
-    const { tab: t, tabHeight: th, corner, fillet, clearance } = DRAWER;
+    const { tab: t, tabHeight: th } = DRAWER;
     const w = Math.round(Math.max(vw * DRAWER.width, Math.min(DRAWER.minWidth, vw - t - 12)));
     const h = Math.round(vh * DRAWER.height);
     const y = Math.round((vh - h) / 2);
 
-    creditText.textContent = document.querySelector('.colophon-open').textContent.trim()
+    creditText.textContent = document.querySelector('.colophon-open').textContent
+      .replace(/\s+/g, ' ').trim()
       .replace('–', '\u2060–\u2060');     // the years never break apart
-    // The length the line has when it runs down the margin.
-    creditText.style.whiteSpace = 'nowrap';
-    const line = creditText.offsetWidth;
-    creditText.style.whiteSpace = '';
 
-    // Midway between the top of the window and the top of the credit line,
-    // but never so high that the tab leaves the paper.
-    const creditTop = (vh - line) / 2;
-    const centre = Math.max(creditTop / 2, y + corner + fillet + th / 2);
-    const top = Math.round(centre - th / 2) - y;
-    const moved = collapsed.matches || y + top + th + clearance > creditTop;
+    // The tab sits at the middle of the window, with half the credit line either side.
+    // It moves onto the paper only when the margin has gone or can't hold it.
+    const half = Math.max(...[...document.querySelector('.colophon-open').children]
+      .map((part) => part.offsetHeight));
+    const moved = collapsed.matches || half + DRAWER.creditGap + 8 > vh / 2;
+    const top = Math.round((vh - th) / 2) - y;
     stage.classList.toggle('is-credit-moved', moved);
     credit.classList.toggle('is-shown', moved);
 
@@ -148,13 +157,15 @@ window.createFolioDrawer = (hooks) => {
     const x0 = DRAWER.tab + inset;
     const x1 = DRAWER.tab + w - inset;
     const mid = (x0 + x1) / 2;
-    // The curve's control point sits as far above the edge as its ends sit below.
-    el.querySelector('.drawer-lift').setAttribute('d',
-      `M${x0} ${h - reach}H${x1}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`);
-    el.querySelector('.drawer-contact').setAttribute('d',
-      `M${x0} ${h - 2}H${x1}Q${mid} ${h + 5} ${x0} ${h - 2}Z`);
+    // Each curve's control point sits as far inside the edge as its ends sit outside.
+    const lift = `M${x0} ${h - reach}H${x1}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`;
+    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', lift);
+    for (const path of el.querySelectorAll('.drawer-contact')) {
+      path.setAttribute('d', `M${x0} ${h - 2}H${x1}Q${mid} ${h + 5} ${x0} ${h - 2}Z`);
+    }
+    el.querySelector('.drawer-top').setAttribute('transform', `matrix(1 0 0 -1 0 ${h})`);
     for (const filter of el.querySelectorAll('.drawer-shadow filter')) {
-      for (const [name, value] of [['x', 0], ['y', h - 60], ['width', DRAWER.tab + w + 40], ['height', 120]]) {
+      for (const [name, value] of [['x', -20], ['y', h - 70], ['width', DRAWER.tab + w + 60], ['height', 140]]) {
         filter.setAttribute(name, value);
       }
     }
