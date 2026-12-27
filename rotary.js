@@ -1,7 +1,8 @@
 /* Rotary list: the sheet titles, ranged right and turning about one centre off to the
    right of the screen. Only the line in the middle is level, with its buttons beside
    it. drawer.js owns it and passes it the pointers, wheel and keys. Turning it only
-   selects; the buttons act on the selection. "buy" does nothing yet. */
+   selects; the buttons act on the selection, and pressing the chosen title again visits
+   it with the index left out. "buy" does nothing yet. */
 window.createFolioRotary = (hooks) => {
   'use strict';
 
@@ -22,6 +23,7 @@ window.createFolioRotary = (hooks) => {
     narrow: { margin: 12, gap: 10, pad: 8 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
+    morph: 240,             // ms for the bar to change faces after a visit
     volume: 0.11,           // of the click
     faint: 0.12,            // of the ink left behind the credit line, on narrow screens
     fade: 32,               // px below the credit line over which it gets there
@@ -118,7 +120,10 @@ window.createFolioRotary = (hooks) => {
   let radius = 560;
   let size = 16;
   let raf = 0;
+  let fading = 0;           // how much "go" is left in the bar after a visit
+  let fadeRaf = 0;
   let aim = 0;              // the line being eased towards
+  let tapped = null;        // the line a press has just sent for, while on its way
   let drag = null;
   const wheel = { timer: 0, last: 0, from: 0, travel: 0 };
 
@@ -180,7 +185,7 @@ window.createFolioRotary = (hooks) => {
       item.style.webkitTextStrokeWidth = `${(weight * ROTARY.bold * size).toFixed(3)}px`;
     });
     // The bar follows the dial, as the weight does.
-    morph(clamp(Math.abs(pos - current), 0, 1));
+    morph(Math.max(fading, clamp(Math.abs(pos - current), 0, 1)));
   }
 
   function mark(index) {
@@ -277,6 +282,7 @@ window.createFolioRotary = (hooks) => {
   /* Ease onto a line, setting off at the speed it was thrown (lines per second). */
   function goTo(index, velocity = 0) {
     stop();
+    tapped = null;
     const target = clamp(index, 0, last);
     aim = target;
     const from = pos;
@@ -301,6 +307,25 @@ window.createFolioRotary = (hooks) => {
     raf = requestAnimationFrame(frame);
   }
 
+  /* The chosen title has been pressed: travel there with the index still out. The
+     sheet is now the current one, so the bar eases across to share | buy. */
+  function visit(index) {
+    if (index === current) return;
+    hooks.visit(index);
+    current = home = index;
+    cancelAnimationFrame(fadeRaf);
+    let start = null;
+    const frame = (now) => {
+      if (start === null) start = now;
+      const t = reducedMotion.matches ? 1 : clamp((now - start) / ROTARY.morph, 0, 1);
+      fading = 1 - t * t * (3 - 2 * t);
+      render();
+      if (t < 1) fadeRaf = requestAnimationFrame(frame);
+    };
+    fading = 1;
+    frame(performance.now());
+  }
+
   /* The list gives a little past either end. */
   const stretch = (n) => (n < 0 ? n * 0.3 : n > last ? last + (n - last) * 0.3 : n);
 
@@ -314,6 +339,8 @@ window.createFolioRotary = (hooks) => {
        folio has since moved, when the sheet now showing comes to the middle. */
     sync(index) {
       stop();
+      cancelAnimationFrame(fadeRaf);
+      fading = 0;
       current = clamp(index, 0, last);
       pos = current === home ? clamp(Math.round(pos), 0, last) : current;
       home = current;
@@ -340,13 +367,26 @@ window.createFolioRotary = (hooks) => {
     /* A finger down stops a spinning list, and that press selects nothing. */
     press(node) {
       const spinning = !!raf || !!wheel.timer;
+      const index = node.dataset.index === undefined ? null : Number(node.dataset.index);
+      // The middle title at rest, or a quick second press on one still on its way there.
+      const chosen = index !== null && !wheel.timer
+        && (raf ? index === tapped : index === Math.round(pos));
       stop();
-      const index = node.dataset.index;
-      return { index: spinning || index === undefined ? null : Number(index) };
+      return { index: spinning ? null : index, chosen };
     },
 
-    tap({ index }) {
-      goTo(index === null ? Math.round(pos) : index);
+    tap({ index, chosen }) {
+      const to = index === null ? Math.round(pos) : index;
+      goTo(to);
+      if (chosen) visit(to);
+      else if (raf) tapped = to;
+    },
+
+    /* Enter or Space: the same as pressing the middle title. */
+    choose() {
+      const to = raf ? aim : Math.round(pos);
+      goTo(to);
+      visit(to);
     },
 
     dragStart(y, t) {

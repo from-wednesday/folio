@@ -115,6 +115,7 @@ window.createFolioDrawer = (hooks) => {
       stage.focus({ preventScroll: true });
       hooks.go(index);
     },
+    visit: hooks.go,              // the same journey, with the index left out
   });
   el.querySelector('.drawer-edge').before(rotary.el, rotary.actions);  // the lit edge passes over
   rotary.actions.inert = true;
@@ -480,6 +481,10 @@ window.createFolioDrawer = (hooks) => {
     if (!toggle && event.key !== 'Escape' && inContent(event.target)) return event.stopImmediatePropagation();
     if (/^F\d+$/.test(event.key)) return;
     claim(event);
+    if (event.target === rotary.el && (event.key === 'Enter' || event.key === ' ')) {
+      if (!event.repeat) rotary.choose();
+      return;
+    }
     if (event.repeat || stage.querySelector('.sheet.is-dragging')) return;
     if (toggle || event.key === 'Escape') {
       settle(toggle ? 1 - target : 0);
