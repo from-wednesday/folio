@@ -4,11 +4,13 @@ window.createFolioDrawer = (hooks) => {
   'use strict';
 
   const DRAWER = {
-    tab: 32,                // px the tab stands out from the paper
+    tab: 38,                // px from the tip of the tab to the paper
+    arc: 62,                // radius of the tab's end, about the same centre as the icon's lines
     tabHeight: 56,
     corner: 6,
-    tabCorner: 14,
-    fillet: 6,              // the small curve where tab meets paper
+    tabCorner: 8,           // where that arc turns into the flat top and bottom
+    fillet: 6,              // the small curve where tab meets paper; out of sight when folded
+    edge: 32,               // open: paper to window edge where there is no credit line to measure
     height: 0.88,           // of the window; a full portrait sheet is 0.92
     width: 0.5,             // of the window, until there are contents to size it
     minWidth: 320,          // on phones, as far as the screen allows
@@ -110,19 +112,33 @@ window.createFolioDrawer = (hooks) => {
   /* ---------- Geometry ---------- */
 
   function outline(w, h, top) {
-    const { tab: t, tabHeight: th, corner: r, tabCorner: c, fillet: f } = DRAWER;
+    const { tab: t, tabHeight: th, arc: R, corner: r, tabCorner: c, fillet: f } = DRAWER;
     const bottom = top + th;
+    // Where the arc meets the rounded corners, measured from the arc's own centre.
+    const a = Math.asin((th / 2 - c) / (R - c));
+    const mid = top + th / 2;
+    const tipX = +(R - R * Math.cos(a)).toFixed(2);
+    const tipY = R * Math.sin(a);
+    const turnX = +(R - (R - c) * Math.cos(a)).toFixed(2);   // where the flat sides begin
+    const upper = +(mid - tipY).toFixed(2);
+    const lower = +(mid + tipY).toFixed(2);
     return `M${t + r} 0H${t + w - r}A${r} ${r} 0 0 1 ${t + w} ${r}V${h - r}A${r} ${r} 0 0 1 ${t + w - r} ${h}`
       + `H${t + r}A${r} ${r} 0 0 1 ${t} ${h - r}V${bottom + f}A${f} ${f} 0 0 0 ${t - f} ${bottom}`
-      + `H${c}A${c} ${c} 0 0 1 0 ${bottom - c}V${top + c}A${c} ${c} 0 0 1 ${c} ${top}`
+      + `H${turnX}A${c} ${c} 0 0 1 ${tipX} ${lower}A${R} ${R} 0 0 1 ${tipX} ${upper}`
+      + `A${c} ${c} 0 0 1 ${turnX} ${top}`
       + `H${t - f}A${f} ${f} 0 0 0 ${t} ${top - f}V${r}A${r} ${r} 0 0 1 ${t + r} 0Z`;
   }
 
   function measure() {
     const vw = stage.clientWidth;
     const vh = stage.clientHeight;
-    const { tab: t, tabHeight: th } = DRAWER;
-    const w = Math.round(Math.max(vw * DRAWER.width, Math.min(DRAWER.minWidth, vw - t - 12)));
+    const { tab: t, tabHeight: th, fillet } = DRAWER;
+    // Open, the paper has only just cleared the credit line, and leaves it the same
+    // room on this side as it has on the other. This right edge holds at any width.
+    const line = document.querySelector('.colophon-open').getBoundingClientRect();
+    const edge = line.width ? Math.round(2 * (vw - line.right) + line.width) : DRAWER.edge;
+    const room = vw - edge - (t - fillet);      // the widest that leaves the tab on screen
+    const w = Math.round(Math.min(room, Math.max(vw * DRAWER.width, DRAWER.minWidth)));
     const h = Math.round(vh * DRAWER.height);
     const y = Math.round((vh - h) / 2);
 
@@ -148,8 +164,8 @@ window.createFolioDrawer = (hooks) => {
     drawShadow(w, h);
     paper.style.clipPath = `path('${d}')`;
 
-    foldedX = vw - t;
-    openX = Math.round((vw - w) / 2) - t;
+    foldedX = vw - (t - fillet);                // the fillet starts just off the screen
+    openX = vw - edge - w - t;
   }
 
   function drawShadow(w, h) {
