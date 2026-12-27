@@ -183,7 +183,9 @@ window.createFolioDrawer = (hooks) => {
     drawSides(d, w, h);
 
     foldedX = vw - (t - fillet);                // the fillet starts just off the screen
-    openX = vw - edge - w - t;
+    openX = stage.classList.contains('is-narrow')
+      ? vw - w - t + DRAWER.corner      // flush, with the right-hand corners off screen
+      : vw - edge - w - t;
   }
 
   /* The stronger blur is one layer, faded away towards the middle. Its mask is the
