@@ -131,6 +131,7 @@ window.createFolioRotary = (hooks) => {
   let visits = 0;           // so a late landing can't disturb a newer state
   let aim = 0;              // the line being eased towards
   let tapped = null;        // the line a press has just sent for, while on its way
+  let following = false;    // turning after the folio, so the bar holds still
   let drag = null;
   const wheel = { timer: 0, last: 0, from: 0, travel: 0 };
 
@@ -192,7 +193,7 @@ window.createFolioRotary = (hooks) => {
       item.style.webkitTextStrokeWidth = `${(weight * ROTARY.bold * size).toFixed(3)}px`;
     });
     // The bar follows the dial, as the weight does.
-    morph(Math.max(fading, clamp(Math.abs(pos - current), 0, 1)));
+    morph(following ? fading : Math.max(fading, clamp(Math.abs(pos - current), 0, 1)));
   }
 
   function mark(index) {
@@ -280,6 +281,7 @@ window.createFolioRotary = (hooks) => {
     clearTimeout(wheel.timer);
     raf = 0;
     wheel.timer = 0;
+    following = false;
   };
 
   /* The dial has come to rest. */
@@ -310,6 +312,7 @@ window.createFolioRotary = (hooks) => {
       move(done ? target : target - left);
       if (done) {
         raf = 0;
+        following = false;
         announce();
       } else raf = requestAnimationFrame(frame);
     };
@@ -363,7 +366,22 @@ window.createFolioRotary = (hooks) => {
       render();
     },
 
-    /* The folio has turned to another sheet. */
+    /* The folio has been turned by hand with the list out: turn to match. */
+    follow(index) {
+      if (index === current) {
+        home = index;
+        return;
+      }
+      cancelAnimationFrame(fadeRaf);
+      visits++;
+      fading = 0;
+      current = home = index;
+      goTo(index);
+      following = !!raf;
+      render();
+    },
+
+    /* The folio has turned to another sheet with the list put away. */
     forget() {
       home = -1;
     },

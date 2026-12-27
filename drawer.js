@@ -111,7 +111,7 @@ window.createFolioDrawer = (hooks) => {
     say: hooks.say,
     share: hooks.share,
     warm: hooks.warm,
-    info: () => EnterInfoMode(),
+    info: () => hooks.OpenCloseView(hooks.current()),
     go(index) {                  // put the index away, then turn to the sheet
       settle(0);
       stage.focus({ preventScroll: true });
@@ -379,12 +379,14 @@ window.createFolioDrawer = (hooks) => {
   
   /* ---------- Info mode ---------- */
 
-  /* The index stays out while the sheet behind it comes to the close look. */
-  function EnterInfoMode() {
-    infoMode = true;          // set first, so the close look doesn't put the index away
+  /* The close look is arriving, by "info" or by a pinch or scroll on the current
+     piece. An index that is out stays out: fully open or folded, nothing between. */
+  function CloseViewEntering() {
+    if (!isOpen()) return;
+    infoMode = true;
     stage.classList.add('is-info');
-    if (!hooks.OpenCloseView(hooks.current())) return CloseViewLeft();
     el.setAttribute('aria-modal', 'false');
+    if (target === HALF) settle(OPEN);
   }
 
   function CloseViewLeft() {
@@ -406,6 +408,10 @@ window.createFolioDrawer = (hooks) => {
      they are only kept from the folio behind. */
   const inContent = (node) => node instanceof Element && !!node.closest('.drawer-content');
 
+  /* The exposed folio still takes swipes and pinches while the index is out. */
+  const SheetAt = (node) => (node instanceof Element ? node.closest('.sheet.is-interactive') : null);
+  const OnCurrentPiece = (node) => Number(SheetAt(node)?.dataset.index) >= hooks.current();
+
   function onPointerDown(event) {
     swallow = false;
     const inside = el.contains(event.target);
@@ -413,6 +419,10 @@ window.createFolioDrawer = (hooks) => {
     if (infoMode && !inside) return stage.focus({ preventScroll: true });
     if (!available || !live() || (!inside && !isOpen())) return;
     if (isOpen() && inContent(event.target)) return event.stopImmediatePropagation();
+    // A press on a sheet goes through: folio.js tells a swipe from a tap. A second
+    // finger goes through only on the current piece, for a pinch.
+    if (!inside && event.button === 0 && !event.ctrlKey
+      && (event.isPrimary ? SheetAt(event.target) : OnCurrentPiece(event.target))) return;
     claim(event);
     swallow = true;
     if (event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
@@ -554,6 +564,7 @@ window.createFolioDrawer = (hooks) => {
   function onZoomInput(event) {
     if (infoMode && !el.contains(event.target)) return;
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
+      if (OnCurrentPiece(event.target)) return;   // zoom.js takes it
       claim(event);
       // Anywhere on the sheet, its buttons included, a scroll turns the list.
       if (event.type === 'wheel' && el.contains(event.target)) rotary.wheel(event);
@@ -589,5 +600,10 @@ window.createFolioDrawer = (hooks) => {
   render();
   refresh();
 
-  return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget, CloseViewLeft };
+  return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget,
+    follow: (index) => (isOpen() ? rotary.follow(index) : rotary.forget()),
+    IsOut: () => isOpen() && !infoMode,
+    CloseIndex: () => settle(FOLDED),
+    CloseViewEntering, CloseViewLeft,
+  };
 };

@@ -212,7 +212,9 @@
     const n = state.works.length;
     if (drawer && currentSheet() !== state.shown) {
       state.shown = currentSheet();
-      drawer.forget();
+      // A riffle is the index's own doing; a turn by hand carries the dial with it.
+      if (state.sequence) drawer.forget();
+      else drawer.follow(state.shown);
     }
     dom.cover.classList.toggle('is-blank', state.phase === 'open' && state.index === 0);
     dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
@@ -444,6 +446,7 @@
 
     state.drag = {
       index, caught,
+      underIndex: !!drawer?.IsOut(),   // a swipe turns; a tap only closes the index
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
@@ -519,6 +522,10 @@
     const { index } = drag;
 
     if (event.type === 'pointercancel') return snapSheetBack(index);
+    if (drag.underIndex && (!drag.locked || drag.reach < CONFIG.flickPx)) {
+      drawer.CloseIndex();
+      return snapSheetBack(index);
+    }
 
     // Tapping or pushing a sheet that is still in flight means "and the next one".
     const onwards = restingP(index) ? goForward : goBack;
@@ -1014,10 +1021,13 @@
     say: (text) => { dom.announcer.textContent = text; },
     announce,
     interrupt: cancelDrag,
+    entering: () => drawer?.CloseViewEntering(),
     closed: () => drawer?.CloseViewLeft(),
     /* Which pile a pointer is over. Keys and wheel pass 'auto': right, else left. */
     sideAt: (x) => (x < dom.back.getBoundingClientRect().left ? 'left' : 'right'),
     pick(side) {
+      // With the index out, only the current piece comes to the close look.
+      if (drawer?.IsOut()) side = 'auto';
       if (side === 'left') return state.index > 0 ? state.index - 1 : null;
       if (state.index < state.works.length) return state.index;
       return side === 'auto' && state.index > 0 ? state.index - 1 : null;

@@ -387,6 +387,7 @@ window.createFolioZoom = (hooks) => {
     view.cx = view.page.cx;
     view.cy = view.page.cy;
     render();
+    hooks.entering();          // before it arrives, so an index that is out can stay
     stage.append(overlay);
     if (ruler) {
       ruler.titleWidth = titleWidth();
