@@ -20,7 +20,7 @@ window.createFolioDrawer = (hooks) => {
     flickPx: 12,
     flickMs: 300,
     spring: { stiffness: 170, damping: 24 },
-    arrival: { stiffness: 110, damping: 16 },   // looser, so it overshoots a little
+    arrival: { stiffness: 110, damping: 18 },   // higher damping, less overshoot
     clearance: 24,          // kept between the cover and the open tab, to cover the overshoot
   };
 
@@ -274,8 +274,8 @@ window.createFolioDrawer = (hooks) => {
         p += velocity * dt;
         remaining -= dt;
       }
-      if (arrival && p >= 1 && velocity <= 0) land();
       const done = Math.abs(p - target) < 0.001 && Math.abs(velocity) < 0.01;
+      if (arrival && (done || (p >= 1 && velocity <= 0))) land();
       if (done) p = target;
       render();
       if (!done) raf = requestAnimationFrame(step);
