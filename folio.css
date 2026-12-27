@@ -674,8 +674,9 @@ html, body {
   cursor: pointer;
 }
 
-.rotary-actions button:hover { background: rgb(255 255 255 / .6); }
-.rotary-actions button:active { background: rgb(38 33 28 / .12); }
+.rotary-actions button:enabled:hover { background: rgb(255 255 255 / .6); }
+.rotary-actions button:enabled:active { background: rgb(38 33 28 / .12); }
+.rotary-actions button:disabled { opacity: .32; cursor: default; }
 .rotary-actions button:focus-visible { outline: 2px solid #26211c; outline-offset: 2px; }
 
 /* Tighter on narrow screens, so the titles keep their size. */

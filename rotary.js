@@ -1,7 +1,7 @@
 /* Rotary list: the sheet titles, ranged right and turning about one centre off to the
    right of the screen. Only the line in the middle is level, with its buttons beside
-   it. drawer.js owns it and passes it the pointers, wheel and keys. It selects; the
-   buttons are placed but do nothing yet. */
+   it. drawer.js owns it and passes it the pointers, wheel and keys. Turning it only
+   selects; the buttons act on the selection. "buy" does nothing yet. */
 window.createFolioRotary = (hooks) => {
   'use strict';
 
@@ -60,9 +60,35 @@ window.createFolioRotary = (hooks) => {
     button.textContent = name;
     actions.append(button);
   }
+  const [go, share, buy] = actions.children;
+
+  /* "go" is for any other sheet; "share" and "buy" are for the one showing. */
+  function enable() {
+    const here = selected === current;
+    go.disabled = here;
+    share.disabled = buy.disabled = !here;
+  }
+
+  go.addEventListener('click', () => hooks.go(selected));
+
+  let label = 0;
+  share.addEventListener('click', async () => {
+    const result = await hooks.share(selected);
+    if (result === 'shared') return;              // the share menu said it all
+    say(result === 'copied' ? 'Link copied' : 'The link could not be copied');
+    share.style.width = `${share.offsetWidth}px`; // the sheet is sized round these
+    share.textContent = result === 'copied' ? 'copied' : 'failed';
+    clearTimeout(label);
+    label = setTimeout(() => {
+      share.textContent = 'share';
+      share.style.width = '';
+    }, 1600);
+  });
 
   let pos = 0;              // which line is level; fractional only while moving
   let selected = -1;
+  let current = 0;          // the sheet the folio is showing
+  let home = -1;            // the sheet it was showing when the dial was last set
   let box = null;           // from drawer.js
   let pitch = 44;
   let radius = 560;
@@ -138,6 +164,7 @@ window.createFolioRotary = (hooks) => {
     if (!items[selected]) return;
     items[selected].setAttribute('aria-selected', 'true');
     el.setAttribute('aria-activedescendant', items[selected].id);
+    enable();
   }
 
   /* Every movement by the visitor comes through here, so each line clicks as it passes. */
@@ -244,10 +271,28 @@ window.createFolioRotary = (hooks) => {
     fit,
     layout,
 
-    /* Put a sheet in the middle, silently: used as the drawer is called out. */
+    /* As the drawer is called out, silently: the dial is as it was left, unless the
+       folio has since moved, when the sheet now showing comes to the middle. */
     sync(index) {
       stop();
-      pos = clamp(index, 0, last);
+      current = clamp(index, 0, last);
+      pos = current === home ? clamp(Math.round(pos), 0, last) : current;
+      home = current;
+      mark(pos);
+      enable();
+      render();
+    },
+
+    /* The folio has turned to another sheet. */
+    forget() {
+      home = -1;
+    },
+
+    /* Put away while still moving: come to rest where it was heading. */
+    rest() {
+      if (!raf && !wheel.timer) return;
+      pos = raf ? aim : clamp(Math.round(pos), 0, last);
+      stop();
       mark(pos);
       render();
     },

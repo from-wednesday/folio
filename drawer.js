@@ -104,7 +104,16 @@ window.createFolioDrawer = (hooks) => {
   const creditText = credit.firstElementChild;
    // WebKit (Safari, and every iOS browser) lags when moving the blurred shadow.
   el.classList.toggle('is-webkit', navigator.vendor === 'Apple Computer, Inc.');
-  const rotary = window.createFolioRotary({ titles: hooks.titles, say: hooks.say });
+  const rotary = window.createFolioRotary({
+    titles: hooks.titles,
+    say: hooks.say,
+    share: hooks.share,
+    go(index) {                  // put the index away, then turn to the sheet
+      settle(0);
+      stage.focus({ preventScroll: true });
+      hooks.go(index);
+    },
+  });
   el.querySelector('.drawer-edge').before(rotary.el, rotary.actions);  // the lit edge passes over
   rotary.actions.inert = true;
   stage.append(el);
@@ -270,6 +279,7 @@ window.createFolioDrawer = (hooks) => {
     const arrival = spring === DRAWER.arrival;
     if (!arrival) land();                        // taken over part-way
     if (to === 1 && p < 0.01) rotary.sync(hooks.current());
+    if (to === 0) rotary.rest();
     target = to;
     velocity = v;
     cancelAnimationFrame(raf);
@@ -508,5 +518,5 @@ window.createFolioDrawer = (hooks) => {
   render();
   refresh();
 
-  return { arrive, reach: () => openX - DRAWER.clearance };
+  return { arrive, reach: () => openX - DRAWER.clearance, forget: rotary.forget };
 };

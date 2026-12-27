@@ -56,6 +56,7 @@
     closeTimer: 0,
     sequence: null,      // set while a ?sheet= link is being played out
     introDue: false,     // closed with the front up: the next opening brings in the index
+    shown: 0,            // the current sheet, as the index last heard it
     metrics: null,
   };
 
@@ -201,8 +202,15 @@
     node.el.removeAttribute('aria-label');
   }
 
+  /* The sheet on the right; at the very end, the last one. */
+  const currentSheet = () => Math.min(state.index, state.works.length - 1);
+
   function syncFolioLayout() {
     const n = state.works.length;
+    if (drawer && currentSheet() !== state.shown) {
+      state.shown = currentSheet();
+      drawer.forget();
+    }
     dom.cover.classList.toggle('is-blank', state.phase === 'open' && state.index === 0);
     dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
     for (let i = 0; i < n; i++) if (!state.mounted.has(i)) mountSheet(i);
@@ -214,15 +222,20 @@
     const sequence = state.sequence;
     const focus = sequence ? sequence.target : state.index;
     // Once the sheet above the gap has landed, the left-out sheets slip in beneath it.
-    if (sequence && state.index > sequence.to && !state.motion.has(sequence.to)) {
+    if (sequence?.back) {
+      if (state.index < sequence.from && !state.motion.has(sequence.from - 1)) {
+        sequence.to = sequence.from;
+      }
+    } else if (sequence && state.index > sequence.to && !state.motion.has(sequence.to)) {
       sequence.from = sequence.to;
     }
 
     for (const [i, node] of state.mounted) {
       const motion = state.motion.get(i);
       // Load around the active sheet. A sheet in flight keeps its image but never fetches one.
-      // The first sheets are already loaded, and are needed for the way out.
-      const near = Math.abs(i - focus) <= CONFIG.window || (!!sequence && i <= CONFIG.window);
+      // The sheets it sets out from are already loaded, and are needed for the way out.
+      const near = Math.abs(i - focus) <= CONFIG.window
+        || (!!sequence && Math.abs(i - sequence.start) <= CONFIG.window);
       if (near && !node.loaded) loadSheet(i);
       else if (!near && !motion && !sequence && node.loaded) unloadSheet(i);
 
@@ -1060,8 +1073,6 @@
     if (state.phase === 'open') announce();
   }
 
-  /* Open the cover, then turn sheets one after another until sheet N is on the right.
-     Only sheets with images are seen: the first few and the few before N. */
   function startSequence() {
     const raw = new URLSearchParams(window.location.search).get('sheet');
     if (raw === null) return;
@@ -1069,18 +1080,32 @@
       ? state.works.findIndex((work) => work.sheet === Number(raw))
       : -1;
     if (target < 0) return dropSheetParam();     // no such sheet: an ordinary visit
+    runSequence(target, true);
+  }
 
-    const from = CONFIG.window + 1;
-    const to = Math.max(from, target - CONFIG.window);
-    const flyers = Array.from({ length: target }, (_, i) => i).filter((i) => i < from || i >= to);
+  /* Turn sheets one after another until the target is on the right, opening the cover
+     first for a link. Only sheets with images are seen: the few at each end. */
+  function runSequence(target, linked) {
+    const start = state.index;
+    const back = target < start;
+    // [from, to) is left out.
+    const from = (back ? target : start) + CONFIG.window + 1;
+    const to = Math.max(from, (back ? start : target) - CONFIG.window);
+    const flyers = Array.from(
+      { length: Math.abs(target - start) },
+      (_, i) => (back ? start - 1 - i : start + i),
+    ).filter((i) => i < from || i >= to);
     const sequence = {
+      start,
       target,
-      from: reducedMotion.matches ? to : from,   // [from, to) is left out
+      back,
+      from: reducedMotion.matches ? to : from,
       to,
       raf: 0,
     };
     state.sequence = sequence;
-    dom.stage.classList.add('is-riffling');
+    // A link keeps the index tab off screen on the way; "go" leaves it folded in place.
+    if (linked) dom.stage.classList.add('is-riffling');
     syncFolioLayout();                           // start fetching the destination now
 
     // When each sheet leaves: unhurried at both ends, quickest in the middle.
@@ -1109,11 +1134,11 @@
             state.index = target;                // no riffle: open at the sheet
             next = count;
           }
-          openFolio();
+          if (linked) openFolio();
         }
       } else if (state.phase === 'open') {
         clock += elapsed;
-        while (next < count && leaves[next] <= clock) settleSheetMove(flyers[next++], true);
+        while (next < count && leaves[next] <= clock) settleSheetMove(flyers[next++], !back);
         if (next === count && state.motion.size === 0) return endSequence();
       }
       sequence.raf = requestAnimationFrame(step);
@@ -1121,12 +1146,51 @@
     sequence.raf = requestAnimationFrame(step);
   }
 
-  /* The folio takes no input until a linked opening has arrived. Browser shortcuts
+  /* ---------- From the index: go and share ---------- */
+
+  function goToSheet(target) {
+    if (state.phase !== 'open' || state.sequence || target === state.index) return;
+    cancelDrag();
+    for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
+    state.motion.clear();                        // anything still in the air lands
+    if (reducedMotion.matches) {
+      state.index = target;
+      syncFolioLayout();
+      announce();
+      return;
+    }
+    runSequence(target, false);
+  }
+
+  /* The same address a ?sheet= link uses, keeping any other parameters. */
+  async function shareSheet(index) {
+    const work = state.works[index];
+    const url = new URL(window.location.href);
+    url.searchParams.set('sheet', work.sheet);
+    url.hash = '';
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${work.title}, ${state.title}`, url: url.href });
+        return 'shared';
+      } catch (error) {
+        if (error.name === 'AbortError') return 'shared';   // closed without choosing
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      return 'copied';
+    } catch (error) {
+      console.error(error);
+      return 'failed';
+    }
+  }
+
+  /* The folio takes no input until a linked opening, or "go", has arrived. Browser shortcuts
      and Tab still work. */
   function holdInputDuringSequence() {
     const KEYS = new Set([
       'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-      'Enter', ' ', 'Escape', 'Home', '+', '=', '-', '_',
+      'Enter', ' ', 'Escape', 'Home', '+', '=', '-', '_', 'i', 'I',
     ]);
     const hold = (event) => {
       if (!state.sequence) return;
@@ -1202,7 +1266,9 @@
         stage: dom.stage,
         say: zoomHooks.say,
         titles: state.works.map((work) => work.title),
-        current: () => Math.min(state.index, state.works.length - 1),
+        current: currentSheet,
+        go: goToSheet,
+        share: shareSheet,
       });
     }
     // After the folio's own resize handler, so the zoom layer reads new positions.
