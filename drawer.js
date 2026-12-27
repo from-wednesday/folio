@@ -108,22 +108,28 @@ window.createFolioDrawer = (hooks) => {
 
   /* ---------- Geometry ---------- */
 
-  function outline(w, h, top) {
-    const { tab: t, tabHeight: th, arc: R, corner: r, tabCorner: c, fillet: f } = DRAWER;
+  /* Up the left side, round the tab: from below it to above it. dx moves the whole curve. */
+  function tabCurve(top, dx = 0) {
+    const { tab: t, tabHeight: th, arc: R, tabCorner: c, fillet: f } = DRAWER;
     const bottom = top + th;
     // Where the arc meets the rounded corners, measured from the arc's own centre.
     const a = Math.asin((th / 2 - c) / (R - c));
     const mid = top + th / 2;
-    const tipX = +(R - R * Math.cos(a)).toFixed(2);
+    const tipX = +(R - R * Math.cos(a) + dx).toFixed(2);
     const tipY = R * Math.sin(a);
-    const turnX = +(R - (R - c) * Math.cos(a)).toFixed(2);   // where the flat sides begin
+    const turnX = +(R - (R - c) * Math.cos(a) + dx).toFixed(2);   // where the flat sides begin
     const upper = +(mid - tipY).toFixed(2);
     const lower = +(mid + tipY).toFixed(2);
-    return `M${t + r} 0H${t + w - r}A${r} ${r} 0 0 1 ${t + w} ${r}V${h - r}A${r} ${r} 0 0 1 ${t + w - r} ${h}`
-      + `H${t + r}A${r} ${r} 0 0 1 ${t} ${h - r}V${bottom + f}A${f} ${f} 0 0 0 ${t - f} ${bottom}`
+    return `V${bottom + f}A${f} ${f} 0 0 0 ${t + dx - f} ${bottom}`
       + `H${turnX}A${c} ${c} 0 0 1 ${tipX} ${lower}A${R} ${R} 0 0 1 ${tipX} ${upper}`
       + `A${c} ${c} 0 0 1 ${turnX} ${top}`
-      + `H${t - f}A${f} ${f} 0 0 0 ${t} ${top - f}V${r}A${r} ${r} 0 0 1 ${t + r} 0Z`;
+      + `H${t + dx - f}A${f} ${f} 0 0 0 ${t + dx} ${top - f}`;
+  }
+
+  function outline(w, h, top) {
+    const { tab: t, corner: r } = DRAWER;
+    return `M${t + r} 0H${t + w - r}A${r} ${r} 0 0 1 ${t + w} ${r}V${h - r}A${r} ${r} 0 0 1 ${t + w - r} ${h}`
+      + `H${t + r}A${r} ${r} 0 0 1 ${t} ${h - r}${tabCurve(top)}V${r}A${r} ${r} 0 0 1 ${t + r} 0Z`;
   }
 
   function measure() {
@@ -158,21 +164,27 @@ window.createFolioDrawer = (hooks) => {
     tab.style.top = `${top}px`;
     const d = outline(w, h, top);
     for (const path of el.querySelectorAll('.drawer-edge path')) path.setAttribute('d', d);
-    drawShadow(w, h);
+    drawShadow(w, h, top);
     paper.style.clipPath = `path('${d}')`;
 
     foldedX = vw - (t - fillet);                // the fillet starts just off the screen
     openX = vw - edge - w - t;
   }
 
-  function drawShadow(w, h) {
+  function drawShadow(w, h, top) {
     const { drop, spread } = SHADOW;
     const x0 = DRAWER.tab - spread;
     const x1 = DRAWER.tab + w + spread;
     const mid = (x0 + x1) / 2;
     // Each curve's control point sits as far inside the edge as its ends sit outside.
-    const sheet = `M${x0} ${-drop}Q${mid} ${drop} ${x1} ${-drop}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}Z`;
+    const sheet = `M${x0} ${-drop}Q${mid} ${drop} ${x1} ${-drop}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}${tabCurve(top, -spread)}Z`;
     for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', sheet);
+    // The shading is placed by the sheet's two sides, so the tab doesn't shift it.
+    for (const gradient of el.querySelectorAll('.drawer-shadow linearGradient')) {
+      for (const [name, value] of [['gradientUnits', 'userSpaceOnUse'], ['x1', x0], ['x2', x1], ['y1', 0], ['y2', 0]]) {
+        gradient.setAttribute(name, value);
+      }
+    }
     // A little firmer where it touches.
     el.querySelector('.drawer-contact').setAttribute('d',
       `M${x0 + 10} 2H${x1 - 10}Q${mid} -5 ${x0 + 10} 2ZM${x0 + 10} ${h - 2}H${x1 - 10}Q${mid} ${h + 5} ${x0 + 10} ${h - 2}Z`);
