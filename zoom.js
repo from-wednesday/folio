@@ -38,6 +38,7 @@ window.createFolioZoom = (hooks) => {
   const FRACTIONS = { 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' };
 
   const { stage } = hooks;
+  const toggle = document.getElementById('a11y');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -111,6 +112,7 @@ window.createFolioZoom = (hooks) => {
     view.el.style.transform =
       `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${page.rotate * (1 - t)}deg)`;
     view.veil.style.opacity = t;
+    toggle.style.setProperty('--lift', t);
     if (view.caption) view.caption.style.opacity = t;
     drawRulers(t);
   }
@@ -399,6 +401,7 @@ window.createFolioZoom = (hooks) => {
     render();
     hooks.entering();          // before it arrives, so an index that is out can stay
     stage.append(overlay);
+    stage.classList.add('is-close');
     if (ruler) {
       ruler.titleWidth = titleWidth();
       render();
@@ -455,11 +458,14 @@ window.createFolioZoom = (hooks) => {
       halt();
       const leaving = view;
       leaving.sheet.hide(false);                // back in place before the close look fades
-      leaving.overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' })
-        .onfinish = () => {
-          if (view !== leaving) return;
-          finish();
-        };
+      toggle.style.removeProperty('--lift');
+      // Each part fades itself: fading the overlay would give it a layer, under the toggle.
+      const [fade] = [...leaving.overlay.children]
+        .map((part) => part.animate([{ opacity: 0 }], { duration: 300, fill: 'forwards' }));
+      fade.onfinish = () => {
+        if (view !== leaving) return;
+        finish();
+      };
       return;
     }
     zoomTo(1, centre());
@@ -471,6 +477,8 @@ window.createFolioZoom = (hooks) => {
     if (loupe) { loupe.img.removeAttribute('src'); }   // keep only one loupe in memory
     sheet.hide(false);
     overlay.remove();
+    stage.classList.remove('is-close');
+    toggle.style.removeProperty('--lift');
     view = null;
     pan = null;
     hooks.closed();
@@ -752,6 +760,8 @@ window.createFolioZoom = (hooks) => {
     if (/^F\d+$/.test(event.key)) return;        // leave reload and dev tools alone
     event.preventDefault();
     event.stopPropagation();
+    // Tab moves between the artwork and the accessibility toggle, nowhere behind.
+    if (event.key === 'Tab') return (document.activeElement === toggle ? stage : toggle).focus();
     if (inward || outward) {
       if (!event.repeat) (inward ? stepIn : stepOut)();
       return;

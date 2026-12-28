@@ -343,8 +343,7 @@ html, body {
 .zoom {
   position: absolute;
   inset: 0;
-  z-index: 3;                 /* above the index drawer and the credit line */
-  overflow: hidden;
+  overflow: hidden;           /* no layer of its own: its parts stack with the stage's */
   touch-action: none;
   cursor: grab;
 }
@@ -354,6 +353,7 @@ html, body {
 .zoom-veil {
   position: absolute;
   inset: 0;
+  z-index: 3;                 /* above the index drawer and the credit line */
   background: rgb(14 11 9 / .68);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
@@ -363,6 +363,7 @@ html, body {
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 5;                 /* the accessibility toggle (4) passes beneath */
   background: var(--paper);
   border-radius: 1px;
   box-shadow: 0 0 1px rgb(40 25 5 / .35), 0 18px 50px rgb(0 0 0 / .4);
@@ -424,6 +425,9 @@ html, body {
 
 /* Takes the right ruler's place for a digital painting. */
 .zoom-ruler .zoom-note { font-size: 1.05rem; letter-spacing: .06em; }
+
+.zoom-ruler,
+.zoom-title { z-index: 7; }
 
 .zoom-title.is-dismissed,
 .zoom-ruler.is-dismissed { visibility: hidden; }
@@ -592,11 +596,8 @@ html, body {
 .drawer.is-dragging * { cursor: grabbing; }
 
 /* Info mode: the index lies over the artwork, and the rulers and title lie over the
-   index, out of reach of its blur. .zoom gives up its own layer so they can. */
-.stage.is-info .zoom { z-index: auto; }
-.stage.is-info :is(.zoom-veil, .zoom-sheet) { z-index: 3; }
-.stage.is-info .drawer { z-index: 4; }
-.stage.is-info :is(.zoom-ruler, .zoom-title) { z-index: 5; }
+   index, out of reach of its blur. */
+.stage.is-info .drawer { z-index: 6; }
 
 /* The credit line, when the margin can't hold it. */
 .drawer-credit {
@@ -902,11 +903,14 @@ html, body {
 }
 
 .a11y-toggle svg { display: block; fill: #000; }
-.a11y-toggle .a11y-disc { fill: none; }
+/* --lift follows the close look's veil (zoom.js), keeping the black figure visible on it. */
+.a11y-toggle .a11y-disc { fill: #fff; fill-opacity: calc(var(--lift, 0) * .15); }
 .a11y-toggle:focus-visible { outline: 2px solid #f3efe6; outline-offset: 0; }
 
 .is-contrast .a11y-toggle { z-index: 6; }
-.is-contrast .a11y-toggle .a11y-disc { fill: #fff; }
+.is-contrast .a11y-toggle .a11y-disc { fill-opacity: 1; }
+/* In the close look, on or off, it sits over the veil and under the sheet. */
+.stage.is-close .a11y-toggle { z-index: 4; }
 
 /* ---------- High contrast ---------- */
 
