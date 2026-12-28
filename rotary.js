@@ -20,6 +20,7 @@ window.createFolioRotary = (hooks) => {
     margin: 26,             // px left of the longest title
     gap: 24,                // px at least between the titles and the button bar
     pad: 20,                // px at least from the bar to the sheet's right edge
+    noteGap: 24,            // px between the button bar and each block of info text
     dot: 12,                // px from where the level line ends to the middle of the dot
     narrow: { margin: 12, gap: 14, pad: 8, dot: 7 },   // the same on narrow screens
     throw: 0.3,             // seconds of travel a flick carries on for
@@ -219,9 +220,9 @@ window.createFolioRotary = (hooks) => {
     const m = Math.max(fading, following ? 0 : clamp(Math.abs(pos - current), 0, 1));
     const words = infoContent ? clamp(1 - 2 * m, 0, 1) : 0;
     // Where the words are, in the list's own coordinates.
-    const areas = words ? notes.map((note) => ({
+    const areas = words ? notes.map((note, i) => ({
       left: parseFloat(note.style.left) - box.left - note.offsetWidth / 2,
-      y: parseFloat(note.style.top),
+      y: parseFloat(note.style.top) + (i ? 1 : -1) * note.offsetHeight / 2,   // its middle
       half: note.offsetHeight / 2,
     })) : [];
     items.forEach((item, i) => {
@@ -239,6 +240,7 @@ window.createFolioRotary = (hooks) => {
       // Weight is an outline in the ink colour, so no letter moves or changes width.
       const weight = clamp(1 - Math.abs(i - pos), 0, 1);
       item.style.webkitTextStrokeWidth = `${(weight * ROTARY.bold * size).toFixed(3)}px`;
+      item.style.setProperty('--weight', `${(weight * 100).toFixed(1)}%`);    // and its blackness
     });
     // The bar follows the dial, as the weight does.
     morph(m);
@@ -307,14 +309,12 @@ window.createFolioRotary = (hooks) => {
     dot.style.top = `${box.cy}px`;
     actions.style.left = `${box.left + box.bar}px`;
     actions.style.top = `${box.cy}px`;
-    // Each note is centred on the bar, and midway from it to that end of the paper.
+    // Each note is centred on the bar, a set gap above or below it.
     const middle = box.bar + bar.w / 2;
     const room = 2 * Math.min(middle - box.cx - 16, box.width - middle - 8);
-    const inset = box.credit || 0;                  // the credit line, when it is on the paper
-    const offset = (box.cy - bar.h / 2 - inset) / 2 + bar.h / 2;
     notes.forEach((note, i) => {
       note.style.left = `${box.left + middle}px`;
-      note.style.top = `${box.cy + (i ? offset : -offset)}px`;
+      note.style.top = `${box.cy + (i ? 1 : -1) * (bar.h / 2 + ROTARY.noteGap)}px`;
       note.style.width = `${clamp(room, bar.w, 300)}px`;
     });
     const mask = box.credit
@@ -470,16 +470,20 @@ window.createFolioRotary = (hooks) => {
 
     tap({ index, chosen }) {
       const to = index === null ? Math.round(pos) : index;
+      const again = chosen && to === current;      // the title of the sheet already showing
       goTo(to);
       if (chosen) visit(to);
       else if (raf) tapped = to;
+      return again;
     },
 
     /* Enter or Space: the same as pressing the middle title. */
     choose() {
       const to = raf ? aim : Math.round(pos);
+      const again = to === current;
       goTo(to);
       visit(to);
+      return again;
     },
 
     dragStart(y, t) {

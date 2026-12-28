@@ -644,6 +644,7 @@ html, body {
   width: max-content;
   white-space: nowrap;
   transform-origin: 100% 50%;
+  color: color-mix(in srgb, #000 var(--weight, 0%), #26211c);   /* black when level */
   -webkit-text-stroke: 0 currentColor;
   pointer-events: auto;
   touch-action: none;
@@ -669,7 +670,7 @@ html, body {
   height: 6px;
   translate: -50% -50%;
   border-radius: 50%;
-  background: #26211c;
+  background: #000;
 }
 
 /* The bar beside the level line. rotary.js draws its outline and morphs it. */
@@ -706,7 +707,7 @@ html, body {
   padding: 0;
   border: 0;
   background: none;
-  color: #26211c;
+  color: #000;
   font: 400 15px / 1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: .06em;
   white-space: nowrap;
@@ -751,6 +752,8 @@ html, body {
   visibility: hidden;
 }
 
+.rotary-note-above { translate: -50% -100%; }
+.rotary-note-below { translate: -50% 0; }
 .rotary-note.is-shown { visibility: visible; }
 .rotary-note p { margin: 0; }
 .rotary-note p + p { margin-top: .9em; }

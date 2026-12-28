@@ -487,17 +487,21 @@ window.createFolioDrawer = (hooks) => {
     const done = drag;
     drag = null;
     el.classList.remove('is-dragging');
+    let again = false;          // the showing sheet's own title was pressed
     if (done.list) {
       if (done.axis === 'y') {
         rotary.release(event.timeStamp);
         return settle(done.from);
       }
-      if (!done.axis && event.type === 'pointerup') rotary.tap(done.list);
+      if (!done.axis && event.type === 'pointerup') again = rotary.tap(done.list);
       else rotary.snap();
     }
     if (event.type !== 'pointerup') return settle(done.from);
     // A tap: the tab pulls it right out or puts it away, the paper does nothing.
-    if (!done.locked) return settle(done.onTab ? tapped(done.from) : done.from);
+    if (!done.locked) {
+      if (again && done.from === HALF) return settle(OPEN);
+      return settle(done.onTab ? tapped(done.from) : done.from);
+    }
 
     const recent = done.samples.filter((s) => event.timeStamp - s.t < 100);
     let v = 0;
@@ -559,7 +563,7 @@ window.createFolioDrawer = (hooks) => {
     claim(event);
     folioScroll = null;
     if (event.target === rotary.el && (event.key === 'Enter' || event.key === ' ')) {
-      if (!event.repeat) rotary.choose();
+      if (!event.repeat && rotary.choose() && target === HALF) settle(OPEN);
       return;
     }
     if (event.repeat || stage.querySelector('.sheet.is-dragging')) return;
