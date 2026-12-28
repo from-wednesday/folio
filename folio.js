@@ -530,6 +530,7 @@
   function fetchBack(drag, event) {
     const from = state.mounted.get(drag.index).el;
     drag.nudged = drag.index;
+    drag.fetched = true;
     state.motion.get(drag.nudged).nudge = true;
     drag.index -= 1;
     drag.startP = getMotion(drag.index).p;
@@ -574,6 +575,10 @@
     if (event.type === 'pointerup') updateSheetDrag(event);   // count the release point
     releaseDrag();
     const { index } = drag;
+    if (drag.fetched) {                          // the click that follows must not also act
+      state.swallowClick = true;
+      setTimeout(() => { state.swallowClick = false; }, 0);
+    }
 
     if (event.type === 'pointercancel') return snapSheetBack(index);
     if (drag.underIndex && (!drag.locked || drag.reach < CONFIG.flickPx)) {
@@ -584,7 +589,7 @@
     // Tapping or pushing a sheet that is still in flight means "and the next one".
     const onwards = restingP(index) ? goForward : goBack;
     // Once it has fetched a sheet back, a short drag is no longer a tap.
-    const shaky = drag.nudged === null && drag.reach < CONFIG.flickPx && !drag.strayed;
+    const shaky = !drag.fetched && drag.reach < CONFIG.flickPx && !drag.strayed;
     if (drag.caught && !drag.strayed) {
       const push = (state.motion.get(index).p - drag.startP) * (restingP(index) ? 1 : -1) * state.metrics.W;
       if (shaky || push > CONFIG.flickPx) {
@@ -675,6 +680,10 @@
     if (!drag.locked) {
       if (Math.abs(dy) > 30) drag.strayed = true;
       if (Math.abs(dx) < CONFIG.lockDistance) return;
+      // A rightward drag on the inside back cover fetches the last sheet back.
+      if (dx > 0 && drag.el === dom.back && drag.phase === 'open' && !drag.caught) {
+        return fetchFromBackCover(drag, event);
+      }
       drag.locked = true;
       for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
       state.motion.clear();                      // nearly landed sheets drop into place
@@ -689,6 +698,34 @@
     drag.samples.push({ t: event.timeStamp, p: value });
     if (drag.samples.length > 8) drag.samples.shift();
     renderCover();
+  }
+
+  /* Turn a cover drag into a drag of the top sheet on the left. */
+  function fetchFromBackCover(cover, event) {
+    releaseCoverDrag();
+    const index = state.index - 1;
+    const motion = getMotion(index);
+    motion.v = 0;
+    const { el } = state.mounted.get(index);
+    el.setPointerCapture(cover.pointerId);
+    el.classList.add('is-dragging');
+    state.drag = {
+      index,
+      caught: false,
+      nudged: null,
+      fetched: true,
+      pointerId: cover.pointerId,
+      startX: cover.startX,
+      startY: cover.startY,
+      startP: motion.p,
+      startT: cover.startT,
+      reach: 0,
+      peak: 0,
+      locked: false,
+      samples: [{ t: cover.startT, p: motion.p }],
+    };
+    syncFolioLayout();
+    updateSheetDrag(event);
   }
 
   function releaseCoverDrag() {
