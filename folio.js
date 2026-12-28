@@ -274,16 +274,17 @@
       else if (!near && !motion && !sequence && node.loaded) unloadSheet(i);
 
       // A pile swung shut reverses its order as it passes over the spine.
-      const onLeft = motion ? (closing ? motion.p > 0.5 : motion.dir > 0) : i < state.index;
+      const flying = motion?.nudge ? null : motion;   // a nudged sheet stays in its pile
+      const onLeft = flying ? (closing ? motion.p > 0.5 : motion.dir > 0) : i < state.index;
       let z = 10 + 2 * (onLeft ? i : n - i);
       // In flight sits above both piles; a closing pile slides underneath once over the spine.
-      if (motion && !(closing && motion.p <= 0.5)) z += 4 * n;
+      if (flying && !(closing && motion.p <= 0.5)) z += 4 * n;
       if (state.drag && state.drag.index === i) z += 4 * n;
       node.el.style.zIndex = z + 1;
       node.shadow.style.zIndex = z;
 
       // Depth below the top of its pile: darker the further down, up to a limit.
-      const depth = motion ? 0 : i < state.index
+      const depth = flying ? 0 : i < state.index
         ? state.index - 1 - i - skippedIn(i + 1, state.index)
         : i - state.index - skippedIn(state.index, i);
       const shade = (Math.min(depth, CONFIG.shadeSteps) / CONFIG.shadeSteps) * CONFIG.shadeMax;
@@ -374,6 +375,7 @@
       motion = { p, v: 0, dir: p ? -1 : 1, tilt: p ? -1 : 1, raf: 0 };
       state.motion.set(index, motion);
     }
+    motion.nudge = false;
     cancelAnimationFrame(motion.raf);
     return motion;
   }
@@ -475,6 +477,7 @@
 
     state.drag = {
       index, caught,
+      nudged: null,                    // the current sheet, when a rightward drag fetches back
       underIndex: !!drawer?.IsOut(),   // a swipe turns; a tap only closes the index
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -500,6 +503,7 @@
       // Lock on sideways travel only, so a wobbly start doesn't lose the gesture.
       if (Math.abs(dx) < CONFIG.lockDistance) return;
       drag.locked = true;
+      if (dx > 0 && !drag.caught && restingP(drag.index) === 0 && drag.index > 0) fetchBack(drag, event);
       state.motion.get(drag.index).dir = dx < 0 ? 1 : -1;
     }
 
@@ -509,12 +513,32 @@
     if (p < 0) p = Math.max(p * 0.12, -0.06);
 
     motion.p = p;
+    if (drag.nudged !== null) {
+      // The sheet under the finger gives a little, with the same resistance as before.
+      state.motion.get(drag.nudged).p = clamp((-dx / state.metrics.W) * 0.12, -0.06, 0);
+      renderSheet(drag.nudged);
+    }
     drag.reach = Math.max(drag.reach, Math.abs(dx));
     drag.peak = Math.max(drag.peak, (restingP(drag.index) ? dx : -dx));
     motion.tilt = lerp(motion.tilt, motion.dir, 0.35);
     drag.samples.push({ t: event.timeStamp, p });
     if (drag.samples.length > 8) drag.samples.shift();
     renderSheet(drag.index);
+  }
+
+  /* A rightward drag on the current sheet fetches the top of the left pile instead. */
+  function fetchBack(drag, event) {
+    const from = state.mounted.get(drag.index).el;
+    drag.nudged = drag.index;
+    state.motion.get(drag.nudged).nudge = true;
+    drag.index -= 1;
+    drag.startP = getMotion(drag.index).p;
+    drag.samples = [{ t: drag.startT, p: drag.startP }];
+    const to = state.mounted.get(drag.index).el;
+    from.classList.remove('is-dragging');
+    to.classList.add('is-dragging');
+    to.setPointerCapture(event.pointerId);
+    syncFolioLayout();
   }
 
   function releaseDrag() {
@@ -525,6 +549,7 @@
       node.el.classList.remove('is-dragging');
       if (node.el.hasPointerCapture(drag.pointerId)) node.el.releasePointerCapture(drag.pointerId);
     }
+    if (drag.nudged !== null) runSpring(drag.nudged, restingP(drag.nudged));
   }
 
   /* Any interrupted drag settles back onto its stack. */
@@ -558,7 +583,8 @@
 
     // Tapping or pushing a sheet that is still in flight means "and the next one".
     const onwards = restingP(index) ? goForward : goBack;
-    const shaky = drag.reach < CONFIG.flickPx && !drag.strayed;
+    // Once it has fetched a sheet back, a short drag is no longer a tap.
+    const shaky = drag.nudged === null && drag.reach < CONFIG.flickPx && !drag.strayed;
     if (drag.caught && !drag.strayed) {
       const push = (state.motion.get(index).p - drag.startP) * (restingP(index) ? 1 : -1) * state.metrics.W;
       if (shaky || push > CONFIG.flickPx) {

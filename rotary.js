@@ -26,6 +26,7 @@ window.createFolioRotary = (hooks) => {
     throw: 0.3,             // seconds of travel a flick carries on for
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     morph: 240,             // ms for the bar to change faces after a visit
+    settle: 180,            // ms of stillness on the showing sheet before "go" gives way
     volume: 0.11,           // of the click
     faint: 0.12,            // of the ink left behind the credit line, on narrow screens
     fade: 32,               // px below the credit line over which it gets there
@@ -277,6 +278,8 @@ window.createFolioRotary = (hooks) => {
   let fading = 0;           // how much "go" is left in the bar after a visit
   let fadeRaf = 0;
   let visits = 0;           // so a late landing can't disturb a newer state
+  let visiting = false;     // the bar waits for the sheet to land
+  let settling = 0;         // timer before "go" gives way
   let aim = 0;              // the line being eased towards
   let tapped = null;        // the line a press has just sent for, while on its way
   let following = false;    // turning after the folio, so the bar holds still
@@ -374,7 +377,29 @@ window.createFolioRotary = (hooks) => {
       mark(index);
       tick();
     }
+    // Once a whole line away, "go" stays until the dial is still on the showing sheet again.
+    if (!following && Math.abs(pos - current) >= 1) {
+      cancelAnimationFrame(fadeRaf);
+      fading = 1;
+    }
+    settleBar();
     render();
+  }
+
+  /* Each movement starts the wait afresh, so passing the showing sheet changes nothing. */
+  function settleBar() {
+    clearTimeout(settling);
+    if (visiting || fading < 1 || Math.round(pos) !== current) return;
+    settling = setTimeout(fadeGo, ROTARY.settle);
+  }
+
+  /* The bar is being set afresh: drop anything pending. */
+  function resetBar() {
+    clearTimeout(settling);
+    cancelAnimationFrame(fadeRaf);
+    visits++;
+    visiting = false;
+    fading = 0;
   }
 
   /* The list takes about a third of the sheet, the bar sitting centred in the rest.
@@ -493,14 +518,22 @@ window.createFolioRotary = (hooks) => {
   function visit(index) {
     if (index === current) return;
     current = home = index;
-    cancelAnimationFrame(fadeRaf);
+    resetBar();
+    visiting = true;
     fading = 1;                                  // "go" stays until the sheet is there
     render();
-    const visit = ++visits;
-    hooks.visit(index, () => { if (visit === visits) fadeGo(); });
+    const visit = visits;
+    hooks.visit(index, () => {
+      if (visit !== visits) return;
+      visiting = false;
+      // At once if the dial is at rest there; otherwise it waits to settle.
+      if (!raf && !drag && !wheel.timer && pos === current) fadeGo();
+      else settleBar();
+    });
   }
 
   function fadeGo() {
+    cancelAnimationFrame(fadeRaf);
     let start = null;
     const frame = (now) => {
       if (start === null) start = now;
@@ -527,9 +560,7 @@ window.createFolioRotary = (hooks) => {
        folio has since moved, when the sheet now showing comes to the middle. */
     sync(index) {
       stop();
-      cancelAnimationFrame(fadeRaf);
-      visits++;
-      fading = 0;
+      resetBar();
       current = clamp(index, 0, last);
       pos = current === home ? clamp(Math.round(pos), 0, last) : current;
       home = current;
@@ -543,9 +574,7 @@ window.createFolioRotary = (hooks) => {
         home = index;
         return;
       }
-      cancelAnimationFrame(fadeRaf);
-      visits++;
-      fading = 0;
+      resetBar();
       current = home = index;
       goTo(index);
       following = !!raf;
@@ -563,8 +592,12 @@ window.createFolioRotary = (hooks) => {
       pos = raf ? aim : clamp(Math.round(pos), 0, last);
       stop();
       mark(pos);
+      settleBar();
       render();
     },
+
+    /* Is this screen x left of the button bar? */
+    turnsAt: (x) => x - el.getBoundingClientRect().left < box.bar,
 
     contains: (node) => node === hit || (node instanceof Element && node.parentNode === el),
 

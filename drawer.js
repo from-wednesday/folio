@@ -464,7 +464,11 @@ window.createFolioDrawer = (hooks) => {
       const dy = event.clientY - drag.startY;
       if (Math.hypot(dx, dy) < DRAWER.lockDistance) return;
       drag.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
-      if (drag.axis === 'y') rotary.dragStart(event.clientY, event.timeStamp);
+      if (drag.axis === 'y') {
+        // Fully open, only a drag that starts left of the button bar turns the list.
+        if (drag.from !== OPEN || rotary.turnsAt(drag.startX)) rotary.dragStart(event.clientY, event.timeStamp);
+        else rotary.snap();       // the press may have stopped it between lines
+      }
     }
     if (drag.axis === 'y') return rotary.dragMove(event.clientY, event.timeStamp);
     if (!drag.locked) {
