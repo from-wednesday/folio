@@ -27,6 +27,7 @@
     thickness: 0.03,               // of a page's width: the depth shown by the spine in a turn
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
+    slamDuration: 420,             // ms for the rest of a turn, once a drag breaks away
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
     linkWaitMax: 3000,             // ms: the longest it waits there for the images it will show
     linkBeat: 120,                 // ms between the cover landing and the first sheet leaving
@@ -1123,7 +1124,9 @@
     const k0 = from / 180;
     const began = performance.now();
     const step = (now) => {
-      const k = clamp(k0 + (now - began) / CONFIG.openDuration, k0, 1);
+      const t = clamp((now - began) / (from ? CONFIG.slamDuration : CONFIG.openDuration), 0, 1);
+      // Broken away by a drag, it gathers speed all the way down. A tap turns evenly.
+      const k = from ? k0 + (1 - k0) * (0.25 * t + 0.75 * t ** 3) : t;
       const u = (k - k0) / (1 - k0);
       if (k >= 0.5 && !landed) land();           // edge on: swap faces
       renderCover({
