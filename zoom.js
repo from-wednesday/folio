@@ -15,6 +15,7 @@ window.createFolioZoom = (hooks) => {
     doubleTap: 320,         // ms
     assumedLoupeEdge: 4000, // long edge assumed until the loupe has arrived
     magnify: 4,             // screen pixels per image pixel, at the closest
+    clear: 8,               // px left around the accessibility icon when the sheet is drawn off it
     letGo: 0.25,            // a pinch released this close to the page goes back to it
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
   };
@@ -77,20 +78,54 @@ window.createFolioZoom = (hooks) => {
   const liftScale = () => Math.min(view.hold || Infinity, fitScale());
   const lifted = () => clamp((view.k - 1) / (liftScale() - 1), 0, 1);
 
+  /* How far the sheet's centre may travel. It stops with its edge on the screen's (or
+     stays centred where it is narrower). Once the visitor has moved it (`free`), the
+     edges beside the accessibility toggle give way far enough to uncover the icon. */
+  function limits(w, h) {
+    const { vw, vh } = size();
+    const x = w <= vw ? [vw / 2, vw / 2] : [vw - w / 2, w / 2];
+    const y = h <= vh ? [vh / 2, vh / 2] : [vh - h / 2, h / 2];
+    const extra = { x: 0, y: 0 };             // how far past the usual stop, signed
+    if (!view.free) return { x, y, extra };
+    const right = toggle.classList.contains('is-right');
+    const pad = (toggle.offsetWidth - toggle.firstElementChild.clientWidth) / 2;
+    const from = toggle.offsetLeft + pad - ZOOM.clear;
+    const to = toggle.offsetLeft + toggle.offsetWidth - pad + ZOOM.clear;
+    const under = toggle.offsetTop + toggle.offsetHeight - pad + ZOOM.clear;
+    // Only for a sheet big enough to reach the icon at all.
+    const reaches = (right ? w > vw || (vw + w) / 2 > from : w > vw || (vw - w) / 2 < to)
+      && (h > vh || (vh - h) / 2 < under);
+    if (reaches) {
+      const side = right ? 0 : 1;
+      const past = (right ? Math.min : Math.max)(x[side], right ? from - w / 2 : to + w / 2);
+      extra.x = past - x[side];
+      x[side] = past;
+      const down = Math.max(y[1], under + h / 2);
+      extra.y = down - y[1];
+      y[1] = down;
+    }
+    return { x, y, extra };
+  }
+
   /* Between page and fit the position follows the scale; beyond fit it is
-     free, but never shows a gap between the artwork and the screen edge. */
+     free, within the limits above. */
   function constrain() {
     const { vw, vh } = size();
     const t = lifted();
     if (t < 1) {
-      view.cx = lerp(view.page.cx, vw / 2, t);
-      view.cy = lerp(view.page.cy, vh / 2, t);
+      // Leaving from a sheet drawn aside starts from where it is, not from the middle.
+      view.cx = lerp(view.page.cx, vw / 2 + view.aside.x, t);
+      view.cy = lerp(view.page.cy, vh / 2 + view.aside.y, t);
       return;
     }
     const w = view.page.w * view.k;
     const h = view.page.h * view.k;
-    view.cx = w <= vw ? vw / 2 : clamp(view.cx, vw - w / 2, w / 2);
-    view.cy = h <= vh ? vh / 2 : clamp(view.cy, vh - h / 2, h / 2);
+    const { x, y, extra } = limits(w, h);
+    view.cx = clamp(view.cx, ...x);
+    view.cy = clamp(view.cy, ...y);
+    // Remembered for the way back to the page: only the part that is drawn aside.
+    const part = (offset, over) => clamp(offset, Math.min(0, over), Math.max(0, over));
+    view.aside = { x: part(view.cx - vw / 2, extra.x), y: part(view.cy - vh / 2, extra.y) };
   }
 
   /* Scale about a point, so what is under the pointer or fingers stays there. */
@@ -393,6 +428,7 @@ window.createFolioZoom = (hooks) => {
     view = {
       sheet, overlay, veil, el, preview, caption, ruler,
       hold: 0, holding: false,
+      free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
     };
@@ -698,6 +734,7 @@ window.createFolioZoom = (hooks) => {
     }
     if (!pan.moved) return;
     if (pan.onRuler) return dragRulers(dx, dy);
+    view.free = true;
     view.cx += dx;
     view.cy += dy;
     constrain();
@@ -773,6 +810,7 @@ window.createFolioZoom = (hooks) => {
     if (!arrow || view.exiting) return;
     const [x, y] = arrow.map((n) => n * ZOOM.pan);
     view.glide = null;
+    view.free = true;
     if (reducedMotion.matches) {
       view.cx += x;
       view.cy += y;
