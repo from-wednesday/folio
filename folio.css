@@ -836,6 +836,12 @@ html, body {
   transition: opacity .2s, visibility .2s, scale .2s;
 }
 
+/* Where only a sliver of the left page shows, that corner is on the tape. */
+.stage.is-narrow .a11y-toggle {
+  left: auto;
+  right: max(12px, env(safe-area-inset-right));
+}
+
 .stage.is-folio-settled .a11y-toggle {
   opacity: 1;
   visibility: visible;
@@ -852,9 +858,15 @@ html, body {
 
 /* ---------- High contrast ---------- */
 
-:root { --contrast-paper: rgb(255 255 255 / .92); }
+:root { --contrast-paper: rgb(255 255 255 / .95); }
 
-.is-contrast .drawer-paper { background: var(--contrast-paper); }
+/* Nearly opaque, a backdrop blur is all cost: both are dropped. */
+.is-contrast .drawer-paper {
+  background: var(--contrast-paper);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.is-contrast .drawer-sides { display: none; }
 .is-contrast .drawer-tab path { stroke: #14110e; }
 .is-contrast .drawer-tab:focus-visible { outline-color: #14110e; }
 .is-contrast .drawer-credit { color: #14110e; }
@@ -873,8 +885,6 @@ html, body {
   height: 68px;
   border-radius: 6px;
   background: var(--contrast-paper);
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
 }
 
 .zoom-ruler-paper::after {
