@@ -37,6 +37,11 @@ window.createFolioRotary = (hooks) => {
     body: 'Hello Wednesday. I have a question about one of your artworks: ',   // the title follows
   };
 
+  const PURCHASE = {
+    subject: "I'd like to make a purchase from your folio",
+    body: "Hello Wednesday. I'm interested in purchasing one of your artworks: ",   // the title follows
+  };
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const tight = window.matchMedia('(max-width: 600px)');         // as folio.css
@@ -94,9 +99,11 @@ window.createFolioRotary = (hooks) => {
   const dollars = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 });
   let infoContent = false;
 
-  /* A second press on "enquire" suggests the email never opened, so the address is
-     written out instead. */
+  /* A second press on "enquire" or "buy" suggests the email never opened, so the
+     address is written out instead. */
   let emailTried = false;
+  let purchaseTried = false;
+  let soldOut = false;        // the original has gone: "buy" only gives under the finger
   const contact = document.createElement('dialog');
   contact.className = 'contact';
   contact.setAttribute('aria-label', 'Email address');
@@ -113,10 +120,15 @@ window.createFolioRotary = (hooks) => {
   const copy = contact.querySelector('button');
   const message = contact.querySelector('p');
 
-  function showContact() {
+  function showContact(text) {
     copy.textContent = 'copy';
-    message.textContent = `email me and let me know what I can help with concerning this piece ${titles[current]}`;
+    message.textContent = text;
     contact.showModal();
+  }
+
+  function email({ subject, body }) {
+    const query = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + titles[current])}`;
+    window.location.href = `mailto:${ENQUIRY.address}?${query}`;
   }
 
   async function copyAddress() {
@@ -149,6 +161,8 @@ window.createFolioRotary = (hooks) => {
   function SetInfoContent(on) {
     infoContent = on;
     emailTried = false;
+    purchaseTried = false;
+    hold(false);
     clearTimeout(label);
     info.textContent = on ? 'buy' : 'info';
     share.textContent = on ? 'enquire' : 'share';
@@ -160,6 +174,10 @@ window.createFolioRotary = (hooks) => {
         ? 'This original is available for purchase. Ships flat in rigid archival packaging.'
         : 'The original of this work is no longer available (private collection / retained by artist).';
     status.hidden = !isDigital && price === null;
+    soldOut = on && !isDigital && price === 0;
+    info.classList.toggle('is-unavailable', soldOut);
+    if (soldOut) info.setAttribute('aria-disabled', 'true');
+    else info.removeAttribute('aria-disabled');
     priceLine.hidden = isDigital || !(price > 0);
     priceLine.firstElementChild.textContent = price > 0 ? `AU$${dollars.format(price)}` : '';
     for (const note of notes) note.classList.toggle('is-shown', on);
@@ -198,19 +216,44 @@ window.createFolioRotary = (hooks) => {
     for (const note of notes) note.style.opacity = clamp(1 - 2 * m, 0, 1);
   }
 
+  /* While a sold "buy" is held, its label shrinks and the words saying why swell. */
+  function hold(on) {
+    info.classList.toggle('is-held', on);
+    status.classList.toggle('is-held', on);
+  }
+  // On the window, as drawer.js keeps the bar's presses from reaching the button.
+  const holdKey = (event) => event.key === 'Enter' || event.key === ' ';
+  window.addEventListener('pointerdown', (event) => {
+    if (soldOut && event.button === 0 && info.contains(event.target)) hold(true);
+  }, true);
+  window.addEventListener('keydown', (event) => {
+    if (soldOut && holdKey(event) && event.target === info) hold(true);
+  }, true);
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, () => hold(false), true);
+  }
+  window.addEventListener('blur', () => hold(false));    // the window only, not focus moving
+  window.addEventListener('keyup', (event) => { if (holdKey(event)) hold(false); }, true);
+
   go.addEventListener('click', () => hooks.go(selected));
   info.addEventListener('click', () => {
-    if (!infoContent) hooks.info();            // "buy" does nothing yet
+    if (!infoContent) return hooks.info();
+    if (soldOut) return say(status.textContent);     // for those who can't see it swell
+    if (purchaseTried) {
+      return showContact(`Please email me to let me know you'd like to purchase "${titles[current]}"`);
+    }
+    purchaseTried = true;
+    email(PURCHASE);
   });
 
   let label = 0;
   share.addEventListener('click', async () => {
     if (infoContent) {                            // "enquire": an email about the sheet showing
-      if (emailTried) return showContact();
+      if (emailTried) {
+        return showContact(`email me and let me know what I can help with concerning this piece ${titles[current]}`);
+      }
       emailTried = true;
-      const subject = encodeURIComponent(ENQUIRY.subject);
-      const body = encodeURIComponent(ENQUIRY.body + titles[current]);
-      window.location.href = `mailto:${ENQUIRY.address}?subject=${subject}&body=${body}`;
+      email(ENQUIRY);
       return;
     }
     const result = await hooks.share(selected);

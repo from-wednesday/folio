@@ -722,6 +722,18 @@ html, body {
 .rotary-actions [data-action="share"]:hover { background: rgb(255 255 255 / .5); }
 .rotary-actions [data-action="info"]:active,
 .rotary-actions [data-action="share"]:active { background: rgb(38 33 28 / .12); }
+/* A sold "buy": no lift under the pointer, only a give while held. */
+.rotary-actions [data-action="info"].is-unavailable { background: none; cursor: default; }
+
+.rotary-actions [data-action="info"].is-unavailable,
+.rotary-note p + p { transition: scale .35s cubic-bezier(.3, 1.8, .5, 1); }
+.rotary-actions [data-action="info"].is-held { scale: .88; transition: scale .12s ease-out; }
+.rotary-note p.is-held { scale: 1.05; transition: scale .12s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rotary-actions [data-action="info"], .rotary-note p { transition: none !important; }
+}
+
 .rotary-actions.is-go:has(button:hover) .rotary-outline { fill: rgb(255 255 255 / .65); }
 .rotary-actions.is-go:has(button:active) .rotary-outline { fill: rgb(38 33 28 / .12); }
 
