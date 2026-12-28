@@ -597,7 +597,7 @@
     {
       "sheet": 60,
       "title": "Weaving for Dummies",
-      "original": 0,
+      "original": 50,
       "width": 2940,
       "inMM": 0,
       "height": 2240,
@@ -624,8 +624,18 @@
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ornate.jpg"
     },
-    {
+        {
       "sheet": 63,
+      "title": "Infographic",
+      "original": 400,
+      "width": 1600,
+      "inMM": 405,
+      "height": 1068,
+      "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2026_Cookie_preview.jpg",
+      "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2026_Cookie.jpg"
+    },
+    {
+      "sheet": 64,
       "title": "acorn map",
       "original": 600,
       "width": 1188,
