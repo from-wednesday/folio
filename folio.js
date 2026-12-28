@@ -24,6 +24,7 @@
     iconInset: 18,                 // px from the screen's top and side, at least
     iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
     iconTopMax: 36,                // px: the top matches the side no further than this
+    thickness: 0.03,               // of a page's width: the depth shown by the spine in a turn
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
@@ -43,6 +44,12 @@
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let drawer = null;           // set in init
+  // The cloth spine's side face, seen only while a closed folio turns spine first.
+  const spine = document.createElement('div');
+  spine.className = 'folio-spine';
+  spine.setAttribute('aria-hidden', 'true');
+  spine.hidden = true;
+  dom.folio.after(spine);
   let closeLook = null;        // zoom.js, set in init
 
   const state = {
@@ -918,10 +925,22 @@
       // Turn the whole closed folio about its own middle.
       const left = f > 0.5 ? -W * turn.scale : 0;
       const half = (W * turn.scale) / 2;
-      dom.folio.style.transform =
-        `translate(${turn.cx}px, ${vh / 2}px) perspective(2400px) rotateY(${turn.angle}deg) ` +
-        `translate(${-half - left}px, ${(-H * turn.scale) / 2}px) scale(${turn.scale})`;
+      const side = f > 0.5 ? 1 : -1;             // where the spine is: right (1) or left (-1)
+      // Only a turn that brings the spine forward has depth. It eases in over 8 degrees.
+      const depth = turn.angle * side < 0
+        ? W * turn.scale * CONFIG.thickness * clamp(Math.abs(turn.angle) / 8, 0, 1) : 0;
+      const axis = `translate(${turn.cx}px, ${vh / 2}px) perspective(2400px) rotateY(${turn.angle}deg) `;
+      dom.folio.style.transform = axis
+        + `translate3d(${-half - left}px, ${(-H * turn.scale) / 2}px, ${depth / 2}px) scale(${turn.scale})`;
+      // Shown once the eye can see past the edge of the face.
+      spine.hidden = !(depth && -side * Math.sin((turn.angle * Math.PI) / 180) > half / 2400);
+      spine.style.width = `${depth}px`;
+      spine.style.height = `${H * turn.scale}px`;
+      spine.style.setProperty('--scale', turn.scale);
+      spine.style.transform = axis
+        + `translate(${side * half}px, ${(-H * turn.scale) / 2}px) rotateY(90deg) translateX(${-depth / 2}px)`;
     } else {
+      spine.hidden = true;
       dom.folio.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     }
     dom.back.style.transform = `rotateY(${-180 * f}deg)`;

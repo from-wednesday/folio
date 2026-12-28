@@ -246,6 +246,22 @@ html, body {
   text-shadow: 0 1px 0 rgb(255 235 205 / .45);
 }
 
+/* The spine's side face (folio.js places it): the outer tape, turning round the edge. */
+.folio-spine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  border-radius: 1px;
+  background:
+    linear-gradient(90deg,
+      rgb(0 0 0 / .45), rgb(255 255 255 / .12) 35%, transparent 65%, rgb(0 0 0 / .45)),
+    var(--slub) 0 0 / calc(240px * var(--scale)),
+    var(--weave) 0 0 / calc(var(--weave-pitch) * var(--scale)) calc(var(--weave-pitch) * var(--scale)),
+    var(--tape-outside);
+}
+
 /* ---------- Sheets ---------- */
 
 .sheet,
