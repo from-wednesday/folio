@@ -447,7 +447,7 @@ html, body {
 .colophon-below { top: calc(50% + 40px); }
 
 .colophon-open,
-.stage.is-folio-open .colophon-closed {
+.stage.is-folio-open:not(.is-cover-held) .colophon-closed {
   opacity: 0;
   visibility: hidden;
 }

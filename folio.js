@@ -18,6 +18,8 @@
     flickMs: 300,                  // "quick" means released within this time
     gutter: 0.03,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
+    tiltDegrees: 35,               // the most a closed folio gives when pulled the wrong way
+    breakaway: 0.55,               // of the cover's width: pull this far and it turns over
     iconSize: 32,                  // px, the accessibility icon
     iconInset: 18,                 // px from the screen's top and side, at least
     iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
@@ -626,6 +628,54 @@
 
   /* ---------- Cover drag ---------- */
 
+  /* Where a closed folio sits: its scale, and the x of its middle. */
+  function closedPose(side) {
+    const { vw, W } = state.metrics;
+    const front = side === 'front';
+    const scale = Math.min(CONFIG.closedScale, (vw * (front ? 0.84 : 0.6)) / W);
+    const cx = front ? vw / 2 : Math.max(vw * 0.08 + W * scale, vw / 2) - (W * scale) / 2;
+    return { scale, cx };
+  }
+
+  /* Pulled the wrong way, a closed folio brings its spine forward, resisting more the
+     further it goes, until it gives way and turns over. */
+  function tiltCover(drag, dx) {
+    const dir = drag.rest ? -1 : 1;              // the spine is on the right of the back view
+    const pull = Math.max(0, dx * dir);
+    const width = state.metrics.W * closedPose(state.side).scale;
+    drag.reach = Math.max(drag.reach, Math.abs(dx));
+    drag.angle = reducedMotion.matches
+      ? 0 : CONFIG.tiltDegrees * (1 - Math.exp(-pull / (width * 0.3)));
+    if (pull >= width * CONFIG.breakaway) {
+      drag.spent = true;                         // the rest of this gesture does nothing
+      flipFolio(drag.angle, dir);
+      return;
+    }
+    renderCover({ ...closedPose(state.side), angle: drag.angle * dir });
+  }
+
+  function settleTilt({ angle, rest }) {
+    const dir = rest ? -1 : 1;
+    let a = angle;
+    let v = 0;
+    let previous = performance.now();
+    const step = (now) => {
+      let remaining = clamp((now - previous) / 1000, 0, 0.064);
+      previous = now;
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 1 / 240);
+        const { stiffness, damping } = CONFIG.spring;
+        v += (-stiffness * a - damping * v) * dt;
+        a += v * dt;
+        remaining -= dt;
+      }
+      if (Math.abs(a) < 0.05 && Math.abs(v) < 0.5) return renderCover();
+      renderCover({ ...closedPose(state.side), angle: a * dir });
+      state.coverRaf = requestAnimationFrame(step);
+    };
+    state.coverRaf = requestAnimationFrame(step);
+  }
+
   // openness 1 means open; folded 1 means shut to the left.
   const coverOpens = (key, target) => (key === 'openness') === (target === 1);
 
@@ -673,7 +723,7 @@
 
   function updateCoverDrag(event) {
     const drag = state.coverDrag;
-    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag || event.pointerId !== drag.pointerId || drag.spent) return;
     const dx = event.clientX - drag.startX;
     const dy = event.clientY - drag.startY;
 
@@ -685,11 +735,19 @@
         return fetchFromBackCover(drag, event);
       }
       drag.locked = true;
-      for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
-      state.motion.clear();                      // nearly landed sheets drop into place
       dom.stage.focus({ preventScroll: true });
-      setPhase(coverOpens(drag.key, 1 - drag.rest) ? 'opening' : 'closing');
+      const fromClosed = drag.phase === 'closed';
+      if (fromClosed) cancelAnimationFrame(state.coverRaf);      // a tilt still settling
+      drag.tilting = fromClosed && (drag.rest ? dx < 0 : dx > 0);
+      if (!drag.tilting) {
+        for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
+        state.motion.clear();                    // nearly landed sheets drop into place
+        // The closed credit line stays until the opening is committed.
+        dom.stage.classList.toggle('is-cover-held', fromClosed);
+        setPhase(coverOpens(drag.key, 1 - drag.rest) ? 'opening' : 'closing');
+      }
     }
+    if (drag.tilting) return tiltCover(drag, dx);
 
     const value = clamp(drag.startValue - dx / state.metrics.W, 0, 1);
     state[drag.key] = value;
@@ -731,6 +789,7 @@
   function releaseCoverDrag() {
     const drag = state.coverDrag;
     state.coverDrag = null;
+    dom.stage.classList.remove('is-cover-held');
     if (drag.el.hasPointerCapture(drag.pointerId)) drag.el.releasePointerCapture(drag.pointerId);
   }
 
@@ -738,6 +797,10 @@
     const drag = state.coverDrag;
     if (!drag) return;
     releaseCoverDrag();
+    if (drag.tilting) {
+      if (!drag.spent) settleTilt(drag);
+      return;
+    }
     if (drag.locked || drag.caught) runCoverSpring(drag.key, drag.rest);
   }
 
@@ -746,9 +809,18 @@
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (event.type === 'pointercancel') return cancelCoverDrag();
     updateCoverDrag(event);
+    if (state.coverDrag !== drag) return;        // handed on to the last sheet
     releaseCoverDrag();
     const { key, rest } = drag;
     const shaky = drag.reach < CONFIG.flickPx && !drag.strayed;
+
+    if (drag.tilting) {
+      if (!drag.spent && shaky) return renderCover();          // a tap: the click opens it
+      state.swallowClick = true;
+      setTimeout(() => { state.swallowClick = false; }, 0);
+      if (!drag.spent) settleTilt(drag);
+      return;
+    }
 
     if (!drag.caught && shaky) {                 // a tap: leave it to the click handler
       if (drag.locked) {
@@ -843,13 +915,12 @@
     const angle = -180 * t;
 
     if (turn) {
-      // Turn the whole closed folio over about its own centre.
-      const left = f > 0.5 ? -W * scale : 0;
-      const half = (W * scale) / 2;
-      const cx = lerp(x + left + half, turn.toX, turn.shift);
+      // Turn the whole closed folio about its own middle.
+      const left = f > 0.5 ? -W * turn.scale : 0;
+      const half = (W * turn.scale) / 2;
       dom.folio.style.transform =
-        `translate(${cx}px, ${y + (H * scale) / 2}px) perspective(2400px) rotateY(${turn.angle}deg) ` +
-        `translate(${-half - left}px, ${(-H * scale) / 2}px) scale(${scale})`;
+        `translate(${turn.cx}px, ${vh / 2}px) perspective(2400px) rotateY(${turn.angle}deg) ` +
+        `translate(${-half - left}px, ${(-H * turn.scale) / 2}px) scale(${turn.scale})`;
     } else {
       dom.folio.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     }
@@ -927,6 +998,7 @@
   }
 
   function openFolio() {
+    if (state.turning) return;
     // Closed to the left: swing the back cover open again, all sheets on the left.
     if (state.side === 'back') {
       if (state.phase !== 'closed') return;
@@ -992,22 +1064,31 @@
     shut();
   }
 
-  /* Flip the folio back to the landing view, from sheet 1. */
-  function flipFolio() {
-    if (state.side !== 'back') return closeFolio();
-    if (state.phase !== 'closed') return;
+  /* Turn the closed folio over: from the back to the landing view at sheet 1, or from
+     the front to the back cover. A drag passes the angle it has already reached. */
+  function flipFolio(from = 0, dir = 1) {
+    if (state.turning || state.phase !== 'closed') return;
+    cancelAnimationFrame(state.coverRaf);
+    const side = state.side === 'front' ? 'back' : 'front';
+    const start = closedPose(state.side);
+    const end = closedPose(side);
 
+    let landed = false;
     const land = () => {
+      landed = true;
       for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
       state.motion.clear();
-      Object.assign(state, { index: 0, side: 'front', openness: 0, folded: 0 });
+      Object.assign(state, side === 'front'
+        ? { side, index: 0, openness: 0, folded: 0 }
+        : { side, index: state.works.length, openness: 1, folded: 1 });
       setPhase('closing');
     };
     const finish = () => {
       state.turning = false;
       setPhase('closed');
       renderCover();
-      dom.announcer.textContent = 'Folio closed';
+      dom.announcer.textContent = side === 'front'
+        ? 'Folio closed' : 'Folio closed, back cover facing up';
       dom.stage.focus({ preventScroll: true });
     };
 
@@ -1020,16 +1101,17 @@
 
     state.turning = true;
     setPhase('closing');
-    const start = performance.now();
+    const k0 = from / 180;
+    const began = performance.now();
     const step = (now) => {
-      const k = clamp((now - start) / CONFIG.openDuration, 0, 1);
-      const toX = state.metrics.vw / 2;
-      if (k < 0.5) {
-        renderCover({ angle: k * 180, toX, shift: k });
-      } else {
-        if (state.side === 'back') land();
-        renderCover({ angle: (k - 1) * 180, toX, shift: k });
-      }
+      const k = clamp(k0 + (now - began) / CONFIG.openDuration, k0, 1);
+      const u = (k - k0) / (1 - k0);
+      if (k >= 0.5 && !landed) land();           // edge on: swap faces
+      renderCover({
+        angle: dir * 180 * (k < 0.5 ? k : k - 1),
+        cx: lerp(start.cx, end.cx, u),
+        scale: lerp(start.scale, end.scale, u),
+      });
       if (k < 1) state.coverRaf = requestAnimationFrame(step);
       else finish();
     };
