@@ -572,9 +572,9 @@ html, body {
   left: 0;
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 38px;               /* up to the paper, so enough shows when it hangs off */
   height: 56px;
-  padding: 0;
+  padding: 0 6px 0 0;        /* the icon stays centred in the first 32px */
   border: 0;
   border-radius: 14px 0 0 14px;
   background: none;

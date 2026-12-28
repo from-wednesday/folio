@@ -403,8 +403,9 @@ window.createFolioRotary = (hooks) => {
   }
 
   /* The list takes about a third of the sheet, the bar sitting centred in the rest.
-     Given the widest the sheet may be, size the type and return the width. */
-  function fit(widest) {
+     Given the widest the sheet may be, size the type and return the width; with `fill`,
+     the sheet is that wide. */
+  function fit(widest, fill) {
     const { margin, gap, pad } = tight.matches ? { ...ROTARY, ...ROTARY.narrow } : ROTARY;
     bar.w = actions.offsetWidth;
     bar.h = actions.offsetHeight;
@@ -431,7 +432,7 @@ window.createFolioRotary = (hooks) => {
     }
     const cx = margin + longest;                     // where the level line ends
     const wished = Math.min(ROTARY.share * cx, ROTARY.most * window.innerWidth);
-    const width = Math.min(widest, Math.max(cx + beside, wished));
+    const width = fill ? widest : Math.min(widest, Math.max(cx + beside, wished));
     return { cx, width, bar: Math.round(cx + Math.max(gap, (width - cx - bar.w) / 2)) };
   }
 

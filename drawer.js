@@ -5,6 +5,8 @@ window.createFolioDrawer = (hooks) => {
 
   const DRAWER = {
     tab: 38,                // px from the tip of the tab to the paper
+    overhang: 18,           // px of the open tab that hangs off the left edge on phones
+    iconShift: 11,          // px the icon moves towards the paper to stay on screen there
     arc: 62,                // radius of the tab's end, about the same centre as the icon's lines
     tabHeight: 56,
     corner: 6,
@@ -101,6 +103,7 @@ window.createFolioDrawer = (hooks) => {
   const paper = el.querySelector('.drawer-paper');
   const sides = el.querySelector('.drawer-sides');
   const tab = el.querySelector('.drawer-tab');
+  const tabIcon = tab.firstElementChild;
   const shadow = el.querySelector('.drawer-shadow');
   const credit = el.querySelector('.drawer-credit');
   const creditText = credit.firstElementChild;
@@ -184,8 +187,11 @@ window.createFolioDrawer = (hooks) => {
     const edge = line.width ? Math.round(2 * (vw - line.right) + line.width) : DRAWER.edge;
     // The widest that leaves the tab on screen. Flush, the right corners may go off it.
     const flush = stage.classList.contains('is-narrow');
-    const room = flush ? vw - t + DRAWER.corner : vw - edge - (t - fillet);
-    const list = rotary.fit(room - (flush ? DRAWER.corner : 0));
+    // On phones the tab hangs off the screen, and the list takes all the width that frees.
+    const phone = flush && vw <= 600;
+    const overhang = phone ? DRAWER.overhang : 0;
+    const room = flush ? vw - t + DRAWER.corner + overhang : vw - edge - (t - fillet);
+    const list = rotary.fit(room - (flush ? DRAWER.corner : 0), phone);
     const w = Math.ceil(list.width) + (flush ? DRAWER.corner : 0);
     const h = Math.round(vh * DRAWER.height);
     const y = Math.round((vh - h) / 2);
@@ -278,6 +284,9 @@ window.createFolioDrawer = (hooks) => {
 
   function render() {
     el.style.transform = `translateX(${foldedX + (openX - foldedX) * p}px)`;
+    // Only where the tab hangs off: the icon eases inwards between half out and open.
+    const inwards = openX < 0 ? clamp((p - halfway) / (1 - halfway), 0, 1) : 0;
+    tabIcon.style.translate = `${inwards * DRAWER.iconShift}px`;
     shadow.style.opacity = clamp(p * 4, 0, 1);     // nothing to cast while folded away
     // A credit line on the paper stays centred on as much of it as shows.
     const hidden = clamp((1 - p) / (1 - halfway), 0, 1) * (1 - halfway) * (foldedX - openX);
