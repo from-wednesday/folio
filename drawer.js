@@ -109,6 +109,7 @@ window.createFolioDrawer = (hooks) => {
   const rotary = window.createFolioRotary({
     titles: hooks.titles,
     prices: hooks.prices,
+    digital: hooks.digital,
     say: hooks.say,
     share: hooks.share,
     warm: hooks.warm,

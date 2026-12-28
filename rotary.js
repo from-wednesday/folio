@@ -6,7 +6,7 @@
 window.createFolioRotary = (hooks) => {
   'use strict';
 
-  const { titles, prices, say } = hooks;
+  const { titles, prices, digital = [], say } = hooks;
 
   const ROTARY = {
     size: [15, 20],         // px, smallest and largest type, following window height
@@ -82,9 +82,9 @@ window.createFolioRotary = (hooks) => {
     return note;
   });
   const [above, below] = notes;
-  above.innerHTML = '<p></p><p class="rotary-price"><span></span> plus postage</p>';
+  above.innerHTML = '<p class="rotary-price"><span></span> plus postage</p><p></p>';
   below.textContent = 'Interested in an archival print, custom framing, or something specific about this piece? Get in touch to discuss options.';
-  const [status, priceLine] = above.children;
+  const [priceLine, status] = above.children;
   const dollars = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 });
   let infoContent = false;
 
@@ -95,11 +95,14 @@ window.createFolioRotary = (hooks) => {
     info.textContent = on ? 'buy' : 'info';
     share.textContent = on ? 'enquire' : 'share';
     const price = prices[current];
-    status.textContent = price > 0
-      ? 'This original is available for purchase. Ships flat in rigid archival packaging.'
-      : 'The original of this work is no longer available (private collection / retained by artist).';
-    status.hidden = price === null;
-    priceLine.hidden = !(price > 0);
+    const isDigital = digital[current];
+    status.textContent = isDigital
+      ? 'This is a digital painting. No physical original exists. This work is available exclusively as an archival print.'
+      : price > 0
+        ? 'This original is available for purchase. Ships flat in rigid archival packaging.'
+        : 'The original of this work is no longer available (private collection / retained by artist).';
+    status.hidden = !isDigital && price === null;
+    priceLine.hidden = isDigital || !(price > 0);
     priceLine.firstElementChild.textContent = price > 0 ? `AU$${dollars.format(price)}` : '';
     for (const note of notes) note.classList.toggle('is-shown', on);
     render();
