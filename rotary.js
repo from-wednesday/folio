@@ -31,6 +31,12 @@ window.createFolioRotary = (hooks) => {
     fade: 32,               // px below the credit line over which it gets there
   };
 
+  const ENQUIRY = {
+    address: 'ddessauer@swin.edu.au',
+    subject: 'an enquiry from your folio',
+    body: 'I have a question about one of your artworks ',   // the title follows
+  };
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const tight = window.matchMedia('(max-width: 600px)');         // as folio.css
@@ -88,9 +94,61 @@ window.createFolioRotary = (hooks) => {
   const dollars = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 });
   let infoContent = false;
 
+  /* A second press on "enquire" suggests the email never opened, so the address is
+     written out instead. */
+  let emailTried = false;
+  const contact = document.createElement('dialog');
+  contact.className = 'contact';
+  contact.setAttribute('aria-label', 'Email address');
+  contact.innerHTML = `
+    <div class="contact-box">
+      <div class="contact-row">
+        <span class="contact-address">${ENQUIRY.address}</span>
+        <button type="button" aria-live="polite" autofocus>copy</button>
+      </div>
+      <p></p>
+    </div>`;
+  document.body.append(contact);
+  const address = contact.querySelector('.contact-address');
+  const copy = contact.querySelector('button');
+  const message = contact.querySelector('p');
+
+  function showContact() {
+    copy.textContent = 'copy';
+    message.textContent = `email me and let me know what I can help with concerning this piece ${titles[current]}`;
+    contact.showModal();
+  }
+
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(ENQUIRY.address);
+      copy.textContent = 'copied';
+    } catch (error) {
+      console.error(error);
+      window.getSelection().selectAllChildren(address);   // ready to copy by hand
+      copy.textContent = 'failed';
+    }
+  }
+
+  /* While it is up, nothing behind hears anything. These listen before drawer.js and
+     zoom.js do, so the modal's own presses are dealt with here too. */
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click',
+    'keydown', 'wheel', 'gesturestart', 'gesturechange', 'gestureend']) {
+    window.addEventListener(type, (event) => {
+      if (!contact.open) return;
+      event.stopImmediatePropagation();
+      const escape = type === 'keydown' && event.key === 'Escape';
+      if (escape) event.preventDefault();
+      // The dialog itself is only hit outside its box.
+      if (escape || (type === 'click' && event.target === contact)) contact.close();
+      else if (type === 'click' && event.target === copy) copyAddress();
+    }, true);
+  }
+
   /* Swap the bar between info | share and buy | enquire, with the words to match. */
   function SetInfoContent(on) {
     infoContent = on;
+    emailTried = false;
     clearTimeout(label);
     info.textContent = on ? 'buy' : 'info';
     share.textContent = on ? 'enquire' : 'share';
@@ -147,7 +205,14 @@ window.createFolioRotary = (hooks) => {
 
   let label = 0;
   share.addEventListener('click', async () => {
-    if (infoContent) return;                      // "enquire" does nothing yet
+    if (infoContent) {                            // "enquire": an email about the sheet showing
+      if (emailTried) return showContact();
+      emailTried = true;
+      const subject = encodeURIComponent(ENQUIRY.subject);
+      const body = encodeURIComponent(ENQUIRY.body + titles[current]);
+      window.location.href = `mailto:${ENQUIRY.address}?subject=${subject}&body=${body}`;
+      return;
+    }
     const result = await hooks.share(selected);
     if (infoContent) return;
     if (result === 'shared') return;              // the share menu said it all
