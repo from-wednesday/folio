@@ -829,8 +829,9 @@ html, body {
    close look (z 3); on, it stays in front of everything. */
 .a11y-toggle {
   position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
+  /* --x and --y are set by folio.js to keep the icon on board or paper. */
+  top: max(var(--y, 12px), env(safe-area-inset-top));
+  left: max(var(--x, 12px), env(safe-area-inset-left));
   z-index: 2;
   display: grid;
   place-items: center;
@@ -848,10 +849,10 @@ html, body {
   transition: opacity .2s, visibility .2s, scale .2s;
 }
 
-/* Where only a sliver of the left page shows, that corner is on the tape. */
-.stage.is-narrow .a11y-toggle {
+/* Where too little kraft shows left of the tape. */
+.a11y-toggle.is-right {
   left: auto;
-  right: max(12px, env(safe-area-inset-right));
+  right: max(var(--x, 12px), env(safe-area-inset-right));
 }
 
 .stage.is-folio-settled .a11y-toggle {

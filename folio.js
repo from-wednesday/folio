@@ -18,6 +18,10 @@
     flickMs: 300,                  // "quick" means released within this time
     gutter: 0.03,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
+    iconSize: 32,                  // px, the accessibility icon
+    iconInset: 18,                 // px from the screen's top and side, at least
+    iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
+    iconTopMax: 36,                // px: the top matches the side no further than this
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
@@ -124,6 +128,29 @@
     state.metrics = { vw, vh, W, H, spineX };
     dom.folio.style.width = `${W}px`;
     dom.folio.style.height = `${H}px`;
+    placeToggle();
+  }
+
+  /* The accessibility icon always lands on board or paper, never desk or tape: top left if the
+     kraft left of the tape has room for it, otherwise top right. */
+  function placeToggle() {
+    const { vw, W, spineX } = state.metrics;
+    const { iconSize, iconInset, iconGap, iconTopMax } = CONFIG;
+    const deskLeft = Math.max(0, spineX - W);
+    const tapeEdge = spineX - W * 0.045;           // half of --tape-width
+    const room = tapeEdge - deskLeft;
+    const onRight = room < iconSize + iconGap * 2;
+    let x;                                         // screen edge to icon
+    if (onRight) x = Math.max(iconInset, vw - spineX - W + iconGap);
+    else if (deskLeft > 0) x = Math.max(iconInset, deskLeft + iconGap);
+    else x = Math.min(iconInset, room - iconSize - iconGap);
+    // A wide desk only pushes the icon sideways; the top stops at its limit.
+    const y = Math.min(x, iconTopMax);
+    const pad = (44 - iconSize) / 2;               // the button is 44px around the icon
+    const toggle = $('a11y');
+    toggle.classList.toggle('is-right', onRight);
+    toggle.style.setProperty('--x', `${Math.ceil(x - pad)}px`);
+    toggle.style.setProperty('--y', `${Math.ceil(y - pad)}px`);
   }
 
   function computePageOffsets(sheet) {
