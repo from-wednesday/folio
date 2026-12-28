@@ -1306,6 +1306,7 @@
         say: zoomHooks.say,
         titles: state.works.map((work) => work.title),
         prices: state.works.map((work) => work.original),
+        digital: state.works.map((work) => work.inMM === 0),
         current: currentSheet,
         go: goToSheet,
         share: shareSheet,
