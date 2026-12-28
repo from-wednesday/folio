@@ -100,7 +100,7 @@ window.createFolioRotary = (hooks) => {
       : 'The original of this work is no longer available (private collection / retained by artist).';
     status.hidden = price === null;
     priceLine.hidden = !(price > 0);
-    priceLine.firstElementChild.textContent = price > 0 ? `A$${dollars.format(price)}` : '';
+    priceLine.firstElementChild.textContent = price > 0 ? `AU$${dollars.format(price)}` : '';
     for (const note of notes) note.classList.toggle('is-shown', on);
     render();
   }
