@@ -18,23 +18,23 @@
     flickMs: 300,                  // "quick" means released within this time
     gutter: 0.03,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
-    tiltDegrees: 40,               // the most a closed folio gives when pulled the wrong way
-    breakaway: 0.95,               // of the cover's width: pull this far and it turns over
+    tiltDegrees: 45,               // the most a closed folio gives when pulled the wrong way
+    breakaway: 0.92,               // of the cover's width: pull this far and it turns over
     iconSize: 32,                  // px, the accessibility icon
     iconInset: 18,                 // px from the screen's top and side, at least
     iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
     iconTopMax: 36,                // px: the top matches the side no further than this
-    thickness: 0.03,               // of a page's width: the depth shown by the spine in a turn
-    fanDegrees: 14,                // how far the covers part when a turn leads with the open side
-    fanLeaves: 9,
+    thickness: 0.04,               // of a page's width: the depth shown by the spine in a turn
+    fanDegrees: 16,                // how far the covers part when a turn leads with the open side
+    fanLeaves: 11,
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
-    slamDuration: 420,             // ms for the rest of a turn, once a drag breaks away
+    slamDuration: 490,             // ms for the rest of a turn, once a drag breaks away
     linkPause: 450,                // ms the closed cover is shown before a ?sheet= link opens it
     linkWaitMax: 3000,             // ms: the longest it waits there for the images it will show
-    linkBeat: 120,                 // ms between the cover landing and the first sheet leaving
-    goPause: 80,                   // ms after "go" before the first sheet leaves, as the index folds
-    landing: 0.2,                  // share of the last turn still to go when it counts as landing
+    linkBeat: 110,                 // ms between the cover landing and the first sheet leaving
+    goPause: 70,                   // ms after "go" before the first sheet leaves, as the index folds
+    landing: 0.3,                  // share of the last turn still to go when it counts as landing
     riffleStep: 130,               // ms between sheets leaving, on average
     spring: { stiffness: 170, damping: 24 },
   };
