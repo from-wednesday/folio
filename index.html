@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>a folio from-wednesday</title>
   <link rel="stylesheet" href="./folio.css">
+  <script src="./a11y.js" defer></script>
   <script src="./zoom.js" defer></script>
   <script src="./rotary.js" defer></script>
   <script src="./drawer.js" defer></script>
@@ -20,6 +21,13 @@
         <span class="colophon-below">© 2018<span id="colophon-until"></span> Wednesday Dessauer</span>
       </span>
     </p>
+    <button id="a11y" type="button" class="a11y-toggle" aria-label="High contrast" aria-pressed="false">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <circle class="a11y-disc" cx="16" cy="16" r="14.5"/>
+        <circle class="a11y-head" cx="16" cy="8.4" r="2.3"/>
+        <path d="M7.8 12.4Q16 14.6 24.2 12.4M16 13.8V19.2M16 19.2L12.4 26M16 19.2L19.6 26"/>
+      </svg>
+    </button>
     <div id="folio" class="folio" hidden>
       <div id="back" class="back-cover" role="button" tabindex="-1" aria-hidden="true">
         <div class="cover-face cover-inside cover-material"><i class="bevel"></i><i class="spine spine-right"></i></div>

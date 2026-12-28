@@ -811,6 +811,89 @@ html, body {
 
 .contact p { margin: 16px 0 0; text-wrap: balance; }
 
+/* ---------- Accessibility toggle (a11y.js) ---------- */
+
+/* Pops into the top left corner once the folio is open. Off, it passes under the
+   close look (z 3); on, it stays in front of everything. */
+.a11y-toggle {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  opacity: 0;
+  visibility: hidden;
+  scale: .4;
+  transition: opacity .2s, visibility .2s, scale .2s;
+}
+
+.stage.is-folio-settled .a11y-toggle {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition: opacity .2s .3s, visibility 0s .3s, scale .4s .3s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+.a11y-toggle svg { display: block; fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; }
+.a11y-toggle .a11y-head { fill: #000; stroke: none; }
+.a11y-toggle:focus-visible { outline: 2px solid #f3efe6; outline-offset: 0; }
+
+.is-contrast .a11y-toggle { z-index: 6; }
+.is-contrast .a11y-disc { fill: #fff; }
+
+/* ---------- High contrast ---------- */
+
+:root { --contrast-paper: rgb(255 255 255 / .92); }
+
+.is-contrast .drawer-paper { background: var(--contrast-paper); }
+.is-contrast .drawer-tab path { stroke: #14110e; }
+.is-contrast .drawer-tab:focus-visible { outline-color: #14110e; }
+.is-contrast .drawer-credit { color: #14110e; }
+
+/* Difference blending: light over the desk, near black wherever the paper slides under. */
+.is-contrast .colophon {
+  color: #fff8f0;
+  mix-blend-mode: difference;
+}
+
+/* The same paper behind the close-look ruler, with no shadow. */
+.zoom-ruler-paper {
+  display: none;
+  position: absolute;
+  top: 0;
+  height: 68px;
+  border-radius: 6px;
+  background: var(--contrast-paper);
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+}
+
+.zoom-ruler-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--grain);
+  opacity: .11;
+}
+
+.zoom-ruler > svg { position: relative; }
+.is-contrast .zoom-ruler-paper { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .a11y-toggle { scale: 1; }
+  .stage.is-folio-settled .a11y-toggle { transition: opacity .2s .3s, visibility 0s .3s; }
+}
+
 /* ---------- Utility ---------- */
 .notice {
   position: absolute;

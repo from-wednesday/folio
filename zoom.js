@@ -28,6 +28,7 @@ window.createFolioZoom = (hooks) => {
     pxNudge: 2,             // "px" moves right, so its descender clears the zero tick
     numberDrop: 37.4,       // number baseline, below the top of the ticks
     fractionDrop: 31,
+    margin: 14,             // high-contrast strip beyond the ruler ends
     snap: 12,               // a dragged left zero this near the paper's edge takes to it
     noteBaseline: 39,       // "(digital painting)", level with the title
     minSpacing: 3.5,        // finer divisions than this are left out
@@ -224,6 +225,13 @@ window.createFolioZoom = (hooks) => {
     if (note) {
       note.setAttribute('x', Math.max(Number(note.getAttribute('x')), note.getComputedTextLength() / 2));
     }
+    // The high-contrast strip: one piece under both rulers, their numbers and the title.
+    const half = r.titleWidth / 2;
+    const words = note ? Number(note.getAttribute('x')) + layout.cmStart + note.getComputedTextLength() / 2 : 0;
+    const from = Math.max(0, Math.min(layout.left, at - half) - RULER.margin);
+    const to = Math.min(vw, Math.max(layout.right, at + half, words) + RULER.margin);
+    r.paper.style.left = `${from}px`;
+    r.paper.style.width = `${Math.max(0, to - from)}px`;
     // Until dragged up or down, the rulers rest no lower than the paper's bottom edge.
     const paperBottom = view.cy + (view.page.h * view.k) / 2;
     r.y = r.lift ?? clamp(paperBottom - r.el.offsetTop - RULER.height, RULER.height - size().vh, 0);
@@ -246,9 +254,11 @@ window.createFolioZoom = (hooks) => {
     el.className = 'zoom-ruler';
     el.setAttribute('aria-hidden', 'true');
     svg.setAttribute('height', RULER.height);
-    el.append(svg);
+    const paper = document.createElement('div');   // shown in high contrast only
+    paper.className = 'zoom-ruler-paper';
+    el.append(paper, svg);
     // shift and lift: where they are dragged to (no lift: resting). y: where they are drawn.
-    return { el, svg, shift: 0, dragged: false, lift: null, y: 0, titleWidth: 0 };
+    return { el, svg, paper, shift: 0, dragged: false, lift: null, y: 0, titleWidth: 0 };
   }
 
   /* Move by a drag: sideways moves the meeting point, up and down moves the lot. */
