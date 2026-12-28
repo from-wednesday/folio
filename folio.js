@@ -18,8 +18,8 @@
     flickMs: 300,                  // "quick" means released within this time
     gutter: 0.03,                  // right margin, as a share of a page (tape width)
     liftDegrees: 26,
-    tiltDegrees: 35,               // the most a closed folio gives when pulled the wrong way
-    breakaway: 0.55,               // of the cover's width: pull this far and it turns over
+    tiltDegrees: 40,               // the most a closed folio gives when pulled the wrong way
+    breakaway: 0.95,               // of the cover's width: pull this far and it turns over
     iconSize: 32,                  // px, the accessibility icon
     iconInset: 18,                 // px from the screen's top and side, at least
     iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
