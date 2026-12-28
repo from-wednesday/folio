@@ -34,7 +34,7 @@ window.createFolioRotary = (hooks) => {
   const ENQUIRY = {
     address: 'ddessauer@swin.edu.au',
     subject: 'an enquiry from your folio',
-    body: 'I have a question about one of your artworks ',   // the title follows
+    body: 'Hello Wednesday. I have a question about one of your artworks: ',   // the title follows
   };
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
