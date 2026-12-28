@@ -843,12 +843,12 @@ html, body {
   transition: opacity .2s .3s, visibility 0s .3s, scale .4s .3s cubic-bezier(.3, 1.8, .5, 1);
 }
 
-.a11y-toggle svg { display: block; fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; }
-.a11y-toggle .a11y-head { fill: #000; stroke: none; }
+.a11y-toggle svg { display: block; fill: #000; }
+.a11y-toggle .a11y-disc { fill: none; }
 .a11y-toggle:focus-visible { outline: 2px solid #f3efe6; outline-offset: 0; }
 
 .is-contrast .a11y-toggle { z-index: 6; }
-.is-contrast .a11y-disc { fill: #fff; }
+.is-contrast .a11y-toggle .a11y-disc { fill: #fff; }
 
 /* ---------- High contrast ---------- */
 
