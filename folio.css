@@ -262,6 +262,29 @@ html, body {
     var(--tape-outside);
 }
 
+/* The fanned turn (folio.js builds and places it). Real 3D, so nothing here may flatten it. */
+.fan,
+.fan > .fan-hinge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.fan > .fan-hinge { right: auto; bottom: auto; transform-origin: 0 0; }
+.fan .fan-hinge .cover-face {
+  visibility: visible;
+  transform: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.fan .fan-hinge .face-away { transform: rotateY(180deg); }
+.fan > .fan-leaf {
+  background: var(--paper);
+  border-radius: 1px;
+  box-shadow: inset -7px 0 8px -4px rgb(70 52 25 / .5), 0 0 1px rgb(40 25 5 / .7);
+}
+
 /* ---------- Sheets ---------- */
 
 .sheet,

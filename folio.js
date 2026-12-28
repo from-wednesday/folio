@@ -25,6 +25,8 @@
     iconGap: 8,                    // px of kraft kept between the icon and a board edge or tape
     iconTopMax: 36,                // px: the top matches the side no further than this
     thickness: 0.03,               // of a page's width: the depth shown by the spine in a turn
+    fanDegrees: 14,                // how far the covers part when a turn leads with the open side
+    fanLeaves: 9,
     liftPerspective: 1900,        // px; smaller is more dramatic
     openDuration: 950,             // ms
     slamDuration: 420,             // ms for the rest of a turn, once a drag breaks away
@@ -1084,6 +1086,67 @@
     shut();
   }
 
+  /* A stand-in for the closed folio, built in 3D for a turn that leads with the open side:
+     two covers and some leaves, hinged at the spine. It is modelled front up, spine on the
+     left, so 0 degrees is the front view and 180 the back. */
+  function buildFan() {
+    const make = (className) => {
+      const el = document.createElement('div');
+      el.className = className;
+      return el;
+    };
+    const face = (cover, which, away) => {
+      const el = cover.querySelector(`.cover-${which}`).cloneNode(true);
+      el.removeAttribute('aria-hidden');
+      el.querySelector('[id]')?.removeAttribute('id');
+      el.classList.toggle('face-away', away);
+      return el;
+    };
+    const fan = make('fan');
+    fan.setAttribute('aria-hidden', 'true');
+    const front = make('fan-hinge front-cover');
+    front.append(face(dom.cover, 'outside', false), face(dom.cover, 'inside', true));
+    const back = make('fan-hinge back-cover');
+    back.append(face(dom.back, 'outside', true), face(dom.back, 'inside', false));
+    const binding = make('folio-spine');
+    const leaves = Array.from({ length: CONFIG.fanLeaves }, (_, i) => {
+      const { x, y } = computePageOffsets(i + 1);            // the same unevenness as the sheets
+      return { el: make('fan-hinge fan-leaf'), w: 0.91 + x / 350, h: 0.89 + y / 170, drift: x / 14 };
+    });
+    fan.append(back, binding, ...leaves.map((leaf) => leaf.el), front);
+
+    function render({ angle, cx, scale, splay }) {
+      const { vh, W, H } = state.metrics;
+      const half = (W * scale) / 2;
+      const depth = W * scale * CONFIG.thickness;            // at the spine, as in any turn
+      const top = (-H * scale) / 2;
+      // z: distance from the middle of the folio. turn: degrees about the spine, + towards the back.
+      const hinge = (el, z, turn, y = top) => {
+        el.style.transform = `translate3d(${-half}px, ${y}px, ${z}px) rotateY(${turn}deg) scale(${scale})`;
+      };
+      fan.style.transform = `translate(${cx}px, ${vh / 2}px) perspective(2400px) rotateY(${angle}deg)`;
+      for (const [el, z] of [[front, depth / 2], [back, -depth / 2]]) {
+        el.style.width = `${W}px`;
+        el.style.height = `${H}px`;
+        hinge(el, z, (-Math.sign(z) * splay) / 2);
+      }
+      leaves.forEach(({ el, w, h, drift }, i) => {
+        const at = (i + 1) / (leaves.length + 1);            // 0 at the back, 1 at the front
+        el.style.width = `${W * w}px`;
+        el.style.height = `${H * h}px`;
+        const open = splay / CONFIG.fanDegrees;
+        hinge(el, depth * (at - 0.5), splay * (0.5 - at) + drift * open, (-H * h * scale) / 2);
+      });
+      binding.style.width = `${depth}px`;
+      binding.style.height = `${H * scale}px`;
+      binding.style.setProperty('--scale', scale);
+      binding.style.transform =
+        `translate3d(${-half}px, ${top}px, 0) rotateY(90deg) translateX(${-depth / 2}px)`;
+    }
+
+    return { el: fan, render };
+  }
+
   /* Turn the closed folio over: from the back to the landing view at sheet 1, or from
      the front to the back cover. A drag passes the angle it has already reached. */
   function flipFolio(from = 0, dir = 1) {
@@ -1107,6 +1170,8 @@
       state.turning = false;
       setPhase('closed');
       renderCover();
+      fan?.el.remove();
+      dom.folio.hidden = false;
       dom.announcer.textContent = side === 'front'
         ? 'Folio closed' : 'Folio closed, back cover facing up';
       dom.stage.focus({ preventScroll: true });
@@ -1119,6 +1184,11 @@
       return;
     }
 
+    // A drag leads with the spine. A tap or key leads with the open side, which fans.
+    const fan = from ? null : buildFan();
+    const facing = state.side === 'back' ? 180 : 0;
+    if (fan) dom.folio.after(fan.el);
+
     state.turning = true;
     setPhase('closing');
     const k0 = from / 180;
@@ -1129,15 +1199,17 @@
       const k = from ? k0 + (1 - k0) * (0.25 * t + 0.75 * t ** 3) : t;
       const u = (k - k0) / (1 - k0);
       if (k >= 0.5 && !landed) land();           // edge on: swap faces
-      renderCover({
-        angle: dir * 180 * (k < 0.5 ? k : k - 1),
-        cx: lerp(start.cx, end.cx, u),
-        scale: lerp(start.scale, end.scale, u),
-      });
+      const pose = { cx: lerp(start.cx, end.cx, u), scale: lerp(start.scale, end.scale, u) };
+      if (fan) {
+        fan.render({ ...pose, angle: facing + dir * 180 * k, splay: CONFIG.fanDegrees * Math.sin(Math.PI * k) });
+      } else {
+        renderCover({ ...pose, angle: dir * 180 * (k < 0.5 ? k : k - 1) });
+      }
       if (k < 1) state.coverRaf = requestAnimationFrame(step);
       else finish();
     };
-    state.coverRaf = requestAnimationFrame(step);
+    step(began);                                 // draw before the folio is hidden
+    if (fan) dom.folio.hidden = true;           // visibility wouldn't hide the faces
   }
 
   /* ---------- Input ---------- */
