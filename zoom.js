@@ -18,6 +18,8 @@ window.createFolioZoom = (hooks) => {
     clear: 8,               // px left around the accessibility icon when the sheet is drawn off it
     letGo: 0.25,            // a pinch released this close to the page goes back to it
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
+    handover: 0.08,         // lift left when a visit takes the sheet back early
+    slip: 0.1,              // s, how quickly a sheet caught while landing comes to rest
   };
 
   /* Sizes in px, taken from the ruler artwork. Only the horizontal spacing ever changes. */
@@ -145,7 +147,8 @@ window.createFolioZoom = (hooks) => {
     view.el.style.width = `${w}px`;
     view.el.style.height = `${h}px`;
     view.el.style.transform =
-      `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) rotate(${page.rotate * (1 - t)}deg)`;
+      `translate3d(${cx + (view.slip?.x || 0) - w / 2}px, ${cy + (view.slip?.y || 0) - h / 2}px, 0) `
+      + `rotate(${page.rotate * (1 - t)}deg)`;
     view.veil.style.opacity = t;
     toggle.style.setProperty('--lift', t);
     if (view.caption) view.caption.style.opacity = t;
@@ -335,6 +338,12 @@ window.createFolioZoom = (hooks) => {
             view.zoom = null;
           }
         }
+        if (view.slip) {                         // still arriving from its flight
+          const left = Math.exp(-dt / ZOOM.slip);
+          view.slip.x *= left;
+          view.slip.y *= left;
+          if (Math.hypot(view.slip.x, view.slip.y) < 0.5) view.slip = null;
+        }
         if (view.holding) {                      // held short of fit: settle there
           view.hold += (view.k - view.hold) * (1 - Math.exp(-dt / ZOOM.liftEase));
           if (view.hold - view.k < 0.0005) {
@@ -365,8 +374,9 @@ window.createFolioZoom = (hooks) => {
         }
       }
       render();
-      if (view.exiting && !view.zoom) return finish();
-      if (view.zoom || view.slide || view.glide || view.holding) view.raf = requestAnimationFrame(step);
+      const early = view.early && lifted() < ZOOM.handover;
+      if (view.exiting && (!view.zoom || early)) return finish();
+      if (view.zoom || view.slide || view.glide || view.holding || view.slip) view.raf = requestAnimationFrame(step);
       else showLoupe();
     };
     view.raf = requestAnimationFrame(step);
@@ -375,7 +385,7 @@ window.createFolioZoom = (hooks) => {
   function halt() {
     cancelAnimationFrame(view.raf);
     view.raf = 0;
-    view.zoom = view.slide = view.glide = null;
+    view.zoom = view.slide = view.glide = view.slip = null;
     view.holding = false;
   }
 
@@ -427,7 +437,7 @@ window.createFolioZoom = (hooks) => {
 
     view = {
       sheet, overlay, veil, el, preview, caption, ruler,
-      hold: 0, holding: false,
+      hold: 0, holding: false, slip: sheet.slip,
       free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
@@ -509,9 +519,10 @@ window.createFolioZoom = (hooks) => {
 
   function finish() {
     halt();
-    const { sheet, overlay, loupe, after } = view;
+    const { sheet, overlay, loupe, after, level, page, k, cx, cy } = view;
     if (loupe) { loupe.img.removeAttribute('src'); }   // keep only one loupe in memory
     sheet.hide(false);
+    if (k > 1.001) sheet.ease(k, cx - page.cx, cy - page.cy);   // it finishes settling in the folio
     overlay.remove();
     stage.classList.remove('is-close');
     toggle.style.removeProperty('--lift');
@@ -519,7 +530,7 @@ window.createFolioZoom = (hooks) => {
     pan = null;
     hooks.closed();
     hooks.announce();
-    if (after) after();
+    if (after) after(level);
   }
 
   /* For the index's info mode: bring a sheet to fit, as the first "+" does. */
@@ -534,10 +545,28 @@ window.createFolioZoom = (hooks) => {
     return true;
   }
 
-  /* Go back to the folio, then carry on. */
-  function LeaveCloseView(after) {
+  /* How deep the look is: how far lifted towards fit, and how far beyond it. */
+  function depth() {
+    const fit = fitScale();
+    return { part: clamp((view.k - 1) / (fit - 1), 0, 1), over: Math.max(1, view.k / fit) };
+  }
+
+  /* Look at another sheet as closely as the last one. */
+  function ReturnCloseView(index, { part, over }) {
+    if (!enter(index)) return;
+    const fit = fitScale();
+    const short = part < 0.999;
+    const k = short ? 1 + (fit - 1) * part : Math.min(fit * over, maxScale());
+    view.hold = short ? k : 0;
+    zoomTo(k, centre());
+  }
+
+  /* Go back to the folio, then carry on. `early` carries on before it has quite landed. */
+  function LeaveCloseView(after, early = false) {
     if (!view) return after();
+    view.level ||= depth();
     view.after = after;
+    view.early = early;
     exit();
   }
 
@@ -865,5 +894,5 @@ window.createFolioZoom = (hooks) => {
     document.addEventListener(type, onGesture, { passive: false });
   }
 
-  return { OpenCloseView, LeaveCloseView };
+  return { OpenCloseView, LeaveCloseView, ReturnCloseView };
 };

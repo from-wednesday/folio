@@ -16,6 +16,7 @@ window.createFolioDrawer = (hooks) => {
     height: 0.88,           // of the window; a full portrait sheet is 0.92
     creditGap: 40,          // from the centre to each half of the credit line, as folio.css
     lockDistance: 7,
+    peek: 700,              // ms the buttons are left showing, before folding back to half
     commitPx: 40,           // a drag this long always moves it on by at least one place
     coast: 0.18,            // seconds of travel a release carries on for, to pick the place
     flickPx: 12,
@@ -123,7 +124,10 @@ window.createFolioDrawer = (hooks) => {
       hooks.LeaveCloseView(() => hooks.go(index));
     },
     visit(index, landed) {        // the same journey, with the index left out
-      hooks.LeaveCloseView(() => hooks.go(index, landed));
+      hooks.LeaveCloseView((level) => hooks.go(index, landed, {
+        pause: level ? 0 : undefined,                      // nothing is folding away
+        arrived: level && (() => hooks.ReturnCloseView(index, level)),
+      }), true);
     },
   });
   el.querySelector('.drawer-edge').before(rotary.el, ...rotary.notes, rotary.actions);  // the lit edge passes over
@@ -146,8 +150,10 @@ window.createFolioDrawer = (hooks) => {
   let available = false;
   let intro = false;        // on screen early, while the cover is still opening
   let arriving = false;     // not yet at the far end of its overshoot
-  let infoMode = false;     // over the close look: open or folded, nothing between
+  let infoMode = false;     // over the close look: the same three places
   let folioScroll = null;   // where the pointer was for a scroll that began on the folio
+  let peek = 0;             // timer: out from half to show the buttons, due to fold back
+  const stay = () => { clearTimeout(peek); peek = 0; };
   let foldedX = 0;
   let openX = 0;
 
@@ -307,6 +313,7 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function settle(to, v = 0, spring = DRAWER.spring) {
+    stay();                                      // any other move replaces a peek
     const changed = (to !== FOLDED) !== isOpen();
     const arrival = spring === DRAWER.arrival;
     if (!arrival) land();                        // taken over part-way
@@ -392,14 +399,19 @@ window.createFolioDrawer = (hooks) => {
   /* ---------- Info mode ---------- */
 
   /* The close look is arriving, by "info" or by a pinch or scroll on the current
-     piece. An index that is out stays out: fully open or folded, nothing between. */
+     piece. An index that is out stays out, and the dial rolls back to that piece.
+     From half out it peeks, to show the buttons, then folds back. */
   function CloseViewEntering() {
     if (!isOpen()) return;
     infoMode = true;
     stage.classList.add('is-info');
     el.setAttribute('aria-modal', 'false');
     rotary.SetInfoContent(true);
-    if (target === HALF) settle(OPEN);
+    const wait = rotary.recall(hooks.current());
+    if (target === HALF && !reducedMotion.matches) {
+      settle(OPEN);
+      peek = setTimeout(() => settle(HALF), wait + DRAWER.peek);
+    }
   }
 
   function CloseViewLeft() {
@@ -407,6 +419,7 @@ window.createFolioDrawer = (hooks) => {
     stage.classList.remove('is-info');
     rotary.SetInfoContent(false);
     el.setAttribute('aria-modal', String(isOpen()));
+    if (peek) settle(HALF);                      // left before the peek was over
   }
 
   /* ---------- Pointers ---------- */
@@ -430,6 +443,7 @@ window.createFolioDrawer = (hooks) => {
     swallow = false;
     folioScroll = null;
     const inside = el.contains(event.target);
+    if (inside) stay();
     // Outside the index belongs to the close look, and so do the keys that follow.
     if (infoMode && !inside) return stage.focus({ preventScroll: true });
     if (!available || !live() || (!inside && !isOpen())) return;
@@ -531,7 +545,7 @@ window.createFolioDrawer = (hooks) => {
      heading when let go, and never short of the next one along after a clear pull. */
   function landing(done, event, v) {
     const heading = p + v * DRAWER.coast;
-    const places = infoMode ? [FOLDED, OPEN] : [FOLDED, HALF, OPEN];
+    const places = [FOLDED, HALF, OPEN];
     const nearest = places.reduce((best, place) => (
       Math.abs(restingAt(place) - heading) < Math.abs(restingAt(best) - heading) ? place : best
     ));
@@ -568,6 +582,7 @@ window.createFolioDrawer = (hooks) => {
     const toggle = event.key === 'i' || event.key === 'I';
     if (!toggle && !isOpen()) return;
     if (infoMode && !toggle && !el.contains(event.target)) return;   // the close look's keys
+    if (event.key.startsWith('Arrow') || el.contains(event.target)) stay();
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       claim(event);
       return rotary.step(event.key === 'ArrowUp' ? -1 : 1);
@@ -599,6 +614,7 @@ window.createFolioDrawer = (hooks) => {
       }
     }
     if (infoMode && !el.contains(event.target)) return;
+    if (el.contains(event.target)) stay();
     if (isOpen() && !(event.type === 'wheel' && event.metaKey)) {
       if (OnCurrentPiece(event.target)) return;   // zoom.js takes it
       claim(event);

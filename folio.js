@@ -35,6 +35,7 @@
     linkBeat: 110,                 // ms between the cover landing and the first sheet leaving
     goPause: 70,                   // ms after "go" before the first sheet leaves, as the index folds
     landing: 0.3,                  // share of the last turn still to go when it counts as landing
+    arrive: 0.1,                   // share still to go when the close look may return
     riffleStep: 130,               // ms between sheets leaving, on average
     spring: { stiffness: 170, damping: 24 },
   };
@@ -352,11 +353,12 @@
     const lift = Math.sin(Math.PI * clamp(p, 0, 1));
     const angle = motion && !reducedMotion.matches ? -motion.tilt * lift * CONFIG.liftDegrees : 0;
 
-    const x = lerp(W / 2, -W / 2, p) - node.w / 2 + node.offset.x;
-    const y = (H - node.h) / 2 + node.offset.y;
+    const x = lerp(W / 2, -W / 2, p) - node.w / 2 + node.offset.x + (node.ease?.x || 0);
+    const y = (H - node.h) / 2 + node.offset.y + (node.ease?.y || 0);
     // 3D only while moving: a resting sheet stays flat and cheap to draw.
     node.el.style.transform = `translate(${x}px, ${y}px) rotate(${node.offset.rotate}deg)`
-      + (motion ? ` perspective(${CONFIG.liftPerspective}px) rotateY(${angle}deg)` : '');
+      + (motion ? ` perspective(${CONFIG.liftPerspective}px) rotateY(${angle}deg)` : '')
+      + (node.ease ? ` scale(${node.ease.scale})` : '');
 
     updateSheetShadow(index, { x, y, angle, lift: reducedMotion.matches ? 0 : lift });
   }
@@ -1282,6 +1284,20 @@
     syncFolioLayout();
   }
 
+  /* A sheet handed back before it has quite landed settles here, even while turning. */
+  function easeSheet(index, scale, x, y) {
+    const node = state.mounted.get(index);
+    const start = performance.now();
+    const step = (now) => {
+      const left = Math.exp(-Math.max(0, now - start) / 70);
+      node.ease = left > 0.02
+        ? { scale: 1 + (scale - 1) * left, x: x * left, y: y * left } : null;
+      renderSheet(index);
+      if (node.ease) requestAnimationFrame(step);
+    };
+    step(start);
+  }
+
   /* ---------- Close look (zoom.js) ---------- */
 
   const zoomHooks = {
@@ -1307,12 +1323,22 @@
       const item = state.works[index];
       const node = state.mounted.get(index);
       if (!node || !item.previewSource || state.failed.has(index)) return null;
+      const middle = () => {
+        const box = node.el.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      };
       const motion = state.motion.get(index);
+      let slip = null;
       if (motion) {
+        const was = middle();
         cancelAnimationFrame(motion.raf);
         finishMotion(index);
+        const is = middle();
+        slip = { x: was.x - is.x, y: was.y - is.y };
       }
       return {
+        slip,
+        ease: (scale, x, y) => easeSheet(index, scale, x, y),
         title: item.title,
         width: item.width,
         height: item.height,
@@ -1374,7 +1400,7 @@
 
   /* Turn sheets one after another until the target is on the right, opening the cover
      first for a link. Only sheets with images are seen: the few at each end. */
-  function runSequence(target, linked, landed) {
+  function runSequence(target, linked, landed, { pause = CONFIG.goPause, arrived } = {}) {
     const start = state.index;
     const back = target < start;
     // [from, to) is left out.
@@ -1391,6 +1417,7 @@
       from: reducedMotion.matches ? to : from,
       to,
       landed,                                    // called once, as the last sheet comes down
+      arrived,                                   // called once, a little later
       raf: 0,
     };
     state.sequence = sequence;
@@ -1418,8 +1445,8 @@
 
       if (!opened) {
         waited += elapsed;
-        const pause = linked ? CONFIG.linkPause : CONFIG.goPause;
-        if (waited >= pause && (imagesReady() || waited >= CONFIG.linkWaitMax)) {
+        const hold = linked ? CONFIG.linkPause : pause;
+        if (waited >= hold && (imagesReady() || waited >= CONFIG.linkWaitMax)) {
           opened = true;
           if (reducedMotion.matches) {
             state.index = target;                // no riffle: open at the sheet
@@ -1431,9 +1458,14 @@
         clock += elapsed;
         while (next < count && leaves[next] <= clock) settleSheetMove(flyers[next++], !back);
         if (next === count) {
-          const landing = [...state.motion]
-            .every(([i, m]) => Math.abs(m.p - restingP(i)) < CONFIG.landing);
-          if (landing) land(sequence);
+          const within = (most) => [...state.motion]
+            .every(([i, m]) => Math.abs(m.p - restingP(i)) < most);
+          if (within(CONFIG.landing)) land(sequence);
+          if (sequence.arrived && within(CONFIG.arrive)) {
+            const back = sequence.arrived;
+            sequence.arrived = null;
+            back();
+          }
           if (state.motion.size === 0) return endSequence();
         }
       }
@@ -1444,7 +1476,7 @@
 
   /* ---------- From the index: go and share ---------- */
 
-  function goToSheet(target, landed) {
+  function goToSheet(target, landed, options = {}) {
     if (state.phase !== 'open' || state.sequence || target === state.index) return;
     cancelDrag();
     for (const m of state.motion.values()) cancelAnimationFrame(m.raf);
@@ -1454,9 +1486,10 @@
       syncFolioLayout();
       announce();
       if (landed) landed();
+      if (options.arrived) options.arrived();
       return;
     }
-    runSequence(target, false, landed);
+    runSequence(target, false, landed, options);
   }
 
   /* Fetch, but don't show, what "go" would land on, so it need not wait. */
@@ -1578,7 +1611,8 @@
         share: shareSheet,
         warm: warmSheet,
         OpenCloseView: (index) => !!closeLook?.OpenCloseView(index),
-        LeaveCloseView: (after) => (closeLook ? closeLook.LeaveCloseView(after) : after()),
+        LeaveCloseView: (after, early) => (closeLook ? closeLook.LeaveCloseView(after, early) : after()),
+        ReturnCloseView: (index, level) => closeLook?.ReturnCloseView(index, level),
       });
     }
     // After the folio's own resize handler, so the zoom layer reads new positions.
