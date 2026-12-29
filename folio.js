@@ -66,7 +66,8 @@
     openness: 0,         // 0 = closed, 1 = open
     mounted: new Map(),  // index -> { el, shadow, w, h, offset }
     motion: new Map(),   // index -> { p, v, dir, tilt, raf }  (p: 0 right, 1 left)
-    failed: new Set(),
+    failed: new Set(),   // previews that could not be fetched, by index
+    fetched: new Set(),  // previews that have arrived at least once
     drag: null,
     coverDrag: null,
     swing: null,         // { key, to } while a cover is moving on its own
@@ -189,11 +190,52 @@
 
   /* ---------- Mounting and layout ---------- */
 
+  /* The ghost sheet: says why there is no picture on it. */
   function showPlaceholder(el, title) {
+    const about = document.createElement('p');
+    about.textContent = `This work ‘${title}’ is currently unavailable.`;
+    const why = document.createElement('p');
+    const aside = document.createElement('em');
+    aside.textContent = '(or it might be my fault)';
+    why.append('It might be your internet connection ', aside, '.');
     el.classList.add('is-missing');
-    el.textContent = title;
+    el.previousElementSibling?.classList.add('is-ghost');    // its shadow
+    el.replaceChildren(about, why);
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', title);
+    el.setAttribute('aria-label', `${about.textContent} ${why.textContent}`);
+  }
+
+  /* A work is struck through in the index if its preview failed, or if the connection
+     is down and it never arrived. */
+  const unavailable = (index) => !state.works[index].previewSource || state.failed.has(index)
+    || (!navigator.onLine && !state.fetched.has(index));
+
+  function markIndex(index) {
+    if (drawer) drawer.unavailable(index, unavailable(index));
+  }
+
+  /* Every attempt at a preview reports here. A ghost whose picture has turned up takes it. */
+  function setFetched(index, ok) {
+    if (ok) {
+      state.failed.delete(index);
+      state.fetched.add(index);
+    } else state.failed.add(index);
+    markIndex(index);
+    const node = state.mounted.get(index);
+    if (ok && node?.loaded && node.el.classList.contains('is-missing')) {
+      unloadSheet(index);
+      loadSheet(index);
+    }
+  }
+
+  /* Fetch a preview without showing it. */
+  function probePreview(index) {
+    const source = state.works[index].previewSource;
+    if (!source) return;
+    const img = new Image();
+    img.addEventListener('load', () => setFetched(index, true));
+    img.addEventListener('error', () => setFetched(index, false));
+    img.src = source;
   }
 
   /* Every sheet exists as a blank of the right size; only those near the top carry an image. */
@@ -223,16 +265,17 @@
     node.loaded = true;
     if (!item.previewSource || state.failed.has(index)) {
       showPlaceholder(node.el, item.title);
+      probePreview(index);                       // it may be back
       return;
     }
     const img = new Image();
     img.alt = item.title;
     img.draggable = false;
     img.decoding = 'async';
+    img.addEventListener('load', () => setFetched(index, true));
     img.addEventListener('error', () => {
-      if (!img.isConnected) return;              // already unloaded
-      state.failed.add(index);
-      showPlaceholder(node.el, item.title);
+      setFetched(index, false);
+      if (img.isConnected) showPlaceholder(node.el, item.title);    // not already unloaded
     });
     img.src = item.previewSource;
     node.el.append(img);
@@ -243,6 +286,7 @@
     node.loaded = false;
     node.el.textContent = '';
     node.el.classList.remove('is-missing');
+    node.shadow.classList.remove('is-ghost');
     node.el.removeAttribute('role');
     node.el.removeAttribute('aria-label');
   }
@@ -302,6 +346,16 @@
         : i - state.index - skippedIn(state.index, i);
       const shade = (Math.min(depth, CONFIG.shadeSteps) / CONFIG.shadeSteps) * CONFIG.shadeMax;
       node.el.style.setProperty('--shade', shade.toFixed(3));
+      // Ghosts are see-through, so only the top resting one of each pile carries its words.
+      let under = false;
+      if (!flying) {
+        const step = i < state.index ? 1 : -1;
+        const stop = i < state.index ? state.index : state.index - 1;
+        for (let j = i + step; j !== stop && !under; j += step) {
+          under = !skipped(j) && !state.motion.has(j);
+        }
+      }
+      node.el.classList.toggle('is-under', under);
       node.shadow.hidden = depth >= CONFIG.shadowDepth;
       if (motion && z > leaderZ) [leader, leaderZ] = [i, z];
 
@@ -1496,7 +1550,7 @@
   function warmSheet(target) {
     const lo = Math.max(0, target - CONFIG.window);
     for (const work of state.works.slice(lo, target + CONFIG.window + 1)) {
-      if (work.previewSource) new Image().src = work.previewSource;
+      probePreview(state.works.indexOf(work));
     }
   }
 
@@ -1615,6 +1669,13 @@
         ReturnCloseView: (index, level) => closeLook?.ReturnCloseView(index, level),
       });
     }
+    const markAll = () => state.works.forEach((_, i) => markIndex(i));
+    markAll();                                   // whatever failed before the index existed
+    window.addEventListener('offline', markAll);
+    window.addEventListener('online', () => {
+      markAll();
+      for (const i of state.failed) probePreview(i);
+    });
     // After the folio's own resize handler, so the zoom layer reads new positions.
     if (window.createFolioZoom) closeLook = window.createFolioZoom(zoomHooks);
     startSequence();

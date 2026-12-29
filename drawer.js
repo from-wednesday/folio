@@ -642,6 +642,7 @@ window.createFolioDrawer = (hooks) => {
 
   return { arrive, reach: () => foldedX - DRAWER.arriveFrom / 10 - DRAWER.clearance, forget: rotary.forget,
     follow: (index) => (isOpen() ? rotary.follow(index) : rotary.forget()),
+    unavailable: rotary.unavailable,
     IsOut: () => isOpen() && !infoMode,
     CloseIndex: () => settle(FOLDED),
     CloseViewEntering, CloseViewLeft,

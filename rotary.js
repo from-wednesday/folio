@@ -557,6 +557,14 @@ window.createFolioRotary = (hooks) => {
     fit,
     layout,
 
+    /* Strike a title through while its picture can't be had. It can still be chosen. */
+    unavailable(index, on) {
+      const item = items[index];
+      item.classList.toggle('is-unavailable', on);
+      if (on) item.setAttribute('aria-label', `${titles[index]}, unavailable`);
+      else item.removeAttribute('aria-label');
+    },
+
     /* As the drawer is called out, silently: the dial is as it was left, unless the
        folio has since moved, when the sheet now showing comes to the middle. */
     sync(index) {
