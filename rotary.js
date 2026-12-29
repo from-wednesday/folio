@@ -569,16 +569,12 @@ window.createFolioRotary = (hooks) => {
       render();
     },
 
-    /* Roll back to the sheet being looked at. Returns roughly how many ms it will
-       be until the bar shows its two buttons. */
+    /* Roll back to the sheet being looked at. */
     recall(index) {
       const to = clamp(index, 0, last);
       current = home = to;
-      const distance = Math.abs(to - pos);
-      if (distance) goTo(to);
+      if (to !== pos) goTo(to);
       else settleBar();
-      const travel = distance > 0.012 ? 90 * Math.log(distance / 0.012) : 0;
-      return travel + (distance >= 1 || fading ? ROTARY.settle + ROTARY.morph : 0);
     },
 
     /* The folio has been turned by hand with the list out: turn to match. */
