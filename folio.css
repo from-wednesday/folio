@@ -439,7 +439,7 @@ html, body {
   justify-content: center;
   gap: .8em;
   padding: 1.5rem;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  background: color-mix(in srgb, var(--paper) 66%, transparent);
   color: #26211c;
   font: 400 clamp(.85rem, 2vh, 1.15rem) / 1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   text-align: center;
