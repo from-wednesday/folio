@@ -47,6 +47,7 @@
     logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pageTitle = document.title;   // index.html's own, for when no work is showing
   let drawer = null;           // set in init
   // The cloth spine's side face, seen only while a closed folio turns spine first.
   const spine = document.createElement('div');
@@ -294,8 +295,16 @@
   /* The sheet on the right; at the very end, the last one. */
   const currentSheet = () => Math.min(state.index, state.works.length - 1);
 
-  function syncFolioLayout() {
-    const n = state.works.length;
+/* Names the work on the right; otherwise the page keeps its own title. */
+function updateTitle() {
+  if (state.sequence) return;                  // only the destination is worth naming
+  const work = state.phase === 'open' ? state.works[state.index] : null;
+  document.title = work ? `‘${work.title}’ ${state.title}` : pageTitle;
+}
+
+function syncFolioLayout() {
+  updateTitle();
+  const n = state.works.length;
     if (drawer && currentSheet() !== state.shown) {
       state.shown = currentSheet();
       // A riffle is the index's own doing; a turn by hand carries the dial with it.
@@ -1613,7 +1622,6 @@
       return;
     }
 
-    document.title = state.title;
     dom.logotype.textContent = state.title;
     dom.cover.setAttribute('aria-label', `Open ${state.title}`);
     dom.stage.setAttribute('aria-label', state.title);
