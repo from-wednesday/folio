@@ -43,7 +43,7 @@
   const $ = (id) => document.getElementById(id);
   const dom = {
     stage: $('stage'), folio: $('folio'), sheets: $('sheets'), cover: $('cover'),
-    back: $('back'),
+    back: $('back'), backLayer: $('back-layer'), moreLink: $('more-link'),
     logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1014,6 +1014,9 @@ function syncFolioLayout() {
     dom.back.style.transform = `rotateY(${-180 * f}deg)`;
     dom.back.classList.toggle('is-past-vertical', f > 0.5);
     dom.back.style.zIndex = f > 0 ? 100000 : 0;
+    dom.backLayer.style.transform = dom.back.style.transform;
+    dom.backLayer.style.zIndex = dom.back.style.zIndex;
+    dom.backLayer.hidden = f > 0.5;              // now facing away
     dom.cover.style.transform = `rotateY(${angle}deg)`;
     const past = angle < -90;
     dom.cover.classList.toggle('is-past-vertical', past);
@@ -1048,6 +1051,7 @@ function syncFolioLayout() {
     dom.stage.classList.toggle('is-folio-open', phase === 'open' || phase === 'opening');
     dom.stage.classList.toggle('is-folio-settled', phase === 'open');
     dom.sheets.inert = closed;
+    dom.moreLink.inert = closed;                 // no tabbing to it under a cover
     if (closed) state.introDue = state.side === 'front';
     syncFolioLayout();
     if (phase === 'open') {
