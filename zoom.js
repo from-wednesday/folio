@@ -20,6 +20,8 @@ window.createFolioZoom = (hooks) => {
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
     handover: 0.08,         // lift left when a visit takes the sheet back early
     slip: 0.1,              // s, how quickly a sheet caught while landing comes to rest
+    flickPx: 30,            // sideways travel that turns a sheet no wider than the screen
+    flickMs: 300,           // and it must be released within this time
   };
 
   /* Sizes in px, taken from the ruler artwork. Only the horizontal spacing ever changes. */
@@ -436,7 +438,7 @@ window.createFolioZoom = (hooks) => {
     if (ruler) overlay.insertBefore(ruler.el, caption);
 
     view = {
-      sheet, overlay, veil, el, preview, caption, ruler,
+      index, sheet, overlay, veil, el, preview, caption, ruler,
       hold: 0, holding: false, slip: sheet.slip,
       free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
       page: sheet.place(), k: 1, cx: 0, cy: 0,
@@ -787,6 +789,7 @@ window.createFolioZoom = (hooks) => {
     pan = null;
     view.overlay.classList.remove('is-panning');
     if (done.onRuler && done.moved) return showLoupe();   // stays where it is let go
+    if (flickTurn(event, done)) return;
 
     if (event.type === 'pointerup' && !done.moved && !spent && event.timeStamp - done.startT < 400) {
       if (done.onTitle) {                        // hidden until the next close look
@@ -804,6 +807,22 @@ window.createFolioZoom = (hooks) => {
       view.glide = { x: (last.x - first.x) * per, y: (last.y - first.y) * per };
       animate();
     } else showLoupe();
+  }
+
+  /* A quick sideways flick on a sheet no wider than the screen has nothing to pan:
+     it goes back to the folio and turns instead. Left is forward, as in the folio. */
+  function flickTurn(event, done) {
+    if (event.type !== 'pointerup' || spent || done.onRuler) return false;
+    if (view.page.w * view.k > size().vw + 1) return false;
+    const dx = event.clientX - done.startX;
+    const dy = event.clientY - done.startY;
+    if (event.timeStamp - done.startT > ZOOM.flickMs
+      || Math.abs(dx) < ZOOM.flickPx
+      || Math.abs(dx) < Math.abs(dy) * 1.5) return false;
+    const turn = hooks.turnFrom(view.index, dx < 0 ? 1 : -1);
+    if (!turn) return false;
+    LeaveCloseView(turn, true);                  // turn while it is still settling
+    return true;
   }
 
   /* Double tap returns to the folio from any depth; one tap beside the sheet does too. */

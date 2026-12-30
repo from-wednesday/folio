@@ -1374,6 +1374,16 @@ function syncFolioLayout() {
     interrupt: cancelDrag,
     entering: () => drawer?.CloseViewEntering(),
     closed: () => drawer?.CloseViewLeft(),
+    /* A flick in the close look: what to do once back in the folio. Null: no sheet that way. */
+    turnFrom(index, step) {
+      const target = index + step;
+      if (target < 0 || target >= state.works.length) return null;
+      return () => {
+        if (target === state.index + 1) goForward();
+        else if (target === state.index - 1) goBack();
+        else goToSheet(target);   // does nothing if it's already the current sheet
+      };
+    },
     /* Which pile a pointer is over. Keys and wheel pass 'auto': right, else left. */
     sideAt: (x) => (x < dom.back.getBoundingClientRect().left ? 'left' : 'right'),
     pick(side) {
