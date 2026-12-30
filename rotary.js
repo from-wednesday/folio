@@ -27,7 +27,7 @@ window.createFolioRotary = (hooks) => {
     wheelIdle: 140,         // ms of quiet before a scroll settles on a line
     morph: 240,             // ms for the bar to change faces after a visit
     settle: 180,            // ms of stillness on the showing sheet before "go" gives way
-    volume: 0.11,           // of the click
+    volume: 0.08,           // of the click
     faint: 0.12,            // of the ink left behind the credit line, on narrow screens
     fade: 32,               // px below the credit line over which it gets there
   };
