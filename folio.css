@@ -1044,11 +1044,14 @@ html:not(.is-described) .zoom-about { display: none; }
   --badge: 88px;
   --side: 46px;
   --panel: #666;
-  width: min(460px, 100% - 32px);
+  --width: min(460px, 100vw - 32px);
+  --height: min(640px, 100dvh - var(--badge) - 20px);
+  width: var(--width);
   max-width: none;
-  height: min(640px, 100% - var(--badge) - 20px);
+  height: var(--height);
   max-height: none;
-  margin: auto;
+  /* As far from the left edge as from the top and bottom, but never past the centre. */
+  margin: auto auto auto min((100dvh - var(--height)) / 2, (100vw - var(--width)) / 2);
   padding: 0;
   overflow: visible;          /* the badge stands proud of the top edge */
   border: 0;
@@ -1088,9 +1091,9 @@ html:not(.is-described) .zoom-about { display: none; }
   cursor: pointer;
 }
 
-.a11y-badge svg { width: 100%; height: 100%; fill: #000; }
+/* Its own colours while the panel is open, whatever the contrast setting. */
+.a11y-badge svg { width: 100%; height: 100%; fill: #fff; }
 .a11y-badge .a11y-disc { fill: var(--panel); }
-.is-contrast .a11y-badge .a11y-disc { fill: #fff; }
 /* A filter, which nothing eases, so the button is back the moment the badge lands. */
 .a11y-toggle.is-risen { filter: opacity(0); }
 
@@ -1164,7 +1167,8 @@ html:not(.is-described) .zoom-about { display: none; }
 .a11y-scroll:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 /* Two levels of heading: the panel's two parts, then the parts of the keyboard list. */
-.a11y-scroll h2 { margin: 0 0 18px; font-size: 20px; font-weight: 400; text-align: center; }
+/* a11y.js sets --indent, to start them level with the "Enter" key. */
+.a11y-scroll h2 { margin: 0 0 18px; padding-left: var(--indent, 0); font-size: 20px; font-weight: 400; text-align: left; }
 .a11y-row + h2 { margin-top: 36px; }
 
 .a11y-keys h3 {

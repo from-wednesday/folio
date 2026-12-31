@@ -127,10 +127,21 @@ window.folioA11y = (() => {
     };
   }
 
+  /* The two main headings start level with the first key, "Enter". */
+  function AlignHeadings() {
+    if (!panel.open) return;
+    const heading = scroller.querySelector('h2');
+    const enterKey = scroller.querySelector('.a11y-keys kbd');
+    // Layout positions, which the opening animation does not disturb.
+    scroller.style.setProperty('--indent', `${enterKey.offsetLeft - heading.offsetLeft}px`);
+  }
+  window.addEventListener('resize', AlignHeadings);
+
   function open() {
     closing = false;
     panel.showModal();
     scroller.scrollTop = 0;
+    AlignHeadings();
     if (!reducedMotion.matches) {
       const start = tucked();
       const timing = { duration: 340, easing: 'cubic-bezier(.25, 1, .35, 1)' };
