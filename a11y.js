@@ -142,6 +142,7 @@ window.folioA11y = (() => {
 
   const offset = { x: 0, y: 0 };     // from where the stylesheet puts it; kept for the visit
   let drag = null;
+  let dragged = false;
 
   /* Move the panel, keeping the card and the badge (and its 5px ring) on screen. */
   function PlacePanel(x, y) {
@@ -171,8 +172,10 @@ window.folioA11y = (() => {
   }
 
   function MovePanelDrag(event) {
-    if (drag?.id === event.pointerId) PlacePanel(event.clientX - drag.x, event.clientY - drag.y);
-    else if (!drag) card.style.cursor = CanDragFrom(event) ? 'grab' : '';
+    if (drag?.id === event.pointerId) {
+      dragged = true;
+      PlacePanel(event.clientX - drag.x, event.clientY - drag.y);
+    } else if (!drag) card.style.cursor = CanDragFrom(event) ? 'grab' : '';
   }
 
   function EndPanelDrag(event) {
@@ -187,7 +190,12 @@ window.folioA11y = (() => {
   function open() {
     closing = false;
     panel.showModal();
-    PlacePanel(offset.x, offset.y);              // the window may have changed since
+    const before = card.getBoundingClientRect().left;
+    panel.classList.toggle('is-right', button.classList.contains('is-right'));
+    // A dragged panel stays where it was left; otherwise it takes the button's side.
+    const shift = before - card.getBoundingClientRect().left;
+    if (dragged) PlacePanel(offset.x + shift, offset.y);   // the window may have changed since
+    else PlacePanel(0, 0);
     scroller.scrollTop = 0;
     AlignHeadings();
     if (!reducedMotion.matches) {

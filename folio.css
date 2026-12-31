@@ -715,6 +715,7 @@ html:not(.is-described) .zoom-about { display: none; }
 .is-left .drawer.is-away { translate: -56px 0; }
 .is-left .drawer-tab { padding: 0 0 0 6px; border-radius: 0 14px 14px 0; }
 .is-left .drawer-tab svg { scale: -1 1; }
+.is-left .drawer-tab path { stroke: #000; }   /* as the level title */
 .is-left .drawer.is-webkit::before { inset: 0 38px 0 0; }
 
 .drawer.is-webkit .drawer-shadow { display: none; }
@@ -1080,6 +1081,9 @@ html:not(.is-described) .zoom-about { display: none; }
   font: 400 17px / 1.4 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: .02em;
 }
+
+/* Heads for the right when the corner button is there. */
+.a11y-panel.is-right { margin-inline: auto min((100dvh - var(--height)) / 2, (100vw - var(--width)) / 2); }
 
 .a11y-panel::backdrop { background: rgb(14 11 9 / .5); }
 
