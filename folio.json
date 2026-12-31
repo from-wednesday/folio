@@ -18,6 +18,7 @@
     {
       "sheet": 2,
       "title": "a Saddle",
+      "alt": "An ink drawing of a giraffe rendered in warm siena tones. The giraffe is wearing a saddle and standing beside an A-frame ladder.",
       "original": 500,
       "width": 1177,
       "inMM": 250,
@@ -50,6 +51,7 @@
     {
       "sheet": 5,
       "title": "the Armadillo",
+      "alt": "A cartoon of a baby armadillo in 5 frames, performing a forward roll by curling into a ball shape.",
       "original": 300,
       "width": 1600,
       "inMM": 380,
@@ -159,6 +161,7 @@
     {
       "sheet": 15,
       "title": "exhausted",
+      "alt": "An ink and wash drawing of a snail leaving its shell at the bottom of a hill and continuing as a slug.",
       "original": 0,
       "width": 1200,
       "inMM": 200,
@@ -180,6 +183,7 @@
     {
       "sheet": 17,
       "title": "Fire!",
+      "alt": "A coloured ink drawing of a wicker man constructed from unused match sticks. In the lower left four match sticks are blackened and the fire is beginning to spread.",
       "original": 500,
       "width": 1200,
       "inMM": 295,
@@ -287,6 +291,7 @@
     {
       "sheet": 27,
       "title": "a Bat",
+      "alt": "Drawing of a bat laid out in silhouette, but with bones visible like an x-ray.",
       "original": 0,
       "width": 1600,
       "inMM": 290,
@@ -340,6 +345,7 @@
     {
       "sheet": 32,
       "title": "Cruel intentions",
+      "alt": "An ink and wash drawing of a black cat threatening to deliberately scratch a vinyl record.",
       "original": 500,
       "width": 1141,
       "inMM": 200,
@@ -381,6 +387,7 @@
     {
       "sheet": 36,
       "title": "Path",
+      "alt": "A coloured ink drawing of a wooden sign post. To the left is ‘imposter syndrome’, to the right are two signs: ‘Dunning’ & ‘Kruger’ and a fourth sign has no obvious direction and reads ‘Peter Principle’.",
       "original": 300,
       "width": 1219,
       "inMM": 185,
@@ -401,6 +408,7 @@
     {
       "sheet": 38,
       "title": "Bounce",
+      "alt": "A small drawing in black and orange of a vintage toy you may know as a ‘space hopper’.",
       "original": 400,
       "width": 1228,
       "inMM": 279,
@@ -487,6 +495,7 @@
     {
       "sheet": 46,
       "title": "Spicy",
+      "alt": "An ink drawing in black and red of a hot sauce bottle with a flaming skull on the diamond shaped label.",
       "original": 300,
       "width": 1224,
       "inMM": 200,
@@ -627,6 +636,7 @@
     {
       "sheet": 59,
       "title": "Gargoyle",
+      "alt": "An ink drawing of a colourful pigeon sitting on the head of a poop streaked gargoyle.",
       "original": 600,
       "width": 1280,
       "inMM": 190,
@@ -648,6 +658,7 @@
     {
       "sheet": 61,
       "title": "a Dagger",
+      "alt": "A simplistic black ink drawing of two figures in an embrace but one has plunger a dagger into the middle of the other’s back.",
       "original": 400,
       "width": 1200,
       "inMM": 275,
