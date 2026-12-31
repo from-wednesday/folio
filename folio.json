@@ -7,6 +7,7 @@
     {
       "sheet": 1,
       "title": "the Ram",
+      "alt": "A pen and ink line and wash painting of a ram’s skull with large curling horns. Perched on each spiral horn is a bird facing the other, on the left a large crow, on the right, a small wren.",
       "original": 0,
       "width": 1600,
       "inMM": 390,
@@ -59,6 +60,7 @@
     {
       "sheet": 6,
       "title": "an Ogre in New York",
+      "alt": "An ink drawing in the style of a New Yorker one frame comic, except it has a speech bub. An indignant ogre is seated in a fancy restaurant saying “That’s Not what I meant!”. A nervous waiter is offering him the children’s menu.",
       "original": 600,
       "width": 1600,
       "inMM": 295,
@@ -69,6 +71,7 @@
     {
       "sheet": 7,
       "title": "a self portrait",
+      "alt": "A black ink cartoon of a skinny man with messy black hair, reading glasses on top of head, a black and white stripe top. Also an uncertain expression and wearing a ribbon that says '2nd'.",
       "original": 0,
       "width": 1276,
       "inMM": 270,
@@ -79,6 +82,7 @@
     {
       "sheet": 8,
       "title": "Excess Baggage",
+      "alt": "A suitcase has travel stickers from having visited Kübler-Ross’s 'five stages of grief'.",
       "original": 400,
       "width": 1600,
       "inMM": 280,
@@ -111,6 +115,7 @@
     {
       "sheet": 11,
       "title": "a Tarot spread",
+      "alt": "A cartoon cat is shocked by the tarot card, unseen to the viewer, that she has drawn. Other cards are visible on the table, all are cat interpretations of traditional tarot cards.",
       "original": 600,
       "width": 1318,
       "inMM": 260,
@@ -121,6 +126,7 @@
     {
       "sheet": 12,
       "title": "Cosy Cthulhu",
+      "alt": "A high contrast cartoon in the cosy kawaii style of an isometric basement with a pentagram, magic circle, and sigils painted on the floor. An innocent looking cartoon cat raises its paws in a summoning gesture. A tentacle headed monster with three eyes is emerging from a swirling black void portal in one wall.",
       "original": 600,
       "width": 1600,
       "inMM": 325,
@@ -131,6 +137,7 @@
     {
       "sheet": 13,
       "title": "Crown",
+      "alt": "An black ink wash painting of a fox sitting in profile wearing a crown.",
       "original": 400,
       "width": 1200,
       "inMM": 210,
@@ -141,6 +148,7 @@
     {
       "sheet": 14,
       "title": "Brody Dalle",
+      "alt": "A detailed ink drawing of Brody Dalle playing guitar while wailing into the microphone. Her left shoulder tattoo 'Fuck Off' faces the viewer and the chord she is holding makes an 'up yours' gesture.",
       "original": 0,
       "width": 1600,
       "inMM": 297,
@@ -161,7 +169,7 @@
     {
       "sheet": 16,
       "title": "Blaster",
-      "alt": "An ink drawing of a retro sci-fi ray gun. Its dial has two settings. It points away from 'blast' to the 'make nice' option.",
+      "alt": "A pen and ink drawing of a 1950s Sci-Fi ray gun with a large dial on the side. One setting says ‘blast’ but the current setting is ‘make nice’.",
       "original": 400,
       "width": 1600,
       "inMM": 325,
@@ -203,6 +211,7 @@
     {
       "sheet": 20,
       "title": "Ragged",
+      "alt": "An ink and wash drawing of a ragged scarecrow being pecked and pulled at by crows.",
       "original": 500,
       "width": 1600,
       "inMM": 269,
@@ -213,6 +222,7 @@
     {
       "sheet": 21,
       "title": "the Apple tree",
+      "alt": "A block print of an apple still on the living tree but eaten to its core.",
       "original": 0,
       "width": 967,
       "inMM": 230,
@@ -233,6 +243,7 @@
     {
       "sheet": 23,
       "title": "the Miniature",
+      "alt": "A delicate soft line, light tone drawing of a mouse painting an epic style classical painting. The mouse is standing on a stack of match boxes to reach what is a huge painting to it (small to us).",
       "original": 400,
       "width": 1110,
       "inMM": 280,
@@ -243,6 +254,7 @@
     {
       "sheet": 24,
       "title": "Zombie 101",
+      "alt": "A cartoon illustration in pigment liner and subdued colours depicting a zombie classroom. The teacher gesticulates excitedly. The pupils are confused and have questions. The blackboard shows a stick figure with arrows pointing everywhere but its head. The arrows are all labelled either 'not brains' or just 'no'.",
       "original": 500,
       "width": 1600,
       "inMM": 420,
@@ -253,6 +265,7 @@
     {
       "sheet": 25,
       "title": "Panic",
+      "alt": "A pen and ink drawing of the ‘self help’ section of a bookshop or library. A plastic stand on the floor reads ‘Section Closed’ with a pictogram of a cleaner mopping.",
       "original": 500,
       "width": 1600,
       "inMM": 335,
@@ -294,6 +307,7 @@
     {
       "sheet": 29,
       "title": "Firefly problems",
+      "alt": "An ink cartoon of a firefly confiding in another bug 'how do you even meet eligible guys? I swear I only ever attract moths'. In the background a moth is hypnotised by her glowing tail which is a light bulb.",
       "original": 500,
       "width": 1600,
       "inMM": 376,
@@ -346,6 +360,7 @@
     {
       "sheet": 34,
       "title": "Vacant",
+      "alt": "A stencil graphic printed in granulating ink spanning analogous blue violet pink. It depicts a bus with destination ‘nowhere’ and ransom note style typography. The words read ‘ink tober pretty vacant’ in the style of the Sex Pistols ‘Pretty Vacant’ graphic.",
       "original": 300,
       "width": 1200,
       "inMM": 256,
@@ -417,6 +432,7 @@
     {
       "sheet": 41,
       "title": "Relic",
+      "alt": "An ink and wash drawing of Voyager 2 in a glass museum case looked over by alien families. The plaque reads 'Origin Unknown'.",
       "original": 500,
       "width": 1600,
       "inMM": 400,
@@ -427,6 +443,7 @@
     {
       "sheet": 42,
       "title": "The Deer",
+      "alt": "An ink drawing of a stag in the style of the Arts & Crafts movement.",
       "original": 0,
       "width": 1251,
       "inMM": 297,
@@ -437,6 +454,7 @@
     {
       "sheet": 43,
       "title": "Rivals and friends",
+      "alt": "A coloured ink painting of two amphibians: a turtle and frog face off, amid iridescent dragon flys. The frog is shocked to have its long tongue pulled tight by the angry turtle stomping and holding it to the ground.",
       "original": 400,
       "width": 1600,
       "inMM": 400,
@@ -447,6 +465,7 @@
     {
       "sheet": 44,
       "title": "Trench Coat X-Ray",
+      "alt": "A black ink drawing drawing of a mysterious figure cloaked in hat and trench coat. The image is split down the middle with a white background and the figure described on the left. The right side is an X-ray view showing white bones on a black field. It reveals the figure is in fact two small people, one seated on the shoulders of the other.",
       "original": 400,
       "width": 1145,
       "inMM": 268,
@@ -457,6 +476,7 @@
     {
       "sheet": 45,
       "title": "Rowdy",
+      "alt": "An ink drawing in black and white. A peaceful idyllic town is depicted almost pattern like as a flat 2d plane of layered buildings and amusements. This light field is interrupted by a raging black ink Godzilla stomping his foot.",
       "original": 600,
       "width": 1600,
       "inMM": 395,
@@ -477,6 +497,7 @@
     {
       "sheet": 47,
       "title": "Stinky",
+      "alt": "A high contrast black ink cartoon of a nervous skunk asking 'Wait! … do you smell gas?'",
       "original": 400,
       "width": 1600,
       "inMM": 305,
@@ -487,6 +508,7 @@
     {
       "sheet": 48,
       "title": "Gary!",
+      "alt": "An ink and wash painting of a Tequila bottle with a dead worm at the bottom. Banging on the glass from outside is a distraught living worm who cries 'Gary!'.",
       "original": 500,
       "width": 1147,
       "inMM": 290,
@@ -497,6 +519,7 @@
     {
       "sheet": 49,
       "title": "hot trash",
+      "alt": "A black ink drawing of a trash fire. A dumpster has a cartoon emoji like happy face as he burns.",
       "original": 400,
       "width": 1600,
       "inMM": 366,
@@ -507,6 +530,7 @@
     {
       "sheet": 50,
       "title": "Sweeping up after you",
+      "alt": "A skeleton walks down the street eating Halloween candies oblivious to them falling through his ribs and littering the ground. Following close behind an irritated witch sweeps up after him.",
       "original": 500,
       "width": 1381,
       "inMM": 212,
@@ -527,6 +551,7 @@
     {
       "sheet": 52,
       "title": "the Abduction",
+      "alt": "And drawing Indian ink and night-glow green of a flying saucer lifting a cactus into the air with its tractor beam.",
       "original": 0,
       "width": 1200,
       "inMM": 200,
@@ -569,6 +594,7 @@
     {
       "sheet": 56,
       "title": "two Stings",
+      "alt": "A cartoon of a bee and a stinging nettle flower facing off as adversaries. Between their two fierce faces is a starburst reading “VS” in the style of a boxing poster. ",
       "original": 0,
       "width": 1591,
       "inMM": 280,
@@ -579,6 +605,7 @@
     {
       "sheet": 57,
       "title": "The Rescue",
+      "alt": "An ink drawing of a hovering dragonfly lowering a string. Descending the string is an ant wielding a crow bar. At the foot of the picture is a field of Venus fly traps. One is closed on a distressed blow fly.",
       "original": 500,
       "width": 1172,
       "inMM": 295,
@@ -589,6 +616,7 @@
     {
       "sheet": 58,
       "title": "Puzzling",
+      "alt": "A black ink drawing of a 3x3 Rubik’s cube. Instead of coloured sides it has the world globe as a cube. On close inspection it is not quite solved.",
       "original": 400,
       "width": 1600,
       "inMM": 315,
@@ -609,6 +637,7 @@
     {
       "sheet": 60,
       "title": "Weaving for Dummies",
+      "alt": "A colour illustration of a pigeon looking curiously at an open 'weaving for dummies' book. In the background an egg teaters on a few flimsy twigs. Other books piled up are 'Le corbusier', 'hello twigs' and 'frank o gehry'.",
       "original": 50,
       "width": 2940,
       "inMM": 0,
@@ -629,6 +658,7 @@
     {
       "sheet": 62,
       "title": "Ornate",
+      "alt": "An Art Nouveau style decorative motif in black ink line work depicting a peacock with tail feathers forming a perfectly circular composition.",
       "original": 0,
       "width": 1600,
       "inMM": 297,
