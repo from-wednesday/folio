@@ -51,7 +51,7 @@ window.folioA11y = (() => {
       [['I'], 'Open or close'],
       [['↑', '↓'], 'Move through the titles'],
       [['Tab'], 'Move on to the buttons'],
-      [['Enter', 'Space'], 'Choose a title, or press a button', true],
+      [['Enter', 'Space'], 'Choose a title,\nor press a button', true],
       [['Esc'], 'Close'],
     ]],
   ];
@@ -85,7 +85,7 @@ window.folioA11y = (() => {
                 <span aria-hidden="true">ON</span><span aria-hidden="true">OFF</span>
               </button>
             </div>`).join('')}
-          <h2>Keyboard navigation</h2>
+          <h2>Keyboard navigation:</h2>
           <div class="a11y-keys">
             ${KEYS.map(([heading, list]) => `<h3>${heading}</h3>${rows(list)}`).join('')}
           </div>
