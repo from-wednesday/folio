@@ -205,6 +205,7 @@
     {
       "sheet": 19,
       "title": "a Knot",
+      "alt": "A black ink drawing of a cute black cat with knot in it's tail. But it seems pleased.",
       "original": 400,
       "width": 6614,
       "inMM": 280,
@@ -237,6 +238,7 @@
     {
       "sheet": 22,
       "title": "the Swing",
+      "alt": "A pen and ink drawing in the style of Edward Gorey. An empty swing is high in the air. A silhouetted figure is seen launched into the sky along the trajectory the swing's arc suggests.",
       "original": 0,
       "width": 1600,
       "inMM": 200,
@@ -302,6 +304,7 @@
     {
       "sheet": 28,
       "title": "Nick Cave portrait",
+      "alt": "A highly realistic ink painting of the singer Nick Cave. His left hand is raised, showing his rings and casting the shadow of long fingers wrapping his cheekbone.",
       "original": 0,
       "width": 1148,
       "inMM": 297,
@@ -356,6 +359,7 @@
     {
       "sheet": 33,
       "title": "Mindful, Mindless",
+      "alt": "An ink drawing of three open jars filled with a liquid. Two have human brains in them. One does not, and some of its water has slopped out.",
       "original": 0,
       "width": 1600,
       "inMM": 360,
@@ -377,6 +381,7 @@
     {
       "sheet": 35,
       "title": "Overgrown",
+      "alt": "A small colourful cartoon of a cat's face. Its whiskers are impossibly long and tangled.",
       "original": 0,
       "width": 1600,
       "inMM": 170,
@@ -398,6 +403,7 @@
     {
       "sheet": 37,
       "title": "Reckless",
+      "alt": "An ink and wash painting of a snail passing by a cleaner's sign that reads 'Danger. Slippery when wet'.",
       "original": 600,
       "width": 8503,
       "inMM": 360,
@@ -430,6 +436,7 @@
     {
       "sheet": 40,
       "title": "the Raven",
+      "alt": "A minimal ink drawing of a raven.",
       "original": 300,
       "width": 6519,
       "inMM": 276,
@@ -440,7 +447,7 @@
     {
       "sheet": 41,
       "title": "Relic",
-      "alt": "An ink and wash drawing of Voyager 2 in a glass museum case looked over by alien families. The plaque reads 'Origin Unknown'.",
+      "alt": "A delicately and precisely rendered ink and wash drawing of Voyager 2. The craft is seen in a glass museum case looked over by alien families. The plaque reads 'Origin Unknown'.",
       "original": 500,
       "width": 1600,
       "inMM": 400,
@@ -550,6 +557,7 @@
     {
       "sheet": 51,
       "title": "the Magpies",
+      "alt": "A black ink wash painting of a pair of magpies. One is standing looking down at its mate with concern. The second bird is lifeless.",
       "original": 400,
       "width": 1600,
       "inMM": 404,
@@ -582,6 +590,7 @@
     {
       "sheet": 54,
       "title": "Roasted",
+      "alt": "A drawing of a toasted marshmallow on a stick. Behind it, hotrod style graphic flames.",
       "original": 0,
       "width": 1600,
       "inMM": 200,
