@@ -1,10 +1,10 @@
 # a folio from-wednesday
 
-An interactive portfolio of artworks by Wednesday Dessauer, presented as a physical folio: open the cover, turn the sheets and take a close look.
+I wanted a way to share my physical folio of drawings with people remotely. It's not just a series of images. Each is an object and so is the portfolio itself. Open the cover, turn the sheets and inspect the work as closely as you like.
 
-Vanilla HTML, CSS and JavaScript. No dependencies, no build step, no telemetry.
+the folio is built with vanilla HTML, CSS and JavaScript. No dependencies, no build step, no telemetry.
 
-## Features
+## Features (at 1/1/2027)
 
 - **Folio:** tap, drag, flick or use the keyboard to open the covers and turn sheets.
 - **Close look:** pinch or scroll to zoom, with a high-resolution loupe image, rulers in inches and centimetres (pixels for digital works) and optional text descriptions.
