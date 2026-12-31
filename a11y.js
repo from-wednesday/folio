@@ -51,7 +51,7 @@ window.folioA11y = (() => {
       [['I'], 'Open or close'],
       [['↑', '↓'], 'Move through the titles'],
       [['Tab'], 'Move on to the buttons'],
-      [['Enter', 'Space'], 'Choose a title,\nor press a button', true],
+      [['Enter', 'Space'], 'Choose a title, <br/>or press a button', true],
       [['Esc'], 'Close'],
     ]],
   ];
