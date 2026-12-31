@@ -484,7 +484,7 @@ html:not(.is-described) .zoom-about { display: none; }
 .zoom-ruler .zoom-note { font-size: 1.05rem; letter-spacing: .06em; }
 
 .zoom-ruler,
-.zoom-title { z-index: 7; }
+.zoom-title { z-index: 5; }    /* over the sheet, under the index in info mode */
 
 .zoom-title.is-dismissed,
 .zoom-ruler.is-dismissed { visibility: hidden; }
@@ -666,8 +666,7 @@ html:not(.is-described) .zoom-about { display: none; }
 .drawer.is-dragging,
 .drawer.is-dragging * { cursor: grabbing; }
 
-/* Info mode: the index lies over the artwork, and the rulers and title lie over the
-   index, out of reach of its blur. */
+/* Info mode: the index lies over the artwork, the rulers and title included. */
 .stage.is-info .drawer { z-index: 6; }
 
 /* The credit line, when the margin can't hold it. */
@@ -1033,6 +1032,8 @@ html:not(.is-described) .zoom-about { display: none; }
 .zoom-ruler > svg { position: relative; }
 .is-contrast .zoom-ruler-paper,
 .is-described .zoom-ruler-paper { display: block; }    /* so the words read over the dark */
+/* Descriptions alone: half the high-contrast opacity. */
+.is-described:not(.is-contrast) .zoom-ruler-paper { background: rgb(255 255 255 / .48); }
 
 .is-still .a11y-toggle { scale: 1; }
 .is-still .stage.is-folio-settled .a11y-toggle { transition: opacity .2s .3s, visibility 0s .3s; }
@@ -1072,7 +1073,10 @@ html:not(.is-described) .zoom-about { display: none; }
   background: var(--panel);
   box-shadow: 0 18px 50px rgb(0 0 0 / .4);
   outline: none;
+  touch-action: none;          /* a finger on the head or foot drags the panel */
 }
+
+.a11y-card.is-dragging { cursor: grabbing !important; }
 
 .a11y-badge {
   position: absolute;

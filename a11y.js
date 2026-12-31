@@ -137,9 +137,56 @@ window.folioA11y = (() => {
   }
   window.addEventListener('resize', AlignHeadings);
 
+  /* ---------- Dragging by the head or foot ---------- */
+
+  const offset = { x: 0, y: 0 };     // from where the stylesheet puts it; kept for the visit
+  let drag = null;
+
+  /* Move the panel, keeping the card and the badge (and its 5px ring) on screen. */
+  function PlacePanel(x, y) {
+    const box = card.getBoundingClientRect();
+    const top = badge.getBoundingClientRect().top - 5;
+    const { clientWidth, clientHeight } = root;
+    const moveX = Math.max(-box.left, Math.min(x - offset.x, clientWidth - box.right));
+    const moveY = Math.max(-top, Math.min(y - offset.y, clientHeight - box.bottom));
+    offset.x += moveX;
+    offset.y += moveY;
+    panel.style.translate = `${offset.x}px ${offset.y}px`;
+  }
+
+  /* Only the card above the first rule or below the second, and never a button. */
+  function CanDragFrom(event) {
+    if (!card.contains(event.target) || event.target.closest('button')) return false;
+    const rules = panel.querySelector('.a11y-frame').getBoundingClientRect();
+    return event.clientY < rules.top || event.clientY > rules.bottom;
+  }
+
+  function StartPanelDrag(event) {
+    if (closing || !event.isPrimary || event.button !== 0 || !CanDragFrom(event)) return;
+    event.preventDefault();
+    drag = { id: event.pointerId, x: event.clientX - offset.x, y: event.clientY - offset.y };
+    card.setPointerCapture(event.pointerId);     // a release outside must not shut the panel
+    card.classList.add('is-dragging');
+  }
+
+  function MovePanelDrag(event) {
+    if (drag?.id === event.pointerId) PlacePanel(event.clientX - drag.x, event.clientY - drag.y);
+    else if (!drag) card.style.cursor = CanDragFrom(event) ? 'grab' : '';
+  }
+
+  function EndPanelDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    card.classList.remove('is-dragging');
+  }
+
+  card.onlostpointercapture = EndPanelDrag;
+  window.addEventListener('resize', () => { if (panel.open) PlacePanel(offset.x, offset.y); });
+
   function open() {
     closing = false;
     panel.showModal();
+    PlacePanel(offset.x, offset.y);              // the window may have changed since
     scroller.scrollTop = 0;
     AlignHeadings();
     if (!reducedMotion.matches) {
@@ -208,6 +255,9 @@ window.folioA11y = (() => {
       if (!panel.open) return;
       event.stopImmediatePropagation();
       if (type === 'click') press(event.target);
+      else if (type === 'pointerdown') StartPanelDrag(event);
+      else if (type === 'pointermove') MovePanelDrag(event);
+      else if (type === 'pointerup' || type === 'pointercancel') EndPanelDrag(event);
     }, true);
   }
 
