@@ -7,7 +7,27 @@ window.folioA11y = (() => {
   const root = document.documentElement;
   const button = document.getElementById('a11y');
   const device = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let chosen = null;           // the visitor's own choice on motion; null follows the device
+  const STORE = 'folio-a11y';  // only what the visitor has switched is kept
+
+  function remembered() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE)) || {};
+    } catch (error) {
+      return {};                 // storage can be blocked
+    }
+  }
+
+  const saved = remembered();
+  let chosen = saved.still ?? null;    // their own choice on motion; null follows the device
+
+  function remember(id, on) {
+    saved[id] = on;
+    try {
+      localStorage.setItem(STORE, JSON.stringify(saved));
+    } catch (error) {
+      console.error(error);      // the switch still works for this visit
+    }
+  }
 
   /* Stands in for the media query in the other scripts. */
   const reducedMotion = { get matches() { return chosen ?? device.matches; } };
@@ -90,6 +110,8 @@ window.folioA11y = (() => {
     window.dispatchEvent(new Event('folio:settings'));     // zoom.js redraws
   }
 
+  set('contrast', !!saved.contrast);
+  set('described', !!saved.described);
   set('still', reducedMotion.matches);
   device.addEventListener('change', () => { if (chosen === null) set('still', device.matches); });
 
@@ -104,6 +126,7 @@ window.folioA11y = (() => {
       const on = control.getAttribute('aria-checked') !== 'true';
       if (setting === 'still') chosen = on;
       set(setting, on);
+      remember(setting, on);
     } else if (view) {
       show(view === 'keys');
       (view === 'keys' ? keys : more).focus();

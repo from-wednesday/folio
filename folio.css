@@ -1031,7 +1031,8 @@ html:not(.is-described) .zoom-about { display: none; }
 }
 
 .zoom-ruler > svg { position: relative; }
-.is-contrast .zoom-ruler-paper { display: block; }
+.is-contrast .zoom-ruler-paper,
+.is-described .zoom-ruler-paper { display: block; }    /* so the words read over the dark */
 
 .is-still .a11y-toggle { scale: 1; }
 .is-still .stage.is-folio-settled .a11y-toggle { transition: opacity .2s .3s, visibility 0s .3s; }
