@@ -1,0 +1,42 @@
+Folio licence
+
+Copyright (c) 2018-2026 Wednesday Dessauer
+
+1. Code
+
+"Code" means the HTML, CSS and JavaScript of the folio, and the structure of
+its manifest.
+
+You may use, copy, modify and share the Code free of charge for nonprofit use
+only. Nonprofit use means any use that is not intended for or directed towards
+commercial advantage or payment, including personal, educational and charitable
+use.
+
+Any copy or modified version must include this licence and copyright notice,
+and remains subject to the same terms.
+
+Commercial use requires prior written permission from the copyright holder.
+
+2. Artworks
+
+All artworks presented in the folio are copyright (c) Wednesday Dessauer.
+All rights reserved. This includes the images, previews and high-resolution
+files wherever they are hosted, and their titles and descriptions in
+folio.json.
+
+The artworks are not covered by section 1. They may not be copied, modified,
+shared or used for any purpose, commercial or nonprofit, without prior written
+permission. If you reuse the Code, replace the artworks with your own.
+
+3. Third-party material
+
+The embedded subset of the Source Serif 4 font in folio.css is licensed under
+the SIL Open Font License 1.1 and is not covered by this licence.
+
+4. No warranty
+
+The Code is provided "as is", without warranty of any kind. The copyright
+holder is not liable for any claim, damages or other liability arising from
+its use.
+
+Permissions: hello@from-wednesday.au
