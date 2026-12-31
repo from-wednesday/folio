@@ -314,6 +314,8 @@ function syncFolioLayout() {
     }
     dom.cover.classList.toggle('is-blank', state.phase === 'open' && state.index === 0);
     dom.back.classList.toggle('is-blank', state.phase === 'open' && state.index === n);
+    // No tabbing to it under a cover or a sheet.
+    dom.moreLink.inert = state.phase !== 'open' || state.index < n;
     for (let i = 0; i < n; i++) if (!state.mounted.has(i)) mountSheet(i);
 
     const closing = state.phase === 'closing';
@@ -1052,7 +1054,6 @@ function syncFolioLayout() {
     dom.stage.classList.toggle('is-folio-open', phase === 'open' || phase === 'opening');
     dom.stage.classList.toggle('is-folio-settled', phase === 'open');
     dom.sheets.inert = closed;
-    dom.moreLink.inert = closed;                 // no tabbing to it under a cover
     if (closed) state.introDue = state.side === 'front';
     syncFolioLayout();
     if (phase === 'open') {

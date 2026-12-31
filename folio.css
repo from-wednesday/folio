@@ -1039,8 +1039,7 @@ html:not(.is-described) .zoom-about { display: none; }
 
 /* ---------- Accessibility panel (a11y.js) ---------- */
 
-/* One size for both views, so nothing moves between them. The dialog only holds the
-   place; the card and the badge are what show. */
+/* The dialog only holds the place; the card and the badge are what show. */
 .a11y-panel {
   --badge: 88px;
   --side: 46px;
@@ -1108,25 +1107,17 @@ html:not(.is-described) .zoom-about { display: none; }
 
 .a11y-panel button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* A white ring, and a white thumb that slides to the word in force: for the two
-   views, and for each switch. */
-.a11y-views,
+/* A white ring, and a white thumb that slides to the word in force. */
 .a11y-panel .switch {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 108px;
+  height: 32px;
+  padding: 0 5px;
 }
 
-.a11y-views {
-  flex: none;
-  height: 38px;
-  border: 2.5px solid #fff;
-  border-radius: 999px;
-}
-
-.a11y-panel .a11y-views button { position: relative; border: 0; }
-
-.a11y-views::before,
 .switch::before {
   content: "";
   position: absolute;
@@ -1136,65 +1127,70 @@ html:not(.is-described) .zoom-about { display: none; }
   width: calc(50% - 4.5px);
   border-radius: 999px;
   background: #fff;
+  transform: translateX(100%);       /* off: over OFF */
   transition: transform .2s;
 }
 
-.switch::before { transform: translateX(100%); }       /* off: over OFF */
 .switch[aria-checked="true"]::before { transform: none; }
-.a11y-views:has([data-view="keys"][aria-pressed="true"])::before { transform: translateX(100%); }
-
-.a11y-panel .switch {
-  align-items: center;
-  width: 108px;
-  height: 32px;
-  padding: 0 5px;
-}
-
 .switch span { position: relative; text-align: center; }
-.a11y-panel .a11y-views button[aria-pressed="true"],
 .switch[aria-checked="true"] span:first-child,
 .switch[aria-checked="false"] span:last-child { color: #000; font-weight: 700; }
 
-.a11y-main,
-.a11y-keys {
+/* A thin rule above and below what scrolls. */
+.a11y-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-block: 1px solid rgb(255 255 255 / .45);
+}
+
+/* It fades out at the head and foot. The padding is as deep as the fade, so nothing
+   is faded at either end of the travel. The side padding leaves room for focus rings. */
+.a11y-scroll {
   flex: 1;
   min-height: 0;
+  margin: 0 -6px;
+  padding: 28px 6px;
   overflow-y: auto;
+  scroll-padding-block: 28px;
+  -webkit-mask-image: linear-gradient(transparent, #000 28px calc(100% - 28px), transparent);
+  mask-image: linear-gradient(transparent, #000 28px calc(100% - 28px), transparent);
+  scrollbar-width: none;       /* a bar would push the switches out of line with "Done" */
+  font-size: 15px;
 }
+
+.a11y-scroll::-webkit-scrollbar { display: none; }
+.a11y-scroll:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+/* Two levels of heading: the panel's two parts, then the parts of the keyboard list. */
+.a11y-scroll h2 { margin: 0 0 18px; font-size: 20px; font-weight: 400; text-align: center; }
+.a11y-row + h2 { margin-top: 36px; }
+
+.a11y-keys h3 {
+  margin: 24px 0 12px;
+  font: 700 11px / 1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.a11y-keys h3:first-child { margin-top: 0; }
 
 /* Labels range right, to meet their switches. */
-.a11y-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-  gap: 34px;
-  padding: 8px 0;
-}
-
 .a11y-row {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  margin-top: 10px;
   text-align: right;
 }
 
-/* The list is longer than its room: it fades out at the foot to say so. */
-.a11y-keys {
-  margin-top: 14px;
-  padding-bottom: 24px;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / .5) transparent;
-}
-
-.a11y-keys:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.a11y-keys h3 { margin: 22px 0 10px; font-size: 1rem; text-align: center; }
-.a11y-keys h3:first-child { margin-top: 0; }
-.a11y-keys dl { margin: 0; font-size: 15px; }
-.a11y-keys dl div { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 36px; margin-top: 9px; }
-.a11y-keys dt { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.a11y-keys dl { margin: 0; }
+.a11y-keys dl div { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 32px; margin-top: 9px; }
+.a11y-keys dt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; }
+.a11y-keys dt > span { font-size: 12px; }         /* the "or" */
 .a11y-keys dd { margin: 0; }
 
 /* A key, as Keyboard Warriors draws one. */
@@ -1212,39 +1208,33 @@ html:not(.is-described) .zoom-about { display: none; }
   box-shadow: 0 1px 0 #8a9099, inset 0 -1px 0 rgb(0 0 0 / .08);
 }
 
-/* A button of the index's bar: an outline, as there, so it isn't taken for a key. */
-.a11y-pill {
-  min-width: 74px;
-  padding: 2px 12px;
-  border: 1px solid rgb(255 255 255 / .6);
-  border-radius: 999px;
-  text-align: center;
-}
-
-/* The rule and "Done" stay put, at the switches' right edge. */
+/* "Done" stays put, at the switches' right edge. */
 .a11y-foot {
   display: flex;
   flex: none;
   justify-content: flex-end;
   padding-top: 22px;
-  border-top: 1px solid rgb(255 255 255 / .45);
 }
 
 .a11y-panel .a11y-foot button { width: 108px; height: 32px; }
 
 @media (max-width: 600px) {
   .a11y-panel { --side: 24px; }
-  .a11y-keys dl div { grid-template-columns: 1fr 1.15fr; gap: 24px; }
+  .a11y-keys dl div { grid-template-columns: 1.15fr 1fr; gap: 20px; }
+}
+
+@media (max-width: 360px) {
+  .a11y-keys dl div { gap: 14px; }
+  .a11y-keys dt { gap: 3px; }
+  .a11y-keys kbd { min-width: 24px; padding: 0 5px; }
 }
 
 @media (max-height: 500px) {
   .a11y-panel { --badge: 60px; }
   .a11y-card { padding-top: calc(var(--badge) / 2 + 10px); padding-bottom: 14px; }
-  .a11y-main { gap: 10px; padding: 6px 0; }
   .a11y-foot { padding-top: 10px; }
 }
 
-.is-still .a11y-views::before,
 .is-still .switch::before { transition: none; }
 
 /* ---------- Utility ---------- */

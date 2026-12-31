@@ -586,8 +586,10 @@ window.createFolioDrawer = (hooks) => {
     }
     if (event.repeat || stage.querySelector('.sheet.is-dragging')) return;
     if (toggle || event.key === 'Escape') {
-      settle(toggle && !isOpen() ? OPEN : FOLDED);
-      stage.focus({ preventScroll: true });
+      const opening = toggle && !isOpen();
+      settle(opening ? OPEN : FOLDED);
+      // Opened by key, the list is ready for Enter.
+      (opening ? rotary.el : stage).focus({ preventScroll: true });
     }
   }
 

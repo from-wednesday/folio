@@ -33,44 +33,35 @@ window.folioA11y = (() => {
   const reducedMotion = { get matches() { return chosen ?? device.matches; } };
 
   /* Every keyboard action, as folio.js, drawer.js and zoom.js have them. Each row is
-     [keys, what they do]. */
+     [keys, what they do, whether "or" goes between them]. */
   const KEYS = [
-    ['The folio', [
-      [['Enter', 'Space'], 'Open the folio'],
-      [['←', '↓'], 'Next sheet'],
-      [['→', '↑'], 'Previous sheet'],
-      [['Esc', 'Home'], 'Close the folio'],
+    ['Folio', [
+      [['Enter', 'Space'], 'Open the folio', true],
+      [['←', '↓'], 'Next sheet', true],
+      [['→', '↑'], 'Previous sheet', true],
+      [['Esc', 'Home'], 'Close the folio', true],
     ]],
     ['Close look', [
-      [['+', '='], 'Open, then zoom in'],
-      [['-', '_'], 'Zoom out, then leave'],
-      [['←', '↑', '↓', '→'], 'Move around the artwork'],
+      [['+'], 'Zoom in'],
+      [['-'], 'Zoom out'],
+      [['←', '↑', '↓', '→'], 'Pan around the artwork'],
       [['Esc'], 'Leave'],
     ]],
     ['Index', [
       [['I'], 'Open or close'],
       [['↑', '↓'], 'Move through the titles'],
-      [['Tab'], 'Reach the list and buttons'],
-      [['Enter', 'Space'], 'Choose a title, or press a button'],
+      [['Tab'], 'Move on to the buttons'],
+      [['Enter', 'Space'], 'Choose a title, or press a button', true],
       [['Esc'], 'Close'],
     ]],
   ];
 
-  /* Not keys, but reached by them: the bar beside the index's chosen title. */
-  const BUTTONS = [
-    ['go', 'Turn to the chosen sheet'],
-    ['info', 'Price and details, in close look'],
-    ['share', 'Share or copy a link'],
-    ['buy', 'Email about buying'],
-    ['enquire', 'Email a question'],
-  ];
-
-  const SPOKEN = { '←': 'Left arrow', '→': 'Right arrow', '↑': 'Up arrow', '↓': 'Down arrow', '-': 'Minus', '_': 'Underscore', '+': 'Plus', '=': 'Equals' };
+  const SPOKEN = { '←': 'Left arrow', '→': 'Right arrow', '↑': 'Up arrow', '↓': 'Down arrow', '-': 'Minus', '+': 'Plus' };
 
   const cap = (key) => (SPOKEN[key]
     ? `<kbd><span aria-hidden="true">${key}</span><span class="sr-only">${SPOKEN[key]}</span></kbd>`
     : `<kbd>${key}</kbd>`);
-  const rows = (list, term) => `<dl>${list.map(([keys, action]) => `<div><dt>${term(keys)}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
+  const rows = (list) => `<dl>${list.map(([keys, action, either]) => `<div><dt>${keys.map(cap).join(either ? '<span>or</span>' : '')}</dt><dd>${action}</dd></div>`).join('')}</dl>`;
 
   const SETTINGS = [
     ['contrast', 'High Contrast'],
@@ -83,24 +74,22 @@ window.folioA11y = (() => {
   panel.setAttribute('aria-label', 'Accessibility settings');
   panel.innerHTML = `
     <div class="a11y-card" tabindex="-1" autofocus>
-      <div class="a11y-views" role="group" aria-label="Show">
-        <button type="button" data-view="main" aria-pressed="true">Preferences</button>
-        <button type="button" data-view="keys" aria-pressed="false">Keyboard</button>
-      </div>
-      <div class="a11y-main">
-        ${SETTINGS.map(([id, label]) => `
-          <div class="a11y-row">
-            <span id="a11y-label-${id}">${label}</span>
-            <button type="button" role="switch" class="switch" data-setting="${id}"
-              aria-labelledby="a11y-label-${id}" aria-checked="false">
-              <span aria-hidden="true">ON</span><span aria-hidden="true">OFF</span>
-            </button>
-          </div>`).join('')}
-      </div>
-      <div class="a11y-keys" tabindex="0" hidden>
-        ${KEYS.map(([heading, list]) => `<h3>${heading}</h3>${rows(list, (keys) => keys.map(cap).join(''))}`).join('')}
-        <h3>Index buttons</h3>
-        ${rows(BUTTONS, (name) => `<span class="a11y-pill">${name}</span>`)}
+      <div class="a11y-frame">
+        <div class="a11y-scroll" tabindex="0">
+          <h2>Accessibility preferences:</h2>
+          ${SETTINGS.map(([id, label]) => `
+            <div class="a11y-row">
+              <span id="a11y-label-${id}">${label}</span>
+              <button type="button" role="switch" class="switch" data-setting="${id}"
+                aria-labelledby="a11y-label-${id}" aria-checked="false">
+                <span aria-hidden="true">ON</span><span aria-hidden="true">OFF</span>
+              </button>
+            </div>`).join('')}
+          <h2>Keyboard navigation</h2>
+          <div class="a11y-keys">
+            ${KEYS.map(([heading, list]) => `<h3>${heading}</h3>${rows(list)}`).join('')}
+          </div>
+        </div>
       </div>
       <div class="a11y-foot">
         <button type="button" data-close>Done</button>
@@ -117,18 +106,8 @@ window.folioA11y = (() => {
   document.body.append(panel);
 
   const card = panel.querySelector('.a11y-card');
-  const main = panel.querySelector('.a11y-main');
-  const keys = panel.querySelector('.a11y-keys');
+  const scroller = panel.querySelector('.a11y-scroll');
   const switchFor = (id) => panel.querySelector(`[data-setting="${id}"]`);
-
-  function show(list) {
-    main.hidden = list;
-    keys.hidden = !list;
-    keys.scrollTop = 0;
-    for (const tab of panel.querySelectorAll('[data-view]')) {
-      tab.setAttribute('aria-pressed', String((tab.dataset.view === 'keys') === list));
-    }
-  }
 
   /* ---------- Growing out of the corner, and back ---------- */
 
@@ -149,9 +128,9 @@ window.folioA11y = (() => {
   }
 
   function open() {
-    show(false);
     closing = false;
     panel.showModal();
+    scroller.scrollTop = 0;
     if (!reducedMotion.matches) {
       const start = tucked();
       const timing = { duration: 340, easing: 'cubic-bezier(.25, 1, .35, 1)' };
@@ -201,14 +180,13 @@ window.folioA11y = (() => {
       if (target === panel) shut();            // the dialog itself is only hit outside its card
       return;
     }
-    const { setting, view } = control.dataset;
+    const { setting } = control.dataset;
     if (setting) {
       const on = control.getAttribute('aria-checked') !== 'true';
       if (setting === 'still') chosen = on;
       set(setting, on);
       remember(setting, on);
-    } else if (view) show(view === 'keys');
-    else shut();
+    } else shut();
   }
 
   /* While the panel is up, nothing behind hears anything. Defaults still happen: Tab,
