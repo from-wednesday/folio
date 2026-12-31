@@ -457,6 +457,10 @@ window.createFolioZoom = (hooks) => {
     if (caption) {
       caption.className = 'zoom-title';
       caption.textContent = sheet.title;
+      // Shows that a press here puts the title and rulers away.
+      caption.insertAdjacentHTML('afterbegin', '<svg class="zoom-dismiss" viewBox="0 0 16 16" '
+        + 'width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7"/>'
+        + '<path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>');
       overlay.append(caption);
     }
 
@@ -722,7 +726,7 @@ window.createFolioZoom = (hooks) => {
   });
 
   function startPan(id, p, now, moved) {
-    const onTitle = p.target === view.caption;
+    const onTitle = !!view.caption && view.caption.contains(p.target);
     // A drag that starts on the rulers or their title moves them, not the artwork.
     const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')
       && (onTitle || view.ruler.el.contains(p.target));

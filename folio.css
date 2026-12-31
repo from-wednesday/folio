@@ -486,6 +486,16 @@ html:not(.is-described) .zoom-about { display: none; }
 .zoom-ruler,
 .zoom-title { z-index: 5; }    /* over the sheet, under the index in info mode */
 
+/* Centred above the title, drawn about as heavy as its letters. */
+.zoom-dismiss {
+  display: block;
+  margin: -4px auto 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 .zoom-title.is-dismissed,
 .zoom-ruler.is-dismissed { visibility: hidden; }
 
