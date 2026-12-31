@@ -271,6 +271,8 @@ window.createFolioRotary = (hooks) => {
   let current = 0;          // the sheet the folio is showing
   let home = -1;            // the sheet it was showing when the dial was last set
   let box = null;           // from drawer.js
+  // Left-handed, x is mirrored within the list: everything else is worked out unflipped.
+  const across = (x) => (box.flip ? box.width - x : x);
   let pitch = 44;
   let radius = 560;
   let size = 16;
@@ -334,11 +336,14 @@ window.createFolioRotary = (hooks) => {
     const m = Math.max(fading, following ? 0 : clamp(Math.abs(pos - current), 0, 1));
     const words = infoContent ? clamp(1 - 2 * m, 0, 1) : 0;
     // Where the words are, in the list's own coordinates.
-    const areas = words ? notes.map((note, i) => ({
-      left: parseFloat(note.style.left) - box.left - note.offsetWidth / 2,
-      y: parseFloat(note.style.top) + (i ? 1 : -1) * note.offsetHeight / 2,   // its middle
-      half: note.offsetHeight / 2,
-    })) : [];
+    const areas = words ? notes.map((note, i) => {
+      const middle = across(parseFloat(note.style.left) - box.left);
+      return {
+        left: middle - note.offsetWidth / 2,
+        y: parseFloat(note.style.top) + (i ? 1 : -1) * note.offsetHeight / 2,   // its middle
+        half: note.offsetHeight / 2,
+      };
+    }) : [];
     items.forEach((item, i) => {
       const angle = (i - pos) * step;             // positive below the middle
       const y = radius * Math.sin(angle);
@@ -346,7 +351,8 @@ window.createFolioRotary = (hooks) => {
       item.style.visibility = seen ? '' : 'hidden';
       if (!seen) return;
       const x = box.cx + radius * (1 - Math.cos(angle));
-      item.style.transform = `translate(${x}px, ${box.cy + y}px) translate(-100%, -50%) rotate(${-angle}rad)`;
+      item.style.transform = `translate(${across(x)}px, ${box.cy + y}px) `
+        + `translate(${box.flip ? 0 : -100}%, -50%) rotate(${box.flip ? angle : -angle}rad)`;
       // A title curving into the words fades back while they are there.
       const under = Math.max(0, ...areas.map((a) => clamp((x - a.left + 12) / 24, 0, 1)
         * clamp((a.half + pitch / 2 - Math.abs(box.cy + y - a.y)) / 12, 0, 1)));
@@ -442,15 +448,18 @@ window.createFolioRotary = (hooks) => {
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
     hit.style.width = `${box.width}px`;
-    dot.style.left = `${box.cx + (tight.matches ? ROTARY.narrow : ROTARY).dot}px`;
+    dot.style.left = `${across(box.cx + (tight.matches ? ROTARY.narrow : ROTARY).dot)}px`;
     dot.style.top = `${box.cy}px`;
-    actions.style.left = `${box.left + box.bar}px`;
+    actions.style.left = `${box.left + (box.flip ? box.width - box.bar - bar.w : box.bar)}px`;
+    // The point of "go" is towards the titles.
+    if (box.flip) outline.setAttribute('transform', `translate(${bar.w} 0) scale(-1 1)`);
+    else outline.removeAttribute('transform');
     actions.style.top = `${box.cy}px`;
     // Each note is centred on the bar, a set gap above or below it.
     const middle = box.bar + bar.w / 2;
     const room = 2 * Math.min(middle - box.cx - 16, box.width - middle - 8);
     notes.forEach((note, i) => {
-      note.style.left = `${box.left + middle}px`;
+      note.style.left = `${box.left + across(middle)}px`;
       note.style.top = `${box.cy + (i ? 1 : -1) * (bar.h / 2 + ROTARY.noteGap)}px`;
       note.style.width = `${clamp(room, bar.w, 300)}px`;
     });
@@ -614,7 +623,7 @@ window.createFolioRotary = (hooks) => {
     },
 
     /* Is this screen x left of the button bar? */
-    turnsAt: (x) => x - el.getBoundingClientRect().left < box.bar,
+    turnsAt: (x) => across(x - el.getBoundingClientRect().left) < box.bar,
 
     contains: (node) => node === hit || (node instanceof Element && node.parentNode === el),
 

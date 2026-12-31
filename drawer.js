@@ -1,5 +1,7 @@
 /* Index drawer: a sheet of tracing paper, folded away to the right edge until called.
-   folio.js creates it. It is not one of the sheets and takes no part in the piles. */
+   folio.js creates it. It is not one of the sheets and takes no part in the piles.
+   Left-handed, it folds to the left edge. Positions are still worked out as though it
+   were on the right, and mirrored only where they reach the screen. */
 window.createFolioDrawer = (hooks) => {
   'use strict';
 
@@ -153,6 +155,11 @@ window.createFolioDrawer = (hooks) => {
   let folioScroll = null;   // where the pointer was for a scroll that began on the folio
   let foldedX = 0;
   let openX = 0;
+  let left = false;         // left-handed
+  let viewWidth = 0;
+  let span = 0;             // the drawer's own width, tab and paper
+
+  const leftHanded = () => document.documentElement.classList.contains('is-left');
 
   /* ---------- Geometry ---------- */
 
@@ -180,10 +187,24 @@ window.createFolioDrawer = (hooks) => {
       + `H${t + r}A${r} ${r} 0 0 1 ${t} ${h - r}${tabCurve(top)}V${r}A${r} ${r} 0 0 1 ${t + r} 0Z`;
   }
 
+  /* A path of absolute M, L, H, V, Q, A and Z commands, flipped within `width`. */
+  function mirror(d, width) {
+    const flip = (x) => +(width - x).toFixed(2);
+    return d.replace(/([MLHQA])([^A-Z]*)/g, (all, command, rest) => {
+      const n = rest.trim().split(/[\s,]+/).map(Number);
+      if (command === 'A') {
+        n[4] = 1 - n[4];                          // the sweep turns the other way
+        n[5] = flip(n[5]);
+      } else for (let i = 0; i < n.length; i += 2) n[i] = flip(n[i]);
+      return command + n.join(' ');
+    });
+  }
+
   function measure() {
     const vw = stage.clientWidth;
     const vh = stage.clientHeight;
     const { tab: t, tabHeight: th, fillet } = DRAWER;
+    left = leftHanded();
     // Open, the paper has only just cleared the credit line, and leaves it the same
     // room on this side as it has on the other. This right edge holds at any width.
     const line = document.querySelector('.colophon-open').getBoundingClientRect();
@@ -192,7 +213,8 @@ window.createFolioDrawer = (hooks) => {
     const flush = stage.classList.contains('is-narrow');
     // On phones the tab hangs off the screen, and the list takes all the width that frees.
     const phone = flush && vw <= 600;
-    const overhang = phone ? DRAWER.overhang : 0;
+    // Not on the left, where the tab has to stay clear of the browser's "back" swipe.
+    const overhang = phone && !left ? DRAWER.overhang : 0;
     const room = flush ? vw - t + DRAWER.corner + overhang : vw - edge - (t - fillet);
     const list = rotary.fit(room - (flush ? DRAWER.corner : 0), phone);
     const w = Math.ceil(list.width) + (flush ? DRAWER.corner : 0);
@@ -213,10 +235,13 @@ window.createFolioDrawer = (hooks) => {
     credit.classList.toggle('is-shown', moved);
 
     el.style.top = `${y}px`;
-    el.style.width = `${t + w}px`;
+    viewWidth = vw;
+    span = t + w;
+    el.style.width = `${span}px`;
     el.style.height = `${h}px`;
     tab.style.top = `${top}px`;
-    const d = outline(w, h, top);
+    tab.style.left = left ? `${w}px` : '';
+    const d = left ? mirror(outline(w, h, top), span) : outline(w, h, top);
     for (const path of el.querySelectorAll('.drawer-edge path')) path.setAttribute('d', d);
     drawShadow(w, h, top);
     paper.style.clipPath = `path('${d}')`;
@@ -230,7 +255,8 @@ window.createFolioDrawer = (hooks) => {
 
     // The list fills the paper to its edges.
     rotary.layout({
-      left: t,
+      flip: left,
+      left: left ? 0 : t,
       width: w,
       height: h,
       credit: moved ? credit.offsetTop + credit.offsetHeight : 0,   // titles fade behind it
@@ -249,7 +275,7 @@ window.createFolioDrawer = (hooks) => {
     const width = t + w;
     const at = (x) => (x / width).toFixed(4);
     const svg = `<svg xmlns="${SVG}" width="${width}" height="${h}">`
-      + `<linearGradient id="f" gradientUnits="userSpaceOnUse" x2="${width}">`
+      + `<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="${left ? width : 0}" x2="${left ? 0 : width}">`
       + `<stop offset="${at(t)}"/><stop offset="${at(t + w * EDGE.reach)}" stop-opacity="0"/>`
       + `<stop offset="${at(width - w * EDGE.reach)}" stop-opacity="0"/><stop offset="1"/>`
       + `</linearGradient><path d="${d}" fill="url(#f)"/></svg>`;
@@ -268,16 +294,18 @@ window.createFolioDrawer = (hooks) => {
     const mid = (x0 + x1) / 2;
     // Each curve's control point sits as far inside the edge as its ends sit outside.
     const sheet = `M${x0} ${-drop}Q${mid} ${drop} ${x1} ${-drop}V${h + drop}Q${mid} ${h - drop} ${x0} ${h + drop}${tabCurve(top, -spread)}Z`;
-    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', sheet);
+    const placed = (d) => (left ? mirror(d, DRAWER.tab + w) : d);
+    for (const path of el.querySelectorAll('.drawer-ends, .drawer-lift')) path.setAttribute('d', placed(sheet));
     // The shading is placed by the sheet's two sides, so the tab doesn't shift it.
     for (const gradient of el.querySelectorAll('.drawer-shadow linearGradient')) {
-      for (const [name, value] of [['gradientUnits', 'userSpaceOnUse'], ['x1', x0], ['x2', x1], ['y1', 0], ['y2', 0]]) {
+      const [from, to] = left ? [DRAWER.tab + w - x0, DRAWER.tab + w - x1] : [x0, x1];
+      for (const [name, value] of [['gradientUnits', 'userSpaceOnUse'], ['x1', from], ['x2', to], ['y1', 0], ['y2', 0]]) {
         gradient.setAttribute(name, value);
       }
     }
     // A little firmer where it touches.
     el.querySelector('.drawer-contact').setAttribute('d',
-      `M${x0 + 10} 2H${x1 - 10}Q${mid} -5 ${x0 + 10} 2ZM${x0 + 10} ${h - 2}H${x1 - 10}Q${mid} ${h + 5} ${x0 + 10} ${h - 2}Z`);
+      placed(`M${x0 + 10} 2H${x1 - 10}Q${mid} -5 ${x0 + 10} 2ZM${x0 + 10} ${h - 2}H${x1 - 10}Q${mid} ${h + 5} ${x0 + 10} ${h - 2}Z`));
     for (const filter of el.querySelectorAll('.drawer-shadow filter')) {
       for (const [name, value] of [['x', -60], ['y', -60], ['width', DRAWER.tab + w + 120], ['height', h + 120]]) {
         filter.setAttribute(name, value);
@@ -286,14 +314,16 @@ window.createFolioDrawer = (hooks) => {
   }
 
   function render() {
-    el.style.transform = `translateX(${foldedX + (openX - foldedX) * p}px)`;
+    const x = foldedX + (openX - foldedX) * p;
+    el.style.transform = `translateX(${left ? viewWidth - x - span : x}px)`;
     // Only where the tab hangs off: the icon eases inwards between half out and open.
     const inwards = openX < 0 ? clamp((p - halfway) / (1 - halfway), 0, 1) : 0;
     tabIcon.style.translate = `${inwards * DRAWER.iconShift}px`;
     shadow.style.opacity = clamp(p * 4, 0, 1);     // nothing to cast while folded away
     // A credit line on the paper stays centred on as much of it as shows.
     const hidden = clamp((1 - p) / (1 - halfway), 0, 1) * (1 - halfway) * (foldedX - openX);
-    credit.style.right = `${Math.round(hidden)}px`;
+    credit.style.left = left ? `${Math.round(hidden)}px` : '';
+    credit.style.right = left ? `${DRAWER.tab}px` : `${Math.round(hidden)}px`;
   }
 
   /* ---------- Motion ---------- */
@@ -489,11 +519,12 @@ window.createFolioDrawer = (hooks) => {
       drag.locked = true;
       el.classList.add('is-dragging');
     }
-    let next = drag.startP - dx / (foldedX - openX);
+    const inward = left ? -dx : dx;              // towards the edge it folds to
+    let next = drag.startP - inward / (foldedX - openX);
     if (next > 1) next = 1 + Math.min((next - 1) * 0.12, 0.04);
     p = Math.max(0, next);
-    drag.out = Math.max(drag.out, -dx);
-    drag.in = Math.max(drag.in, dx);
+    drag.out = Math.max(drag.out, -inward);
+    drag.in = Math.max(drag.in, inward);
     drag.samples.push({ t: event.timeStamp, p });
     if (drag.samples.length > 8) drag.samples.shift();
     render();
@@ -540,7 +571,7 @@ window.createFolioDrawer = (hooks) => {
       Math.abs(restingAt(place) - heading) < Math.abs(restingAt(best) - heading) ? place : best
     ));
     if (nearest !== done.from) return nearest;
-    const pull = done.startX - event.clientX;          // positive when drawing it out
+    const pull = (done.startX - event.clientX) * (left ? -1 : 1);   // positive when drawing it out
     const peak = pull > 0 ? done.out : done.in;
     const travelled = Math.abs(pull);
     const pulledBack = peak - travelled > Math.max(30, peak * 0.4);
@@ -630,10 +661,17 @@ window.createFolioDrawer = (hooks) => {
     el.classList.remove('is-dragging');
     settle(from);
   });
-  window.addEventListener('resize', () => {
+  function reshape() {
     measure();
     if (!drag) p = restingAt(target);
     render();
+  }
+  window.addEventListener('resize', reshape);
+  window.addEventListener('folio:settings', () => {
+    if (leftHanded() === left) return;           // some other switch
+    cancelAnimationFrame(raf);                   // change sides at once, where it rests
+    land();
+    reshape();
   });
 
   new MutationObserver(refresh)

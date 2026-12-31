@@ -67,6 +67,7 @@ window.folioA11y = (() => {
     ['contrast', 'High Contrast'],
     ['still', 'Reduce Motion'],
     ['described', 'Text Descriptions'],
+    ['left', 'Left-Handed Index'],
   ];
 
   const panel = document.createElement('dialog');
@@ -228,6 +229,7 @@ window.folioA11y = (() => {
 
   set('contrast', !!saved.contrast);
   set('described', !!saved.described);
+  set('left', !!saved.left);
   set('still', reducedMotion.matches);
   device.addEventListener('change', () => { if (chosen === null) set('still', device.matches); });
 

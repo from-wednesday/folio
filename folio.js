@@ -149,13 +149,16 @@
 
   /* The accessibility icon always lands on board or paper, never desk or tape: top left if the
      kraft left of the tape has room for it, otherwise top right. */
+  const leftHanded = () => document.documentElement.classList.contains('is-left');
+
   function placeToggle() {
     const { vw, W, spineX } = state.metrics;
     const { iconSize, iconInset, iconGap, iconTopMax } = CONFIG;
     const deskLeft = Math.max(0, spineX - W);
     const tapeEdge = spineX - W * 0.045;           // half of --tape-width
     const room = tapeEdge - deskLeft;
-    const onRight = room < iconSize + iconGap * 2;
+    // A left-handed index opens over the top left, so the icon keeps to the other side.
+    const onRight = leftHanded() || room < iconSize + iconGap * 2;
     let x;                                         // screen edge to icon
     if (onRight) x = Math.max(iconInset, vw - spineX - W + iconGap);
     else if (deskLeft > 0) x = Math.max(iconInset, deskLeft + iconGap);
@@ -1035,7 +1038,8 @@ function syncFolioLayout() {
   function introduceIndexWhenClear() {
     const opening = state.phase === 'opening' && !state.coverDrag
       && state.swing?.key === 'openness' && state.swing.to === 1;
-    if (!drawer || !opening) return;
+    // On the left, the cover's path is the tab's: it waits for the cover to land.
+    if (!drawer || !opening || leftHanded()) return;
     const spine = dom.back.getBoundingClientRect().left;
     const edge = dom.cover.getBoundingClientRect().right;
     if (edge <= Math.max(drawer.reach(), spine + 1)) introduceIndex();
@@ -1669,6 +1673,7 @@ function syncFolioLayout() {
     dom.stage.addEventListener('click', onStageClick);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
+    window.addEventListener('folio:settings', placeToggle);
     // Safety nets: a sheet must never be left part-way between the stacks.
     window.addEventListener('pointerup', endSheetDrag);
     window.addEventListener('pointercancel', endSheetDrag);
