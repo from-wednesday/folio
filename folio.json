@@ -27,6 +27,7 @@
     {
       "sheet": 3,
       "title": "empathy",
+      "alt": "A single panel cartoon in black and orange. A happy kawaii bunny is icing a carrot cake in a messy kitchen. It reads 'Mr. Fox'. Amongst the baking utensils are numerous empty jars bearing a poisons label.",
       "original": 600,
       "width": 1600,
       "inMM": 282,
@@ -37,6 +38,7 @@
     {
       "sheet": 4,
       "title": "Little Red Riding Hoodie",
+      "alt": "A bold graphic illustration in Red, Black and white. It depicts a wolf in a red hoodie. It is zipped up high, hands in pockets and hood pulled over eyes to conceal identity, although the protruding snout gives it away.",
       "original": 500,
       "width": 1156,
       "inMM": 260,
@@ -87,6 +89,7 @@
     {
       "sheet": 9,
       "title": "Beacon",
+      "alt": "An Indian ink painting of a striped lighthouse on a stormy night. Birds circle attracted to the light.",
       "original": 500,
       "width": 1090,
       "inMM": 230,
@@ -97,6 +100,7 @@
     {
       "sheet": 10,
       "title": "the Contraption",
+      "alt": "An ink drawing. What at first appears to be a 1950s sci fi robot walks across a barren apocalyptic wasteland. The head of the robot is actually a fish tank where a goldfish attends to levers and gauges.",
       "original": 600,
       "width": 1600,
       "inMM": 405,
@@ -157,6 +161,7 @@
     {
       "sheet": 16,
       "title": "Blaster",
+      "alt": "An ink drawing of a retro sci-fi ray gun. Its dial has two settings. It points away from 'blast' to the 'make nice' option.",
       "original": 400,
       "width": 1600,
       "inMM": 325,
@@ -177,6 +182,7 @@
     {
       "sheet": 18,
       "title": "Lady Godiva",
+      "alt": "A line and wash ink painting of a nude with long flowing hair riding a white horse through a quiet medieval street. The only other sign of life is a single lit window in the quiet town.",
       "original": 600,
       "width": 1600,
       "inMM": 395,
@@ -257,6 +263,7 @@
     {
       "sheet": 26,
       "title": "Hooray!",
+      "alt": "An ink line and wash drawing of Frankenstein’s monster so giddy with excitement he is clapping his hands together, bouncing at the knees and grinning ear to ear. He is approaching a tall barbwire cyclone fence with a sign that reads 'Danger! High Voltage'.",
       "original": 500,
       "width": 1600,
       "inMM": 410,
@@ -297,6 +304,7 @@
     {
       "sheet": 30,
       "title": "Flightless",
+      "alt": "A line and wash ink painting of a dodo bird with two sets of wings. Its small stumpy natural ones play a harp. A second set of enormous wings take it soaring through the clouds. A golden halo floats above its head. Its eyes are closed in reverie.",
       "original": 600,
       "width": 1132,
       "inMM": 292,
@@ -307,6 +315,7 @@
     {
       "sheet": 31,
       "title": "a parable for our time",
+      "alt": "An ink and wash drawing in the style of TinTin. A jungle explorer is puzzled by the reading on his navigation compass. The needle inexplicably points to his left where a robot companion glances back awkwardly.",
       "original": 600,
       "width": 1600,
       "inMM": 420,
@@ -387,6 +396,7 @@
     {
       "sheet": 39,
       "title": "Tusk",
+      "alt": "A line and wash Indian ink drawing of a team of tooth fairies responding to a great tusk on the ground. Two fairies in flight strain on ropes trying to lift the tusk to no avail. One fairy walks towards the tusk rolling a one dollar coin that is nearly as tall as she is. In the foreground a concerned looking fairy supervises with a clipboard in her hands.",
       "original": 500,
       "width": 1600,
       "inMM": 333,
@@ -527,6 +537,7 @@
     {
       "sheet": 53,
       "title": "the Toss",
+      "alt": "An ink drawing. The scene is a church interior. A bouquet of flowers flys through an open arc. It is headed for a nun who appears alarmed, embarrassed and fearful.",
       "original": 500,
       "width": 1600,
       "inMM": 415,
@@ -547,6 +558,7 @@
     {
       "sheet": 55,
       "title": "Trophy",
+      "alt": "An ink drawing of a cartoon ghost holding a trophy at a podium. They are announcing 'Here only in spirit, the Lifetime Achievement Non-Participation Trophy goes to ...'",
       "original": 400,
       "width": 1600,
       "inMM": 420,
@@ -624,9 +636,10 @@
       "previewSource": "https://ik.imagekit.io/wednesday/preview/ink2025_Ornate_preview.jpg",
       "loupeSource": "https://ik.imagekit.io/wednesday/loupe/ink2025_Ornate.jpg"
     },
-        {
+    {
       "sheet": 63,
       "title": "Infographic",
+      "alt": "A neatly hand drawn black and white infographic exploring different ways of eating an American ‘Oreo’ style sandwich cookie.",
       "original": 400,
       "width": 1600,
       "inMM": 405,
@@ -637,6 +650,7 @@
     {
       "sheet": 64,
       "title": "acorn map",
+      "alt": "A black ink drawing of a confused squirrel looking the wrong way at a large and complex acorn map in a treasure map style. The squirrel does not realise both its foot, and the oversized map itself are covering the X location. The rendering integrates several different rendering techniques that are normally considered incompatible.",
       "original": 600,
       "width": 1197,
       "inMM": 250,
