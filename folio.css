@@ -1041,8 +1041,7 @@ html:not(.is-described) .zoom-about { display: none; }
 
 /* The dialog only holds the place; the card and the badge are what show. */
 .a11y-panel {
-  --badge: 52px;            
-  --side: 46px;
+  --badge: 60px;
   --panel: #666;
   --width: min(460px, 100vw - 32px);
   --height: min(640px, 100dvh - var(--badge) - 20px);
