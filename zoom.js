@@ -37,6 +37,7 @@ window.createFolioZoom = (hooks) => {
     snap: 12,               // a dragged left zero this near the paper's edge takes to it
     noteBaseline: 39,       // "(digital painting)", level with the title
     minSpacing: 3.5,        // finer divisions than this are left out
+    aboutMin: 260,          // the description is never set narrower than this
     wide: { margin: 33, gap: 36 },     // screen edge, and either side of the title
     narrow: { margin: 16, gap: 18 },   // under 600px
   };
@@ -267,16 +268,18 @@ window.createFolioZoom = (hooks) => {
     if (note) {
       note.setAttribute('x', Math.max(Number(note.getAttribute('x')), note.getComputedTextLength() / 2));
     }
-    // The high-contrast strip: one piece under both rulers, their numbers and the title.
+    const about = drawAbout(r, layout);
+    // The high-contrast strip: one piece under both rulers, their numbers, the title
+    // and the description.
     const half = r.titleWidth / 2;
     const words = note ? Number(note.getAttribute('x')) + layout.cmStart + note.getComputedTextLength() / 2 : 0;
-    const from = Math.max(0, Math.min(layout.left, at - half) - RULER.margin);
-    const to = Math.min(vw, Math.max(layout.right, at + half, words) + RULER.margin);
+    const from = Math.max(0, Math.min(layout.left, at - half, about.left) - RULER.margin);
+    const to = Math.min(vw, Math.max(layout.right, at + half, words, about.right) + RULER.margin);
+    r.paper.style.height = `${r.el.offsetHeight - 4}px`;
     r.paper.style.left = `${from}px`;
     r.paper.style.width = `${Math.max(0, to - from)}px`;
-    // Until dragged up or down, the rulers rest no lower than the paper's bottom edge.
-    const paperBottom = view.cy + (view.page.h * view.k) / 2;
-    r.y = r.lift ?? clamp(paperBottom - r.el.offsetTop - RULER.height, RULER.height - size().vh, 0);
+    // Until dragged up or down, the rulers rest at the bottom of the screen.
+    r.y = r.lift ?? 0;
     r.el.style.opacity = t;
     r.el.style.transform = `translateY(${r.y}px)`;
     if (view.caption) {
@@ -290,7 +293,26 @@ window.createFolioZoom = (hooks) => {
     }
   }
 
-  function makeRulers() {
+  /* The description, centred under the title. It wraps to the sheet's width at fit, so
+     it doesn't re-wrap on the way in. Returns where it shows, for the strip. */
+  function drawAbout(r, { at, edge }) {
+    const none = { left: at, right: at };
+    if (!r.about.textContent) return none;
+    r.about.style.setProperty('--sheet', `${Math.max(RULER.aboutMin, view.page.w * fitScale())}px`);
+    r.about.style.left = `${at}px`;
+    const box = r.about.offsetWidth;
+    // The title sits above this row, however many lines it takes.
+    view.overlay.style.setProperty('--about', `${r.el.offsetHeight - RULER.height}px`);
+    // Slides out of sight past a paper edge, as the title does. Centred, it is never cut.
+    const over = Math.max(0, (box - (edge.right - edge.left)) / 2);
+    const cut = (px) => clamp(px, 0, box);
+    const start = cut(edge.left - over - at + box / 2);
+    const end = cut(at + box / 2 - edge.right - over);
+    r.about.style.clipPath = `inset(0 ${end}px 0 ${start}px)`;
+    return { left: at - box / 2 + start, right: at + box / 2 - end };
+  }
+
+  function makeRulers(text) {
     const el = document.createElement('div');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     el.className = 'zoom-ruler';
@@ -298,9 +320,13 @@ window.createFolioZoom = (hooks) => {
     svg.setAttribute('height', RULER.height);
     const paper = document.createElement('div');   // shown in high contrast only
     paper.className = 'zoom-ruler-paper';
-    el.append(paper, svg);
+    const about = document.createElement('p');
+    about.className = 'zoom-about';
+    about.textContent = text;
+    about.hidden = !text;
+    el.append(paper, svg, about);
     // shift and lift: where they are dragged to (no lift: resting). y: where they are drawn.
-    return { el, svg, paper, shift: 0, dragged: false, lift: null, y: 0, titleWidth: 0 };
+    return { el, svg, paper, about, shift: 0, dragged: false, lift: null, y: 0, titleWidth: 0 };
   }
 
   /* Move by a drag: sideways moves the meeting point, up and down moves the lot. */
@@ -312,7 +338,7 @@ window.createFolioZoom = (hooks) => {
     if (Math.abs(pan.x - pan.startX) > ZOOM.slop) r.dragged = true;   // sideways, on purpose
     // A sideways drag with a slight wobble leaves them resting on the paper.
     if (r.lift !== null || Math.abs(pan.rise) > ZOOM.slop) {
-      r.lift = clamp(r.lift === null ? r.y + pan.rise : r.lift + dy, RULER.height - vh, 12);
+      r.lift = clamp(r.lift === null ? r.y + pan.rise : r.lift + dy, r.el.offsetHeight - vh, 12);
     }
     render();
   }
@@ -422,7 +448,7 @@ window.createFolioZoom = (hooks) => {
     overlay.className = 'zoom';
     veil.className = 'zoom-veil';
     el.className = 'zoom-sheet';
-    preview.alt = sheet.title;
+    preview.alt = sheet.alt || sheet.title;
     preview.draggable = false;
     preview.src = sheet.preview;
     el.append(preview);
@@ -434,7 +460,7 @@ window.createFolioZoom = (hooks) => {
       overlay.append(caption);
     }
 
-    const ruler = sheet.inMM === null ? null : makeRulers();
+    const ruler = sheet.inMM === null ? null : makeRulers(sheet.alt || '');
     if (ruler) overlay.insertBefore(ruler.el, caption);
 
     view = {
@@ -884,7 +910,7 @@ window.createFolioZoom = (hooks) => {
     if (view.ruler) {
       view.ruler.titleWidth = titleWidth();
       if (view.ruler.lift !== null) {
-        view.ruler.lift = clamp(view.ruler.lift, RULER.height - size().vh, 12);
+        view.ruler.lift = clamp(view.ruler.lift, view.ruler.el.offsetHeight - size().vh, 12);
       }
     }
     const held = view.hold && view.hold < fitScale();

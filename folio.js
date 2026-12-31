@@ -109,6 +109,7 @@
       .map((raw, i) => ({
         sheet: Number.isInteger(raw.sheet) ? raw.sheet : i + 1,
         title: String(raw.title || ''),
+        alt: String(raw.alt || '').trim(),     // describes the artwork
         // Price of the original in whole Australian dollars. 0: no longer available.
         original: raw.original >= 0 ? Math.round(raw.original) : null,
         width: raw.width > 0 ? raw.width : 1131,
@@ -270,7 +271,7 @@
       return;
     }
     const img = new Image();
-    img.alt = item.title;
+    img.alt = item.alt || item.title;
     img.draggable = false;
     img.decoding = 'async';
     img.addEventListener('load', () => setFetched(index, true));
@@ -439,7 +440,7 @@ function syncFolioLayout() {
     if (state.sequence) return;                  // only the destination is worth saying
     const work = state.works[state.index];
     dom.announcer.textContent = work
-      ? `Sheet ${state.index + 1} of ${state.works.length}: ${work.title}`
+      ? `Sheet ${state.index + 1} of ${state.works.length}: ${work.title}. ${work.alt}`
       : 'End of folio';
   }
 
@@ -1417,6 +1418,7 @@ function syncFolioLayout() {
         slip,
         ease: (scale, x, y) => easeSheet(index, scale, x, y),
         title: item.title,
+        alt: item.alt,
         width: item.width,
         height: item.height,
         inMM: item.inMM,
