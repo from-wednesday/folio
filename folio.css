@@ -1080,6 +1080,10 @@ html:not(.is-described) .zoom-about { display: none; }
   color: #fff;
   font: 400 17px / 1.4 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: .02em;
+  touch-action: none;          /* a wobbling finger outside must not cancel the press */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Heads for the right when the corner button is there. */
@@ -1250,7 +1254,13 @@ html:not(.is-described) .zoom-about { display: none; }
   padding-top: 22px;
 }
 
-.a11y-panel .a11y-foot button { width: 108px; height: 32px; }
+.a11y-panel .a11y-foot button {
+  width: 108px;
+  height: 32px;
+  transition: scale .35s cubic-bezier(.3, 1.8, .5, 1);    /* springs back */
+}
+.a11y-panel .a11y-foot button.is-held { scale: 1.12; transition: scale .12s ease-out; }
+.is-still .a11y-panel .a11y-foot button { transition: none; }
 
 @media (max-width: 600px) {
   .a11y-panel { --side: 24px; }

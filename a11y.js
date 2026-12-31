@@ -241,13 +241,29 @@ window.folioA11y = (() => {
   set('still', reducedMotion.matches);
   device.addEventListener('change', () => { if (chosen === null) set('still', device.matches); });
 
+  /* A press outside the card swells "Done" until it lifts, long enough to be seen even
+     from a quick tap. */
+  const done = panel.querySelector('.a11y-foot button');
+  let heldAt = 0;
+  let release = 0;
+
+  function HoldDone() {
+    clearTimeout(release);
+    heldAt = performance.now();
+    done.classList.add('is-held');
+  }
+
+  function ReleaseDone() {
+    clearTimeout(release);
+    release = setTimeout(() => done.classList.remove('is-held'), Math.max(0, 120 - (performance.now() - heldAt)));
+  }
+  window.addEventListener('blur', ReleaseDone);
+  panel.addEventListener('close', () => done.classList.remove('is-held'));
+
   function press(target) {
     if (closing) return;
     const control = target.closest('button');
-    if (!control) {
-      if (target === panel) shut();            // the dialog itself is only hit outside its card
-      return;
-    }
+    if (!control) return;
     const { setting } = control.dataset;
     if (setting) {
       const on = control.getAttribute('aria-checked') !== 'true';
@@ -265,9 +281,16 @@ window.folioA11y = (() => {
       if (!panel.open) return;
       event.stopImmediatePropagation();
       if (type === 'click') press(event.target);
-      else if (type === 'pointerdown') StartPanelDrag(event);
+      else if (type === 'pointerdown') {
+        // The dialog itself is only hit outside its card.
+        if (event.target === panel && event.isPrimary && event.button === 0) HoldDone();
+        else StartPanelDrag(event);
+      }
       else if (type === 'pointermove') MovePanelDrag(event);
-      else if (type === 'pointerup' || type === 'pointercancel') EndPanelDrag(event);
+      else if (type === 'pointerup' || type === 'pointercancel') {
+        if (event.isPrimary) ReleaseDone();
+        EndPanelDrag(event);
+      }
     }, true);
   }
 
