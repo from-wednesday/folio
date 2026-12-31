@@ -33,7 +33,7 @@ window.createFolioRotary = (hooks) => {
   };
 
   const ENQUIRY = {
-    address: 'ddessauer@swin.edu.au',
+    address: 'hello@from-wednesday.au',
     subject: 'an enquiry from your folio',
     body: 'Hello Wednesday. I have a question about one of your artworks: ',   // the title follows
   };
@@ -241,7 +241,7 @@ window.createFolioRotary = (hooks) => {
     if (!infoContent) return hooks.info();
     if (soldOut) return say(status.textContent);     // for those who can't see it swell
     if (purchaseTried) {
-      return showContact(`Please email me to let me know you'd like to purchase "${titles[current]}"`);
+      return showContact(`Please email me to let me know you'd like to purchase "${titles[current]}". I will reply from my personal email.`);
     }
     purchaseTried = true;
     email(PURCHASE);
@@ -251,7 +251,7 @@ window.createFolioRotary = (hooks) => {
   share.addEventListener('click', async () => {
     if (infoContent) {                            // "enquire": an email about the sheet showing
       if (emailTried) {
-        return showContact(`email me and let me know what I can help with concerning this piece ${titles[current]}`);
+        return showContact(`email me and let me know what I can help with concerning this piece ${titles[current]} I will reply from my personal email.`);
       }
       emailTried = true;
       email(ENQUIRY);
