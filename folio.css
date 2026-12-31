@@ -1041,7 +1041,7 @@ html:not(.is-described) .zoom-about { display: none; }
 
 /* The dialog only holds the place; the card and the badge are what show. */
 .a11y-panel {
-  --badge: 88px;
+  --badge: 40px;              /* draws the icon's ring 2.5px thick, as the switches' outline */
   --side: 46px;
   --panel: #666;
   --width: min(460px, 100vw - 32px);
@@ -1092,6 +1092,9 @@ html:not(.is-described) .zoom-about { display: none; }
 }
 
 /* Its own colours while the panel is open, whatever the contrast setting. */
+/* A press target wider than the small badge. */
+.a11y-badge::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+
 .a11y-badge svg { width: 100%; height: 100%; fill: #fff; }
 .a11y-badge .a11y-disc { fill: var(--panel); }
 /* A filter, which nothing eases, so the button is back the moment the badge lands. */
@@ -1234,7 +1237,6 @@ html:not(.is-described) .zoom-about { display: none; }
 }
 
 @media (max-height: 500px) {
-  .a11y-panel { --badge: 60px; }
   .a11y-card { padding-top: calc(var(--badge) / 2 + 10px); padding-bottom: 14px; }
   .a11y-foot { padding-top: 10px; }
 }
