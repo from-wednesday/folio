@@ -27,7 +27,7 @@ window.createFolioDrawer = (hooks) => {
   };
 
   const { stage } = hooks;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const { reducedMotion } = window.folioA11y;
   const collapsed = window.matchMedia('(max-width: 600px), (max-height: 400px)');   // as folio.css
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const SVG = 'http://www.w3.org/2000/svg';

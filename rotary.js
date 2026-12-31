@@ -43,7 +43,7 @@ window.createFolioRotary = (hooks) => {
     body: "Hello Wednesday. I'm interested in purchasing one of your artworks: ",   // the title follows
   };
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const { reducedMotion } = window.folioA11y;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const tight = window.matchMedia('(max-width: 600px)');         // as folio.css
   const last = titles.length - 1;

@@ -45,7 +45,7 @@ window.createFolioZoom = (hooks) => {
 
   const { stage } = hooks;
   const toggle = document.getElementById('a11y');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const { reducedMotion } = window.folioA11y;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -934,6 +934,7 @@ window.createFolioZoom = (hooks) => {
   window.addEventListener('pointercancel', onPointerEnd, true);
   window.addEventListener('blur', onInterrupted);
   window.addEventListener('resize', onResize);
+  window.addEventListener('folio:settings', () => { if (view) render(); });
   stage.addEventListener('wheel', onWheel, { passive: false });
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
     document.addEventListener(type, onGesture, { passive: false });

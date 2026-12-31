@@ -22,7 +22,7 @@
         <span class="colophon-below">© 2018<span id="colophon-until"></span> Wednesday Dessauer</span>
       </span>
     </p>
-    <button id="a11y" type="button" class="a11y-toggle" aria-label="High contrast" aria-pressed="false">
+    <button id="a11y" type="button" class="a11y-toggle" aria-label="Accessibility settings" aria-haspopup="dialog">
       <!-- viewBox is centred on the ring, which draws 31px across. The disc ends mid-ring. -->
       <svg viewBox="6.78 11.78 96.44 96.44" width="32" height="32" aria-hidden="true">
         <circle class="a11y-disc" cx="55" cy="60" r="43.71"/>
@@ -40,7 +40,7 @@
         <a id="more-link" class="more-link" draggable="false" href="https://from-wednesday.github.io/keyboard-warriors/documentation/?tab=6#projects">more from-wednesday</a>
          </div>
       <div id="sheets" class="sheets"></div>
-      <div id="cover" class="front-cover" role="button" tabindex="0">
+      <div id="cover" class="front-cover" role="button" tabindex="0" aria-describedby="sr-help">
         <div class="cover-face cover-outside cover-material">
           <h1 id="logotype" class="logotype"></h1>
           <i class="tape"></i>
@@ -49,6 +49,7 @@
         <div class="cover-face cover-inside cover-material" aria-hidden="true"><i class="bevel"></i><i class="spine spine-left"></i></div>
       </div>
     </div>
+    <p id="sr-help" class="sr-only">Press Enter to open the folio. Once it is open, the Accessibility settings button offers high contrast, reduced motion, text descriptions and a list of keyboard actions.</p>
     <p id="notice" class="notice" role="alert" hidden></p>
     <p id="announcer" class="sr-only" aria-live="polite"></p>
   </main>

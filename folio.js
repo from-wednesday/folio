@@ -46,7 +46,7 @@
     back: $('back'), backLayer: $('back-layer'), moreLink: $('more-link'),
     logotype: $('logotype'), notice: $('notice'), announcer: $('announcer'),
   };
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const { reducedMotion } = window.folioA11y;
   const pageTitle = document.title;   // index.html's own, for when no work is showing
   let drawer = null;           // set in init
   // The cloth spine's side face, seen only while a closed folio turns spine first.
