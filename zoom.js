@@ -480,7 +480,7 @@ window.createFolioZoom = (hooks) => {
     }
 
     const ruler = sheet.inMM === null ? null : makeRulers(sheet.alt || '');
-    const protractor = ruler && window.CreateFolioProtractor(sheet.alt || '');
+    const protractor = ruler && window.CreateFolioProtractor(sheet.alt || '', reducedMotion);
     if (ruler) {
       overlay.insertBefore(ruler.el, caption);
       overlay.insertBefore(protractor.el, caption);
@@ -710,7 +710,8 @@ window.createFolioZoom = (hooks) => {
       return;
     }
 
-    if (Math.abs(event.deltaX * unit) > Math.abs(dy) || Math.abs(dy) < 1) return;
+    if (Math.abs(event.deltaX * unit) > Math.abs(dy)) return ScrollDial(event, event.deltaX * unit);
+    if (Math.abs(dy) < 1) return;
     const now = event.timeStamp;
     const fresh = now - wheel.last > 220 || Math.sign(dy) !== Math.sign(wheel.travel || dy);
     wheel.last = now;
@@ -722,6 +723,24 @@ window.createFolioZoom = (hooks) => {
     const at = { x: event.clientX, y: event.clientY };
     if (dy < 0) stepIn(view ? at : null);
     else stepOut(at);
+  }
+
+  /* A sideways trackpad swipe over the protractor's dial turns it, as a drag does. */
+  const swipe = { travel: 0, timer: 0, dial: null };
+  function ScrollDial(event, dx) {
+    if (!view || measuring !== 'protractor' || !view.protractor?.dial.contains(event.target)) return;
+    if (swipe.dial !== view.protractor) {
+      swipe.dial = view.protractor;
+      swipe.travel = 0;
+      swipe.dial.TurnStart();
+    }
+    swipe.travel -= dx;
+    swipe.dial.TurnBy(swipe.travel);
+    clearTimeout(swipe.timer);
+    swipe.timer = setTimeout(() => {
+      swipe.dial.TurnEnd();
+      swipe.dial = null;
+    }, ZOOM.idle);
   }
 
   /* Safari on the Mac reports a trackpad pinch as gesture events. */
@@ -750,8 +769,11 @@ window.createFolioZoom = (hooks) => {
     // A drag that starts on the rulers or their title moves them, not the artwork.
     const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')
       && (onTitle || view.ruler.el.contains(p.target) || view.protractor.el.contains(p.target));
+    // Above the title, the protractor turns rather than moves.
+    const onDial = onRuler && measuring === 'protractor' && view.protractor.dial.contains(p.target);
+    if (onDial) view.protractor.TurnStart();
     pan = {
-      id, moved, onTitle, onRuler, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now, rise: 0,
+      id, moved, onTitle, onRuler, onDial, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now, rise: 0,
       onSheet: view.el.contains(p.target), trail: [{ t: now, x: p.x, y: p.y }],
     };
     if (!onRuler) halt();
@@ -769,6 +791,7 @@ window.createFolioZoom = (hooks) => {
 
     if (event.pointerType === 'touch' && fingers().length === 2) {
       hooks.interrupt();                         // two fingers are never a page turn
+      if (pan?.onDial) view.protractor.TurnEnd();
       pan = null;
       spent = true;
       spread = 1;
@@ -809,6 +832,11 @@ window.createFolioZoom = (hooks) => {
     const dy = p.y - pan.y;
     pan.x = p.x;
     pan.y = p.y;
+    if (pan.onDial) {                            // no slop: a single degree is a few px
+      if (Math.abs(p.x - pan.startX) > 2) pan.moved = true;
+      if (pan.moved) view.protractor.TurnBy(p.x - pan.startX);
+      return;
+    }
     if (Math.hypot(p.x - pan.startX, p.y - pan.startY) > ZOOM.slop) {
       pan.moved = true;
       view.overlay.classList.add('is-panning');
@@ -838,6 +866,7 @@ window.createFolioZoom = (hooks) => {
     const done = pan;
     pan = null;
     view.overlay.classList.remove('is-panning');
+    if (done.onDial) view.protractor.TurnEnd();
     if (done.onRuler && done.moved) return showLoupe();   // stays where it is let go
     if (flickTurn(event, done)) return;
 
@@ -949,6 +978,7 @@ window.createFolioZoom = (hooks) => {
   }
 
   function onInterrupted() {
+    if (pan?.onDial) view?.protractor.TurnEnd();
     pointers.clear();
     pinch = pan = null;
     if (view) view.overlay.classList.remove('is-panning');

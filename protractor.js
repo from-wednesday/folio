@@ -1,7 +1,7 @@
 /* Protractor: the ruler's partner in the close look. A half circle of degree ticks with
    the title at its centre; with "Text Descriptions" on, the words sit below and the
    shape becomes an arch. zoom.js creates it, draws it and passes it drags. */
-window.CreateFolioProtractor = (text) => {
+window.CreateFolioProtractor = (text, reducedMotion) => {
   'use strict';
 
   const PROTRACTOR = {
@@ -16,6 +16,8 @@ window.CreateFolioProtractor = (text) => {
     half: .10,            // every 5
     part: .067,           // every 1
     inner: [.625, .715],  // the inside ring, every 10
+    snap: 3,              // degrees: heading for zero and this near, it goes there
+    spring: { stiffness: 320, damping: 17 },   // overshoots a little, so the snap is felt
   };
 
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -33,7 +35,16 @@ window.CreateFolioProtractor = (text) => {
   about.className = 'zoom-about';
   about.textContent = text;
   about.hidden = !text;
-  el.append(paper, svg, grip, about);
+  const dial = document.createElement('div');     // the half circle above the X: swipe to turn
+  dial.className = 'zoom-protractor-dial';
+  const readout = document.createElement('div');  // the angle, above the X
+  readout.className = 'zoom-protractor-angle';
+  el.append(paper, svg, dial, grip, readout, about);
+
+  let turn = 0;             // degrees, clockwise; fractional only while moving
+  let from = null;          // where the present swipe set out from
+  let frame = 0;
+  let face = null;          // what the ticks are drawn from, set by each draw
 
   const offset = { x: 0, y: 0 };    // how far it has been dragged from bottom centre
   let limit = null;                 // how far it may go, from the last draw
@@ -51,7 +62,8 @@ window.CreateFolioProtractor = (text) => {
     return { width, below };
   }
 
-  /* Degree ticks about (cx, cy). The inside ring leaves out any that would cross the title. */
+  /* Degree ticks about (cx, cy), those of a whole turned dial that are above the base
+     line. The inside ring leaves out any that would cross the title or the angle. */
   function Ticks(cx, cy, radius, title) {
     let fine = '';
     let bold = '';
@@ -61,12 +73,15 @@ window.CreateFolioProtractor = (text) => {
       const at = (r) => `${(cx - r * Math.cos(a)).toFixed(2)} ${(cy - r * Math.sin(a)).toFixed(2)}`;
       return `M${at(from)}L${at(to)}`;
     };
-    for (let degrees = 0; degrees <= 180; degrees++) {
-      const length = degrees % 10 === 0 ? PROTRACTOR.whole : degrees % 5 === 0 ? PROTRACTOR.half : PROTRACTOR.part;
+    for (let mark = 0; mark < 360; mark++) {
+      let degrees = (((mark + turn) % 360) + 360) % 360;    // where it has turned to
+      if (degrees > 359.99) degrees = 0;
+      if (degrees > 180.01) continue;
+      const length = mark % 10 === 0 ? PROTRACTOR.whole : mark % 5 === 0 ? PROTRACTOR.half : PROTRACTOR.part;
       const tick = line(degrees, radius, radius * (1 - length));
-      if (degrees % 5 === 0) bold += tick;
+      if (mark % 5 === 0) bold += tick;
       else fine += tick;
-      if (degrees % 10 || !degrees || degrees === 180) continue;
+      if (mark % 10 || degrees < 1 || degrees > 179) continue;
       const [near, far] = PROTRACTOR.inner.map((share) => radius * share);
       const a = (degrees * Math.PI) / 180;
       const crosses = Math.abs(near * Math.cos(a)) < title.width / 2 + 6 && near * Math.sin(a) < title.height;
@@ -75,8 +90,84 @@ window.CreateFolioProtractor = (text) => {
     return `<path d="${fine}"/><path class="is-bold" d="${bold}"/><path d="${inner}"/>`;
   }
 
+  /* The whole degrees shown: from -179 to 180. */
+  function Angle() {
+    const whole = ((Math.round(turn) % 360) + 360) % 360;
+    return whole > 180 ? whole - 360 : whole;
+  }
+
+  /* The dial's face: ticks and angle. All that changes as it turns. */
+  function Paint() {
+    if (!face) return;
+    const { radius, title, row } = face;
+    const angle = Angle();
+    readout.textContent = angle ? `${angle < 0 ? '\u2212' : ''}${Math.abs(angle)}°` : '';
+    const clear = { width: title.width, height: title.height + (angle ? readout.offsetHeight : 0) };
+    svg.innerHTML = Ticks(radius, radius, radius - PROTRACTOR.inset, clear);
+    readout.style.top = `${radius - row - readout.offsetHeight}px`;
+  }
+
+  function Stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  /* Come to rest on `target`, springing past it and back. */
+  function Settle(target) {
+    Stop();
+    if (reducedMotion.matches) {
+      turn = target;
+      return Paint();
+    }
+    let velocity = 0;
+    let previous = performance.now();
+    const step = (now) => {
+      let remaining = clamp((now - previous) / 1000, 0, 0.064);
+      previous = now;
+      const { stiffness, damping } = PROTRACTOR.spring;
+      while (remaining > 0) {
+        const dt = Math.min(remaining, 1 / 240);
+        velocity += (-stiffness * (turn - target) - damping * velocity) * dt;
+        turn += velocity * dt;
+        remaining -= dt;
+      }
+      const done = Math.abs(turn - target) < 0.05 && Math.abs(velocity) < 0.5;
+      if (done) turn = target;
+      Paint();
+      frame = done ? 0 : requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
   return {
     el,
+    dial,
+
+    /* A swipe on the dial: `TurnBy` takes its whole sideways travel in px, and the ticks
+       at the top keep pace with it. */
+    TurnStart() {
+      Stop();
+      turn = Angle() || 0;
+      from = turn;
+    },
+
+    TurnBy(travel) {
+      if (from === null || !face) return;
+      turn = from + (travel / (face.radius - PROTRACTOR.inset)) * (180 / Math.PI);
+      Paint();
+    },
+
+    /* Let go heading for zero and close to it, it snaps there. Setting out from zero,
+       a degree or two stays as it was put. Otherwise it rests on a whole degree. */
+    TurnEnd() {
+      if (from === null) return;
+      const angle = Angle();
+      const homing = Math.abs(angle) <= PROTRACTOR.snap && Math.abs(angle) < Math.abs(from);
+      from = null;
+      turn = angle;
+      if (!homing) return Paint();
+      Settle(0);
+    },
 
     /* Draw at lift `t` and set the title at the centre. */
     Draw(t, { vw, vh, title }) {
@@ -93,9 +184,12 @@ window.CreateFolioProtractor = (text) => {
       const box = { width: title ? title.offsetWidth : 0, height: title ? title.offsetHeight : 0 };
       svg.setAttribute('width', width);
       svg.setAttribute('height', height);
-      svg.innerHTML = Ticks(radius, radius, radius - PROTRACTOR.inset, box);
       const row = Math.max(0, box.height - PROTRACTOR.titleDrop);
       grip.style.top = `${radius - row}px`;
+      dial.style.height = `${radius - row}px`;
+      dial.style.clipPath = `circle(${radius}px at ${radius}px ${radius}px)`;
+      face = { radius, title: box, row };
+      Paint();
 
       // The title stays on screen at the top, and the foot at the bottom.
       const base = el.offsetTop + radius;
