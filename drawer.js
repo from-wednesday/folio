@@ -125,10 +125,21 @@ window.createFolioDrawer = (hooks) => {
       hooks.LeaveCloseView(() => hooks.go(index));
     },
     visit(index, landed) {        // the same journey, with the index left out
-      hooks.LeaveCloseView((level) => hooks.go(index, landed, {
-        pause: level ? 0 : undefined,                      // nothing is folding away
-        arrived: level && (() => hooks.ReturnCloseView(index, level)),
-      }), true);
+      visiting = true;
+      hooks.LeaveCloseView((level) => {
+        visiting = false;
+        const back = level && (() => hooks.ReturnCloseView(index, level));
+        // The close look may have been on the left sheet, with this one already showing.
+        if (index === hooks.current()) {
+          landed();
+          if (back) back();
+          return;
+        }
+        hooks.go(index, landed, {
+          pause: level ? 0 : undefined,                    // nothing is folding away
+          arrived: back,
+        });
+      }, true);
     },
   });
   el.querySelector('.drawer-edge').before(rotary.el, ...rotary.notes, rotary.actions, rotary.tool);  // the lit edge passes over
@@ -152,6 +163,8 @@ window.createFolioDrawer = (hooks) => {
   let intro = false;        // on screen early, while the cover is still opening
   let arriving = false;     // not yet at the far end of its overshoot
   let infoMode = false;     // over the close look: the same three places
+  let closeSheet = -1;      // the sheet in the close look
+  let visiting = false;     // leaving the close look for another sheet
   let folioScroll = null;   // where the pointer was for a scroll that began on the folio
   let foldedX = 0;
   let openX = 0;
@@ -400,13 +413,11 @@ window.createFolioDrawer = (hooks) => {
   /* Until the folio has settled, presses and keys still belong to the cover. */
   const live = () => stage.classList.contains('is-folio-settled');
 
-  /* On screen with the folio open and no close look; early only when arriving. */
+  /* On screen with the folio open, close look or not; early only when arriving. */
   function refresh() {
     const settled = live();
     if (settled || !stage.classList.contains('is-folio-open')) intro = false;
-    const next = (settled || intro)
-      && !stage.classList.contains('is-riffling')
-      && (infoMode || !stage.querySelector(':scope > .zoom'));
+    const next = (settled || intro) && !stage.classList.contains('is-riffling');
     if (next === available) return;
     available = next;
     if (!available) {
@@ -425,16 +436,16 @@ window.createFolioDrawer = (hooks) => {
   
   /* ---------- Info mode ---------- */
 
-  /* The close look is arriving, by "info" or by a pinch or scroll on the current
-     piece. An index that is out stays where it is, and the dial rolls back to that
-     piece. */
+  /* The close look is arriving. An index that is out stays where it is, and the dial
+     rolls back to the sheet being looked at; one folded away is set to it unseen. */
   function CloseViewEntering() {
-    if (!isOpen()) return;
+    closeSheet = Number(stage.dataset.closeSheet);
     infoMode = true;
     stage.classList.add('is-info');
     el.setAttribute('aria-modal', 'false');
-    rotary.SetInfoContent(true);
-    rotary.recall(hooks.current());
+    if (isOpen()) rotary.recall(closeSheet);
+    else rotary.sync(closeSheet);
+    rotary.SetInfoContent(true);        // after the dial, as the words are the sheet's
   }
 
   function CloseViewLeft() {
@@ -442,6 +453,10 @@ window.createFolioDrawer = (hooks) => {
     stage.classList.remove('is-info');
     rotary.SetInfoContent(false);
     el.setAttribute('aria-modal', String(isOpen()));
+    // After a look at the left sheet, the dial returns to the one showing.
+    if (visiting || closeSheet === hooks.current()) return;
+    if (isOpen()) rotary.recall(hooks.current());
+    else rotary.forget();
   }
 
   /* ---------- Pointers ---------- */

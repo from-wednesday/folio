@@ -541,6 +541,7 @@ window.createFolioZoom = (hooks) => {
     view.cx = view.page.cx;
     view.cy = view.page.cy;
     render();
+    stage.dataset.closeSheet = index;    // for the index
     hooks.entering();          // before it arrives, so an index that is out can stay
     stage.append(overlay);
     stage.classList.add('is-close');
@@ -969,12 +970,16 @@ window.createFolioZoom = (hooks) => {
     const inward = event.key === '+' || event.key === '=';
     const outward = event.key === '-' || event.key === '_';
     if (!view && !inward) return;                // the folio's own keys
-    if (event.key === 'Tab' && stage.classList.contains('is-info')) return;   // reach the index
+    if (event.key === 'Tab' && stage.querySelector('.drawer.is-open')) return;   // reach the index
     if (/^F\d+$/.test(event.key)) return;        // leave reload and dev tools alone
     event.preventDefault();
     event.stopPropagation();
-    // Tab moves between the artwork and the accessibility toggle, nowhere behind.
-    if (event.key === 'Tab') return (document.activeElement === toggle ? stage : toggle).focus();
+    // Tab goes round the artwork, the accessibility toggle and the index tab, nowhere behind.
+    if (event.key === 'Tab') {
+      const stops = [stage, toggle, stage.querySelector('.drawer-tab')].filter(Boolean);
+      const next = stops.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
+      return stops[(next + stops.length) % stops.length].focus();
+    }
     if (inward || outward) {
       if (!event.repeat) (inward ? stepIn : stepOut)();
       return;
