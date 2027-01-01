@@ -5,8 +5,8 @@ window.CreateFolioProtractor = (text) => {
   'use strict';
 
   const PROTRACTOR = {
-    pad: 24,              // px either side of the description
-    measure: 40,          // the description's widest, in its own type size, as folio.css
+    pad: 14,              // px either side of the description, as under it (folio.css)
+    measure: 32,          // the description's width, in its own type size: this sets the size
     screen: 8,            // px kept clear of the screen's sides and top
     inset: 14,            // px from the paper's edge to the ticks
     foot: 10,             // px of paper below the base line

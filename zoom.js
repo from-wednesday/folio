@@ -353,6 +353,11 @@ window.createFolioZoom = (hooks) => {
     render();
   }
 
+  /* Tells the index which tool its toggle should bring out next. */
+  function OfferTool(tool) {
+    window.dispatchEvent(new CustomEvent('folio:offer-tool', { detail: tool }));
+  }
+
   /* ---------- Animation ---------- */
 
   function animate() {
@@ -499,6 +504,7 @@ window.createFolioZoom = (hooks) => {
       render();
     }
     sheet.hide(true);
+    if (ruler) OfferTool(measuring === 'ruler' ? 'protractor' : 'ruler');
     stage.focus({ preventScroll: true });
     hooks.say(`Close view: ${sheet.title}`);
     fetchLoupe();
@@ -841,6 +847,7 @@ window.createFolioZoom = (hooks) => {
         if (view.ruler) {
           view.ruler.el.classList.add('is-dismissed');
           view.protractor.el.classList.add('is-dismissed');
+          OfferTool(measuring);                  // the toggle's next press brings it back
         }
         lastTap = null;
         return showLoupe();

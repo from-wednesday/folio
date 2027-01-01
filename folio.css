@@ -533,11 +533,14 @@ html:not(.is-described) .zoom-about { display: none; }
 
 .zoom-protractor .zoom-about {
   position: absolute;
-  left: 24px;
+  left: 14px;
   max-width: none;
   margin: 0;
   padding: 4px 0 14px;
   translate: none;
+  text-align: justify;        /* every full line reaches the padding */
+  text-align-last: center;
+  text-wrap: pretty;
   cursor: move;
 }
 

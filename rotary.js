@@ -118,6 +118,11 @@ window.createFolioRotary = (hooks) => {
     tool.setAttribute('aria-label', `Show ${TOOLS[offeredTool].name.toLowerCase()}`);
   }
   ShowMeasuringTool();
+  tool.hidden = true;                 // only for the close look
+  window.addEventListener('folio:offer-tool', (event) => {
+    offeredTool = event.detail;
+    ShowMeasuringTool();
+  });
   tool.onclick = () => {
     const chosen = offeredTool;
     offeredTool = chosen === 'protractor' ? 'ruler' : 'protractor';
@@ -130,6 +135,8 @@ window.createFolioRotary = (hooks) => {
      centre, half way from the end of the lower words to the foot of the sheet. The words
      keep their place while hidden, so the button doesn't move between the two modes. */
   function PlaceMeasuringTool() {
+    toolBelow = null;
+    if (!box || tool.hidden) return;
     const size = tool.offsetWidth;
     const barEnd = box.bar + bar.w;
     const edge = Math.min(box.width, box.cx + box.clear);     // what is on screen
@@ -241,6 +248,8 @@ window.createFolioRotary = (hooks) => {
     priceLine.hidden = isDigital || !(price > 0);
     priceLine.firstElementChild.textContent = price > 0 ? `AU$${dollars.format(price)}` : '';
     for (const note of notes) note.classList.toggle('is-shown', on);
+    tool.hidden = !on;
+    PlaceMeasuringTool();
     render();
   }
 
