@@ -70,6 +70,7 @@ window.folioA11y = (() => {
     ['described', 'Text Descriptions'],
     ['material', 'Tool Material'],
     ['left', 'Left-Handed Index'],
+    ['sound', 'Index Sounds'],
   ];
 
   const panel = document.createElement('dialog');
@@ -258,6 +259,7 @@ window.folioA11y = (() => {
   set('described', !!saved.described);
   set('material', saved.material ?? true);     // on unless switched off
   set('left', !!saved.left);
+  set('sound', saved.sound ?? true);     // on unless switched off
   set('still', reducedMotion.matches);
   set('large', !!saved.large && HasRoom());
   /* A turned phone or a resized window: their choice is kept, and shown when it fits.
