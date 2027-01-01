@@ -216,6 +216,7 @@ window.createFolioRotary = (hooks) => {
     window.addEventListener(type, (event) => {
       if (!contact.open) return;
       event.stopImmediatePropagation();
+      if (type.startsWith('gesture')) event.preventDefault();   // zoom.js won't hear it
       const escape = type === 'keydown' && event.key === 'Escape';
       if (escape) event.preventDefault();
       // The dialog itself is only hit outside its box.
