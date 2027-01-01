@@ -114,7 +114,7 @@ window.createFolioRotary = (hooks) => {
   let toolBelow = null;     // its place and size, while it sits under the bar
 
   function ShowMeasuringTool() {
-    for (const icon of tool.children) icon.style.display = icon.dataset.tool === offeredTool ? '' : 'none';
+    for (const icon of tool.children) icon.classList.toggle('is-offered', icon.dataset.tool === offeredTool);
     tool.setAttribute('aria-label', `Show ${TOOLS[offeredTool].name.toLowerCase()}`);
   }
   ShowMeasuringTool();
