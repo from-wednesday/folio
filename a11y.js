@@ -236,7 +236,7 @@ window.folioA11y = (() => {
   }
 
   set('contrast', !!saved.contrast);
-  set('described', !!saved.described);
+  set('described', saved.described ?? true);   // on unless switched off
   set('left', !!saved.left);
   set('still', reducedMotion.matches);
   device.addEventListener('change', () => { if (chosen === null) set('still', device.matches); });
