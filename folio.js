@@ -95,9 +95,7 @@
   /* ---------- Manifest ---------- */
 
   async function loadFolioManifest(url) {
-    const target = url
-      || new URLSearchParams(location.search).get('manifest')
-      || CONFIG.manifestUrl;
+  const target = url || CONFIG.manifestUrl;
     const response = await fetch(target);
     if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
     const data = await response.json();
