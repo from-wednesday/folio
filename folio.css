@@ -925,6 +925,9 @@ html:not(.is-described) .zoom-about { display: none; }
 .rotary-tool-fill { fill: rgb(255 255 255 / .3); }
 /* Faded as one, so the stroke that brings the lines up to 1px doesn't double the ink. */
 .rotary-tool-line { opacity: .32; fill: rgb(38 33 28); stroke: rgb(38 33 28); stroke-width: 6; }
+/* The ruler is slim, so it's drawn larger to look in scale; its stroke gives back the extra weight. */
+.rotary-tool [data-tool="ruler"] { scale: 1.2; }
+.rotary-tool [data-tool="ruler"] .rotary-tool-line { stroke-width: 3; }
 .rotary-tool:hover .rotary-tool-fill { fill: rgb(255 255 255 / .5); }
 .rotary-tool:active .rotary-tool-fill { fill: rgb(38 33 28 / .12); }
 .rotary-tool:focus-visible { outline: 2px solid #26211c; }
