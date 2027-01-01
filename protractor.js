@@ -1,7 +1,8 @@
 /* Protractor: the ruler's partner in the close look. A half circle of degree ticks with
    the title at its centre; with "Text Descriptions" on, the words sit below and the
-   shape becomes an arch. zoom.js creates it, draws it and passes it drags. */
-window.CreateFolioProtractor = (text, reducedMotion) => {
+   shape becomes an arch. zoom.js creates it, draws it and passes it drags, and is told
+   of every turn so that the artwork can follow. */
+window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   'use strict';
 
   const PROTRACTOR = {
@@ -42,6 +43,7 @@ window.CreateFolioProtractor = (text, reducedMotion) => {
   el.append(paper, svg, dial, grip, readout, about);
 
   let turn = 0;             // degrees, clockwise; fractional only while moving
+  let told = 0;             // the turn zoom.js last heard of
   let from = null;          // where the present swipe set out from
   let frame = 0;
   let face = null;          // what the ticks are drawn from, set by each draw
@@ -105,6 +107,18 @@ window.CreateFolioProtractor = (text, reducedMotion) => {
     const clear = { width: title.width, height: title.height + (angle ? readout.offsetHeight : 0) };
     svg.innerHTML = Ticks(radius, radius, radius - PROTRACTOR.inset, clear);
     readout.style.top = `${radius - row - readout.offsetHeight}px`;
+    Tell();
+  }
+
+  /* Pass on how far the dial has turned, and the point the ticks turn about. */
+  function Tell() {
+    const by = turn - told;
+    if (!by) return;
+    told = turn;                  // first, as the redraw that follows comes back here
+    onTurn(by, {
+      x: el.offsetLeft + face.radius + offset.x,
+      y: el.offsetTop + face.radius + offset.y,
+    });
   }
 
   function Stop() {

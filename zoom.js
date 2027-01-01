@@ -20,6 +20,7 @@ window.createFolioZoom = (hooks) => {
     liftEase: 0.09,         // s, how quickly a held sheet straightens and centres
     handover: 0.08,         // lift left when a visit takes the sheet back early
     slip: 0.1,              // s, how quickly a sheet caught while landing comes to rest
+    keep: 80,               // px of a turned sheet that stays on screen
     flickPx: 30,            // sideways travel that turns a sheet no wider than the screen
     flickMs: 300,           // and it must be released within this time
   };
@@ -84,6 +85,39 @@ window.createFolioZoom = (hooks) => {
   const liftScale = () => Math.min(view.hold || Infinity, fitScale());
   const lifted = () => clamp((view.k - 1) / (liftScale() - 1), 0, 1);
 
+  /* The angle as drawn: the page's own tilt giving way to the protractor's turn. */
+  const angle = (t = lifted()) => lerp(view.page.rotate, view.angle, t);
+
+  /* The upright box around the turned sheet. Until it has been turned, the sheet's
+     resting tilt is too slight to count. */
+  function bounds() {
+    const w = view.page.w * view.k;
+    const h = view.page.h * view.k;
+    if (!view.turned) return { w, h };
+    const a = (angle() * Math.PI) / 180;
+    const c = Math.abs(Math.cos(a));
+    const s = Math.abs(Math.sin(a));
+    return { w: w * c + h * s, h: w * s + h * c };
+  }
+
+  /* The protractor has turned by `by` degrees: swing the sheet as far about `pivot`.
+     Short of fully lifted, its place still follows the scale, so only the angle changes. */
+  function Turn(protractor, by, pivot) {
+    if (!view || view.protractor !== protractor) return;   // a late settle
+    view.turned = true;
+    view.angle = ((((view.angle + by + 180) % 360) + 360) % 360) - 180;
+    if (lifted() > 0.999) {
+      const a = (by * Math.PI) / 180;
+      const dx = view.cx - pivot.x;
+      const dy = view.cy - pivot.y;
+      view.cx = pivot.x + dx * Math.cos(a) - dy * Math.sin(a);
+      view.cy = pivot.y + dx * Math.sin(a) + dy * Math.cos(a);
+      const { vw, vh } = size();
+      view.aside = { x: view.cx - vw / 2, y: view.cy - vh / 2 };
+    }
+    render();
+  }
+
   /* How far the sheet's centre may travel. It stops with its edge on the screen's (or
      stays centred where it is narrower). Once the visitor has moved it (`free`), the
      edges beside the accessibility toggle give way far enough to uncover the icon. */
@@ -124,8 +158,15 @@ window.createFolioZoom = (hooks) => {
       view.cy = lerp(view.page.cy, vh / 2 + view.aside.y, t);
       return;
     }
-    const w = view.page.w * view.k;
-    const h = view.page.h * view.k;
+    const { w, h } = bounds();
+    // Once turned, it swings about points off its centre, so the usual stops would
+    // fight the protractor: it need only stay in reach.
+    if (view.turned) {
+      view.cx = clamp(view.cx, ZOOM.keep - w / 2, vw - ZOOM.keep + w / 2);
+      view.cy = clamp(view.cy, ZOOM.keep - h / 2, vh - ZOOM.keep + h / 2);
+      view.aside = { x: view.cx - vw / 2, y: view.cy - vh / 2 };
+      return;
+    }
     const { x, y, extra } = limits(w, h);
     view.cx = clamp(view.cx, ...x);
     view.cy = clamp(view.cy, ...y);
@@ -152,7 +193,7 @@ window.createFolioZoom = (hooks) => {
     view.el.style.height = `${h}px`;
     view.el.style.transform =
       `translate3d(${cx + (view.slip?.x || 0) - w / 2}px, ${cy + (view.slip?.y || 0) - h / 2}px, 0) `
-      + `rotate(${page.rotate * (1 - t)}deg)`;
+      + `rotate(${angle(t)}deg)`;
     view.veil.style.opacity = t;
     toggle.style.setProperty('--lift', t);
     if (view.caption) view.caption.style.opacity = t;
@@ -177,7 +218,7 @@ window.createFolioZoom = (hooks) => {
     const { vw } = size();
     const { margin, gap } = vw < 600 ? RULER.narrow : RULER.wide;
     const half = view.ruler.titleWidth / 2;
-    const paper = view.page.w * view.k;
+    const paper = bounds().w;
     const edge = { left: view.cx - paper / 2, right: view.cx + paper / 2 };
     let left = Math.max(margin, edge.left);
     const pull = view.ruler.dragged ? Math.min(0, view.ruler.shift) : 0;
@@ -417,7 +458,9 @@ window.createFolioZoom = (hooks) => {
         }
       }
       render();
-      const early = view.early && lifted() < ZOOM.handover;
+      // The folio can't take over a tilt, so any turn must be all but gone.
+      const early = view.early && lifted() < ZOOM.handover
+        && Math.abs(view.angle * lifted()) < 0.5;
       if (view.exiting && (!view.zoom || early)) return finish();
       if (view.zoom || view.slide || view.glide || view.holding || view.slip) view.raf = requestAnimationFrame(step);
       else showLoupe();
@@ -480,7 +523,8 @@ window.createFolioZoom = (hooks) => {
     }
 
     const ruler = sheet.inMM === null ? null : makeRulers(sheet.alt || '');
-    const protractor = ruler && window.CreateFolioProtractor(sheet.alt || '', reducedMotion);
+    const protractor = ruler && window.CreateFolioProtractor(sheet.alt || '', reducedMotion,
+      (by, pivot) => Turn(protractor, by, pivot));
     if (ruler) {
       overlay.insertBefore(ruler.el, caption);
       overlay.insertBefore(protractor.el, caption);
@@ -490,6 +534,7 @@ window.createFolioZoom = (hooks) => {
       index, sheet, overlay, veil, el, preview, caption, ruler, protractor,
       hold: 0, holding: false, slip: sheet.slip,
       free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
+      turned: false, angle: 0,                // by the protractor, in degrees clockwise
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
     };
@@ -896,7 +941,7 @@ window.createFolioZoom = (hooks) => {
      it goes back to the folio and turns instead. Left is forward, as in the folio. */
   function flickTurn(event, done) {
     if (event.type !== 'pointerup' || spent || done.onRuler) return false;
-    if (view.page.w * view.k > size().vw + 1) return false;
+    if (bounds().w > size().vw + 1) return false;
     const dx = event.clientX - done.startX;
     const dy = event.clientY - done.startY;
     if (event.timeStamp - done.startT > ZOOM.flickMs
