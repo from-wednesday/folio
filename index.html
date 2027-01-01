@@ -55,27 +55,5 @@
     <p id="announcer" class="sr-only" aria-live="polite"></p>
   </main>
   <noscript><p class="notice">This folio needs JavaScript.</p></noscript>
-  <script>
-    (() => {
-      const vv = window.visualViewport;
-      if (!vv) return;
-      const hint = document.createElement('p');
-      hint.className = 'zoom-hint';
-      hint.setAttribute('role', 'status');
-      hint.textContent = 'Unwanted state! Try to pinch to zoom out.';
-      hint.hidden = true;
-      document.body.append(hint);
-
-      const sync = () => {
-        const zoomed = vv.scale > 1.01;
-        document.documentElement.classList.toggle('is-zoomed', zoomed);
-        hint.hidden = !zoomed;
-        hint.style.transform = `translate(${vv.offsetLeft + vv.width / 2}px, ${vv.offsetTop}px) scale(${1 / vv.scale}) translate(-50%, 12px)`;
-      };
-      vv.addEventListener('resize', sync);
-      vv.addEventListener('scroll', sync);
-      sync();
-    })();
-  </script>
 </body>
 </html>
