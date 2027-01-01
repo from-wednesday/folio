@@ -999,8 +999,8 @@ html:not(.is-described) .zoom-about { display: none; }
 /* The measuring tool button, in the bar's line and fill. rotary.js places it. */
 .rotary-tool {
   position: absolute;
-  width: 46px;               /* the bar's height */
-  height: 46px;
+  width: calc(46px * var(--type));    /* the bar's height, grown with "Large Type" */
+  height: calc(46px * var(--type));
   translate: -50% -50%;
   padding: 0;
   border: 0;
