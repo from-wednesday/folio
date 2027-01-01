@@ -368,8 +368,27 @@ html, body {
 /* ---------- Close look ---------- */
 
 /* Stops the browser's own pinch and double-tap zoom anywhere on the stage. */
+html, body { touch-action: pan-x pan-y; }
 .stage { touch-action: none; }
 
+/* If zoom gets in anyway, let the fingers get back out. */
+html.is-zoomed, html.is-zoomed * { touch-action: auto !important; }
+
+.zoom-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #f3efe6;
+  color: #1d1915;
+  font: 14px/1.2 -apple-system, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
 .zoom {
   position: absolute;
   inset: 0;
