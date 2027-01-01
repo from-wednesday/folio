@@ -50,6 +50,7 @@ window.createFolioZoom = (hooks) => {
   const lerp = (a, b, t) => a + (b - a) * t;
 
   let view = null;          // null while in the ordinary folio view
+  let measuring = 'ruler';  // or 'protractor', as chosen in the index
   const pointers = new Map();
   let pinch = null;
   let pan = null;
@@ -258,6 +259,11 @@ window.createFolioZoom = (hooks) => {
   function drawRulers(t) {
     const r = view && view.ruler;
     if (!r || !r.el.isConnected) return;
+    const protractor = measuring === 'protractor';
+    r.el.hidden = protractor;
+    view.protractor.el.hidden = !protractor;
+    if (protractor) return view.protractor.Draw(t, { ...size(), title: view.caption });
+    if (view.caption) view.caption.style.top = view.caption.style.bottom = '';
     const layout = rulerLayout();
     const { vw, edge, at } = layout;
 
@@ -331,6 +337,10 @@ window.createFolioZoom = (hooks) => {
 
   /* Move by a drag: sideways moves the meeting point, up and down moves the lot. */
   function dragRulers(dx, dy) {
+    if (measuring === 'protractor') {
+      view.protractor.Move(dx, dy);
+      return render();
+    }
     const r = view.ruler;
     const { vh } = size();
     r.shift += dx;
@@ -465,10 +475,14 @@ window.createFolioZoom = (hooks) => {
     }
 
     const ruler = sheet.inMM === null ? null : makeRulers(sheet.alt || '');
-    if (ruler) overlay.insertBefore(ruler.el, caption);
+    const protractor = ruler && window.CreateFolioProtractor(sheet.alt || '');
+    if (ruler) {
+      overlay.insertBefore(ruler.el, caption);
+      overlay.insertBefore(protractor.el, caption);
+    }
 
     view = {
-      index, sheet, overlay, veil, el, preview, caption, ruler,
+      index, sheet, overlay, veil, el, preview, caption, ruler, protractor,
       hold: 0, holding: false, slip: sheet.slip,
       free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
       page: sheet.place(), k: 1, cx: 0, cy: 0,
@@ -729,7 +743,7 @@ window.createFolioZoom = (hooks) => {
     const onTitle = !!view.caption && view.caption.contains(p.target);
     // A drag that starts on the rulers or their title moves them, not the artwork.
     const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')
-      && (onTitle || view.ruler.el.contains(p.target));
+      && (onTitle || view.ruler.el.contains(p.target) || view.protractor.el.contains(p.target));
     pan = {
       id, moved, onTitle, onRuler, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now, rise: 0,
       onSheet: view.el.contains(p.target), trail: [{ t: now, x: p.x, y: p.y }],
@@ -824,7 +838,10 @@ window.createFolioZoom = (hooks) => {
     if (event.type === 'pointerup' && !done.moved && !spent && event.timeStamp - done.startT < 400) {
       if (done.onTitle) {                        // hidden until the next close look
         view.caption.classList.add('is-dismissed');
-        if (view.ruler) view.ruler.el.classList.add('is-dismissed');
+        if (view.ruler) {
+          view.ruler.el.classList.add('is-dismissed');
+          view.protractor.el.classList.add('is-dismissed');
+        }
         lastTap = null;
         return showLoupe();
       }
@@ -939,6 +956,13 @@ window.createFolioZoom = (hooks) => {
   window.addEventListener('blur', onInterrupted);
   window.addEventListener('resize', onResize);
   window.addEventListener('folio:settings', () => { if (view) render(); });
+  /* The index's toggle. Asking for a tool also brings back one that was put away. */
+  window.addEventListener('folio:tool', (event) => {
+    measuring = event.detail;
+    if (!view) return;
+    for (const part of [view.caption, view.ruler?.el, view.protractor?.el]) part?.classList.remove('is-dismissed');
+    render();
+  });
   stage.addEventListener('wheel', onWheel, { passive: false });
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
     document.addEventListener(type, onGesture, { passive: false });

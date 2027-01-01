@@ -50,6 +50,7 @@ Artwork images are loaded from ImageKit, so you need a network connection to see
 | `folio.json` | Manifest of works |
 | `folio.js` | Covers, sheets, gestures and deep links |
 | `zoom.js` | Close look and rulers |
+| `protractor.js` | The protractor in the close look |
 | `drawer.js` | Index drawer |
 | `rotary.js` | Rotary title list, sharing and enquiries |
 | `a11y.js` | Accessibility settings |

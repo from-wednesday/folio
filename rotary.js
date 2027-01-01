@@ -110,18 +110,20 @@ window.createFolioRotary = (hooks) => {
       <path class="rotary-tool-fill" d="${silhouette}"/>
       <g class="rotary-tool-line">${drawing}</g>
     </svg>`).join('');
-  let chosenTool = 'protractor';
+  let offeredTool = 'protractor';     // the one a press brings out; the close look starts with the ruler
   let toolBelow = null;     // its place and size, while it sits under the bar
 
   function ShowMeasuringTool() {
-    for (const icon of tool.children) icon.style.display = icon.dataset.tool === chosenTool ? '' : 'none';
-    tool.setAttribute('aria-label', `Measuring tool: ${TOOLS[chosenTool].name}`);
+    for (const icon of tool.children) icon.style.display = icon.dataset.tool === offeredTool ? '' : 'none';
+    tool.setAttribute('aria-label', `Show ${TOOLS[offeredTool].name.toLowerCase()}`);
   }
   ShowMeasuringTool();
   tool.onclick = () => {
-    chosenTool = chosenTool === 'protractor' ? 'ruler' : 'protractor';
+    const chosen = offeredTool;
+    offeredTool = chosen === 'protractor' ? 'ruler' : 'protractor';
     ShowMeasuringTool();
-    say(`${TOOLS[chosenTool].name} selected`);
+    window.dispatchEvent(new CustomEvent('folio:tool', { detail: chosen }));
+    say(`${TOOLS[chosen].name} selected`);
   };
 
   /* Beside the bar, half way to the sheet's edge. Short of room there, under the bar's

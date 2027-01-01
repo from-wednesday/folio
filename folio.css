@@ -502,7 +502,49 @@ html:not(.is-described) .zoom-about { display: none; }
 /* Takes the right ruler's place for a digital painting. */
 .zoom-ruler .zoom-note { font-size: 1.05rem; letter-spacing: .06em; }
 
+/* The protractor, the ruler's partner. protractor.js sizes it; drags move it from here. */
+.zoom-protractor {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  pointer-events: none;       /* above the title row the artwork still pans */
+}
+
+.zoom-protractor .zoom-ruler-paper { width: 100%; }
+
+.zoom-protractor > svg {
+  position: relative;
+  display: block;
+  fill: none;
+  stroke: #3d3c3a;
+  stroke-width: 1;
+}
+
+.zoom-protractor .is-bold { stroke-width: 1.5; }
+
+.zoom-protractor-grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  cursor: move;
+  pointer-events: auto;
+}
+
+.zoom-protractor .zoom-about {
+  position: absolute;
+  left: 24px;
+  max-width: none;
+  margin: 0;
+  padding: 4px 0 14px;
+  translate: none;
+  cursor: move;
+}
+
+.zoom-protractor.is-dismissed { visibility: hidden; }
+
 .zoom-ruler,
+.zoom-protractor,
 .zoom-title { z-index: 5; }    /* over the sheet, under the index in info mode */
 
 /* Centred above the title, drawn about as heavy as its letters. */
