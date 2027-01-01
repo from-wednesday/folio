@@ -22,6 +22,7 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
     half: .10,            // every 5
     part: .067,           // every 1
     inner: [.625, .715],  // the inside ring, every 10
+    quarter: .805,        // its 12 and 6 o'clock dashes reach further out
     snap: 3,              // degrees: heading for zero and this near, it goes there
     spring: { stiffness: 320, damping: 17 },   // overshoots a little, so the snap is felt
   };
@@ -103,7 +104,9 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
       const [near, far] = PROTRACTOR.inner.map((share) => radius * share);
       const a = (degrees * Math.PI) / 180;
       const crosses = Math.abs(near * Math.cos(a)) < title.width / 2 + 6 && near * Math.sin(a) < title.height;
-      if (!crosses) inner += line(degrees, near, far);
+      // By the dial's own mark, so the long dashes turn with it.
+      const end = mark % 180 === 90 ? radius * PROTRACTOR.quarter : far;
+      if (!crosses) inner += line(degrees, near, end);
     }
     return `<path d="${fine}"/><path class="is-bold" d="${bold}"/><path d="${inner}"/>`;
   }
