@@ -123,6 +123,19 @@ window.createFolioRotary = (hooks) => {
     offeredTool = event.detail;
     ShowMeasuringTool();
   });
+  /* Held, the icon winds back (folio.css). On the window, as with "buy" below. Space
+     clicks as it lifts; Enter clicks at once, so has nothing to hold. */
+  const HoldTool = (on) => tool.classList.toggle('is-held', on);
+  window.addEventListener('pointerdown', (event) => {
+    if (event.button === 0 && tool.contains(event.target)) HoldTool(true);
+  }, true);
+  window.addEventListener('keydown', (event) => {
+    if (event.key === ' ' && event.target === tool) HoldTool(true);
+  }, true);
+  for (const type of ['pointerup', 'pointercancel', 'keyup']) {
+    window.addEventListener(type, () => HoldTool(false), true);
+  }
+  window.addEventListener('blur', () => HoldTool(false));
   tool.onclick = () => {
     const chosen = offeredTool;
     offeredTool = chosen === 'protractor' ? 'ruler' : 'protractor';

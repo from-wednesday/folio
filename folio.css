@@ -1004,9 +1004,13 @@ html:not(.is-described) .zoom-about { display: none; }
   opacity: 0;
   transition: rotate .46s cubic-bezier(.5, 0, .3, 1.45), opacity .18s ease-in-out .09s;
 }
-.rotary-tool svg.is-offered { rotate: 0deg; opacity: 1; }
-.rotary-tool [data-tool="protractor"] { rotate: 90deg; }    /* where each waits, out of sight */
-.rotary-tool [data-tool="ruler"] { rotate: -90deg; }
+.rotary-tool svg.is-offered { rotate: var(--wind, 0deg); opacity: 1; }
+.rotary-tool [data-tool="protractor"] { rotate: calc(90deg + var(--wind, 0deg)); }    /* where each waits, out of sight */
+.rotary-tool [data-tool="ruler"] { rotate: calc(-90deg + var(--wind, 0deg)); }
+/* Held, both draw back against the turn to come; the release has that much further to go. */
+.rotary-tool.is-held:has([data-tool="protractor"].is-offered) { --wind: -14deg; }
+.rotary-tool.is-held:has([data-tool="ruler"].is-offered) { --wind: 14deg; }
+.rotary-tool.is-held svg { transition: rotate .16s ease-out, opacity .18s; }
 .is-still .rotary-tool svg { rotate: 0deg; transition: none; }
 .rotary-tool-fill { fill: rgb(255 255 255 / .3); }
 /* Faded as one, so the stroke that brings the lines up to 1px doesn't double the ink. */
