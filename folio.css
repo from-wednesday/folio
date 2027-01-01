@@ -1307,6 +1307,7 @@ html:not(.is-described) .zoom-about { display: none; }
 /* It fades out at the head and foot. The padding is as deep as the fade, so nothing
    is faded at either end of the travel. The side padding leaves room for focus rings. */
 .a11y-scroll {
+  touch-action: pan-y;         /* scrolls, but never pinch zooms */
   flex: 1;
   min-height: 0;
   margin: 0 -6px;
