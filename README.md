@@ -10,7 +10,7 @@ the folio is built with vanilla HTML, CSS and JavaScript. No dependencies, no bu
 - **Close look:** pinch or scroll to zoom, with a high-resolution loupe image, rulers in inches and centimetres (pixels for digital works) and optional text descriptions.
 - **Index:** a tracing-paper drawer with a rotary list of titles. Jump to a sheet, share it, or enquire about and buy originals.
 - **Deep links:** `?sheet=12` opens the folio and turns to that sheet.
-- **Accessibility:** high contrast, reduced motion, text descriptions, a left-handed index and full keyboard navigation.
+- **Accessibility:** high contrast, large type (on screens with room for it), reduced motion, text descriptions, a left-handed index and full keyboard navigation.
 
 ## Running locally
 

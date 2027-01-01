@@ -488,6 +488,9 @@ window.createFolioRotary = (hooks) => {
     fading = 0;
   }
 
+  /* 1, or more with "Large Type" (folio.css). */
+  const TypeScale = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--type')) || 1;
+
   /* The list takes about a third of the sheet, the bar sitting centred in the rest.
      Given the widest the sheet may be, size the type and return the width; with `fill`,
      the sheet is that wide. */
@@ -498,7 +501,8 @@ window.createFolioRotary = (hooks) => {
     actions.querySelector('svg').setAttribute('viewBox', `0 0 ${bar.w} ${bar.h}`);
     const beside = gap + bar.w + pad;
     const room = Math.floor(widest - margin - beside);
-    size = clamp(window.innerHeight * 0.019, ...ROTARY.size);
+    const type = TypeScale();
+    size = clamp(window.innerHeight * 0.019, ...ROTARY.size) * type;
     el.classList.remove('is-capped');
     // To the fraction of a pixel: a title capped even slightly short loses its end.
     const measure = () => {
@@ -541,7 +545,7 @@ window.createFolioRotary = (hooks) => {
     notes.forEach((note, i) => {
       note.style.left = `${box.left + across(middle)}px`;
       note.style.top = `${box.cy + (i ? 1 : -1) * (bar.h / 2 + ROTARY.noteGap)}px`;
-      note.style.width = `${clamp(room, bar.w, 300)}px`;
+      note.style.width = `${clamp(room, bar.w, 300 * TypeScale())}px`;
     });
     PlaceMeasuringTool();          // after the words have their width, before the titles are drawn
     const mask = box.credit

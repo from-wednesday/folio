@@ -286,7 +286,8 @@ window.createFolioZoom = (hooks) => {
     }
     let out = `<path d="${d}"/><text x="${Math.max(0, x0 - 0.5) + (name === 'px' ? RULER.pxNudge : 0)}" y="${top - RULER.unitRise}">${name}</text>`;
 
-    const every = [1, 2, 5, 10, 20, 50].find((n) => n * unit >= 22) || 100;
+    const type = parseFloat(getComputedStyle(stage).getPropertyValue('--type')) || 1;
+    const every = [1, 2, 5, 10, 20, 50].find((n) => n * unit >= 22 * type) || 100;
     // Fractions appear as the zoom makes room for them: halves, quarters, eighths.
     const split = fraction ? [8, 4, 2].find((n) => unit / n >= 40) || 1 : 1;
     for (let i = 0; (i * unit) / split <= x1 - x0 + 0.01; i++) {
@@ -1123,7 +1124,11 @@ window.createFolioZoom = (hooks) => {
   window.addEventListener('pointercancel', onPointerEnd, true);
   window.addEventListener('blur', onInterrupted);
   window.addEventListener('resize', onResize);
-  window.addEventListener('folio:settings', () => { if (view) render(); });
+  window.addEventListener('folio:settings', () => {
+    if (!view) return;
+    if (view.ruler) view.ruler.titleWidth = titleWidth();    // the type may have grown
+    render();
+  });
   /* The index's toggle. Asking for a tool also brings back one that was put away. */
   window.addEventListener('folio:tool', (event) => {
     measuring = event.detail;

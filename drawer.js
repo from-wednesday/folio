@@ -173,6 +173,8 @@ window.createFolioDrawer = (hooks) => {
   let span = 0;             // the drawer's own width, tab and paper
 
   const leftHanded = () => document.documentElement.classList.contains('is-left');
+  const largeType = () => document.documentElement.classList.contains('is-large');
+  let large = false;        // the type it was last measured with
 
   /* ---------- Geometry ---------- */
 
@@ -218,6 +220,7 @@ window.createFolioDrawer = (hooks) => {
     const vh = stage.clientHeight;
     const { tab: t, tabHeight: th, fillet } = DRAWER;
     left = leftHanded();
+    large = largeType();
     // Open, the paper has only just cleared the credit line, and leaves it the same
     // room on this side as it has on the other. This right edge holds at any width.
     const line = document.querySelector('.colophon-open').getBoundingClientRect();
@@ -684,8 +687,8 @@ window.createFolioDrawer = (hooks) => {
   }
   window.addEventListener('resize', reshape);
   window.addEventListener('folio:settings', () => {
-    if (leftHanded() === left) return;           // some other switch
-    cancelAnimationFrame(raf);                   // change sides at once, where it rests
+    if (leftHanded() === left && largeType() === large) return;   // some other switch
+    cancelAnimationFrame(raf);                   // change at once, where it rests
     land();
     reshape();
   });

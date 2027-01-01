@@ -65,6 +65,7 @@ window.folioA11y = (() => {
 
   const SETTINGS = [
     ['contrast', 'High Contrast'],
+    ['large', 'Large Type'],
     ['still', 'Reduce Motion'],
     ['described', 'Text Descriptions'],
     ['left', 'Left-Handed Index'],
@@ -95,6 +96,7 @@ window.folioA11y = (() => {
       <div class="a11y-foot">
         <button type="button" data-close>Done</button>
       </div>
+      <p class="a11y-toast" role="status"></p>
     </div>`;
   /* The corner button, grown to head the panel. A press puts it back. */
   const badge = document.createElement('button');
@@ -229,6 +231,22 @@ window.folioA11y = (() => {
   panel.addEventListener('cancel', (event) => { event.preventDefault(); shut(); });   // Escape
   panel.addEventListener('close', () => { closing = false; button.classList.remove('is-risen'); });
 
+  /* Large type needs this much window, in CSS px. Short of it, the index titles, their
+     buttons and the words around them no longer fit. */
+  const ROOM = { width: 700, height: 600 };
+  const HasRoom = () => window.innerWidth >= ROOM.width && window.innerHeight >= ROOM.height;
+
+  /* Says why a switch would not go on. */
+  const toast = panel.querySelector('.a11y-toast');
+  let toastTimer = 0;
+
+  function Toast(text) {
+    clearTimeout(toastTimer);
+    toast.textContent = text;
+    toastTimer = setTimeout(() => { toast.textContent = ''; }, 4000);
+  }
+  panel.addEventListener('close', () => { clearTimeout(toastTimer); toast.textContent = ''; });
+
   function set(id, on) {
     root.classList.toggle(`is-${id}`, on);
     switchFor(id).setAttribute('aria-checked', String(on));
@@ -239,6 +257,15 @@ window.folioA11y = (() => {
   set('described', saved.described ?? true);   // on unless switched off
   set('left', !!saved.left);
   set('still', reducedMotion.matches);
+  set('large', !!saved.large && HasRoom());
+  /* A turned phone or a resized window: their choice is kept, and shown when it fits.
+     Listens before the other scripts do, so they measure the type as it will be. */
+  window.addEventListener('resize', () => {
+    const on = !!saved.large && HasRoom();
+    if (on === root.classList.contains('is-large')) return;
+    set('large', on);
+    AlignHeadings();
+  });
   device.addEventListener('change', () => { if (chosen === null) set('still', device.matches); });
 
   /* A press outside the card swells "Done" until it lifts, long enough to be seen even
@@ -267,9 +294,14 @@ window.folioA11y = (() => {
     const { setting } = control.dataset;
     if (setting) {
       const on = control.getAttribute('aria-checked') !== 'true';
+      if (setting === 'large' && on && !HasRoom()) {
+        Toast('Sorry, this screen is too small for Large Type.');
+        return;
+      }
       if (setting === 'still') chosen = on;
       set(setting, on);
       remember(setting, on);
+      if (setting === 'large') AlignHeadings();
     } else shut();
   }
 
