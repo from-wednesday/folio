@@ -1,6 +1,6 @@
 /* Protractor: the ruler's partner in the close look. A half circle of degree ticks with
    the title at its centre; with "Text Descriptions" on, the words sit below and the
-   shape becomes an arch. zoom.js creates it, draws it and passes it drags, and is told
+   shape becomes an arch. Along the foot runs a rule to the artwork's scale, in mm, or px for a digital painting. zoom.js creates it, draws it and passes it drags, and is told
    of every turn so that the artwork can follow. */
 window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   'use strict';
@@ -12,6 +12,11 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
     inset: 14,            // px from the paper's edge to the ticks
     foot: 10,             // px of paper below the base line
     titleDrop: 8,         // px the title's box reaches below the base line
+    // The rule along the foot.
+    strip: 30,            // px it adds to the height, before "Large Type"
+    ruleTicks: { whole: 10, half: 7, part: 4 },
+    ruleGap: 3,           // px, finer divisions than this are left out
+    ruleLabel: 30,        // px at least between numbers, before "Large Type"
     // Tick lengths and places as shares of the radius, as the drawn gauge has them.
     whole: .12,           // every 10 degrees
     half: .10,            // every 5
@@ -32,6 +37,8 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   const svg = document.createElementNS(SVG, 'svg');
   const grip = document.createElement('div');     // the title row and below: drags it
   grip.className = 'zoom-protractor-grip';
+  const rule = document.createElementNS(SVG, 'svg');
+  rule.setAttribute('class', 'zoom-protractor-rule');
   const about = document.createElement('p');
   about.className = 'zoom-about';
   about.textContent = text;
@@ -49,7 +56,7 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   };
   const minus = Sign('\u2212', 'right');
   const degree = Sign('°', 'left');
-  el.append(paper, svg, dial, grip, readout, about);
+  el.append(paper, svg, dial, grip, readout, about, rule);
 
   let turn = 0;             // degrees, clockwise; fractional only while moving
   let told = 0;             // the turn zoom.js last heard of
@@ -61,14 +68,14 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   let limit = null;                 // how far it may go, from the last draw
 
   /* As wide as the description plus its padding, made smaller only to fit the screen. */
-  function Size(vw, vh) {
+  function Size(vw, vh, strip) {
     const type = parseFloat(getComputedStyle(about).fontSize) || 15;
     let width = Math.min(PROTRACTOR.measure * type + 2 * PROTRACTOR.pad, vw - 2 * PROTRACTOR.screen);
     let below = PROTRACTOR.foot;
     for (let pass = 0; pass < 2; pass++) {        // narrower words run longer
       about.style.width = `${width - 2 * PROTRACTOR.pad}px`;
       below = Math.max(PROTRACTOR.foot, about.offsetHeight);     // nothing while hidden
-      width = Math.min(width, 2 * (vh - below - 20 - PROTRACTOR.screen));
+      width = Math.min(width, 2 * (vh - below - strip - 20 - PROTRACTOR.screen));
     }
     return { width, below };
   }
@@ -99,6 +106,35 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
       if (!crosses) inner += line(degrees, near, far);
     }
     return `<path d="${fine}"/><path class="is-bold" d="${bold}"/><path d="${inner}"/>`;
+  }
+
+  /* Ticks standing on the bottom edge, numbers above, the unit's name in place of the
+     zero. `length` is the screen length of one `name`: a millimetre or a pixel. */
+  function Rule(width, strip, scale, type) {
+    rule.style.display = strip ? '' : 'none';
+    if (!strip) return;
+    const { name, length } = scale;
+    const dpr = window.devicePixelRatio || 1;
+    const { pad, ruleTicks, ruleGap, ruleLabel } = PROTRACTOR;
+    const span = width - 2 * pad;
+    const part = [1, 5, 10, 50, 100, 500].find((n) => n * length >= ruleGap) || 1000;
+    const every = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]
+      .find((n) => n % part === 0 && n * length >= ruleLabel * type) || 5000;
+    const whole = [10, 100, 1000].find((n) => n > part) || 10000;    // the long ticks
+    let d = '';
+    let numbers = '';
+    for (let mark = 0; mark * length <= span + 0.01; mark += part) {
+      const x = pad + mark * length;
+      const h = mark % whole === 0 ? ruleTicks.whole
+        : mark % (whole / 2) === 0 ? ruleTicks.half : ruleTicks.part;
+      d += `M${Math.round((x - 0.5) * dpr) / dpr} ${strip}h1v${-h}h-1z`;
+      if (mark % every === 0) {
+        numbers += `<text x="${x}" y="${strip - ruleTicks.whole - 4}" text-anchor="middle">${mark || name}</text>`;
+      }
+    }
+    rule.setAttribute('width', width);
+    rule.setAttribute('height', strip);
+    rule.innerHTML = `<path d="${d}"/>${numbers}`;
   }
 
   /* The whole degrees shown: from -179 to 180. */
@@ -207,10 +243,14 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
     },
 
     /* Draw at lift `t` and set the title at the centre. */
-    Draw(t, { vw, vh, title }) {
-      const { width, below } = Size(vw, vh);
+    Draw(t, { vw, vh, title, scale }) {
+      // No scale: no rule, and no room for one.
+      const type = parseFloat(getComputedStyle(about).getPropertyValue('--type')) || 1;
+      const strip = scale ? Math.round(PROTRACTOR.strip * type) : 0;
+      const { width, below } = Size(vw, vh, strip);
       const radius = width / 2;
-      const height = radius + below;
+      const height = radius + below + strip;
+      Rule(width, strip, scale, type);
       el.style.width = `${width}px`;
       el.style.height = `${height}px`;
       el.style.marginLeft = `${-width / 2}px`;

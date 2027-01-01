@@ -337,7 +337,13 @@ window.createFolioZoom = (hooks) => {
     const protractor = measuring === 'protractor';
     r.el.hidden = protractor;
     view.protractor.el.hidden = !protractor;
-    if (protractor) return view.protractor.Draw(t, { ...size(), title: view.caption });
+    if (protractor) {
+      // Screen length of one millimetre, or of one pixel for a digital painting, as the
+      // rulers have it.
+      const { inMM, width } = view.sheet;
+      const scale = { name: inMM ? 'mm' : 'px', length: (view.page.w * view.k) / (inMM || width) };
+      return view.protractor.Draw(t, { ...size(), title: view.caption, scale });
+    }
     if (view.caption) view.caption.style.top = view.caption.style.bottom = '';
     const layout = rulerLayout();
     const { vw, edge, at } = layout;

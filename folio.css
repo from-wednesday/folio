@@ -524,6 +524,18 @@ html:not(.is-described) .zoom-about { display: none; }
 
 .zoom-protractor .is-bold { stroke-width: 1.5; }
 
+/* The rule along the foot, lettered as the ruler is. */
+.zoom-protractor > svg.zoom-protractor-rule {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  overflow: visible;
+  fill: #3d3c3a;
+  stroke: none;
+  font: 400 calc(11px * var(--type)) "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+
 .zoom-protractor-grip {
   position: absolute;
   left: 0;
