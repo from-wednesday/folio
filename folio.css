@@ -906,6 +906,29 @@ html:not(.is-described) .zoom-about { display: none; }
   .rotary-actions button { font-size: 13px; }
 }
 
+/* The measuring tool button, in the bar's line and fill. rotary.js places it. */
+.rotary-tool {
+  position: absolute;
+  width: 46px;               /* the bar's height */
+  height: 46px;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.rotary-tool svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rotary-tool-fill { fill: rgb(255 255 255 / .3); }
+/* Faded as one, so the stroke that brings the lines up to 1px doesn't double the ink. */
+.rotary-tool-line { opacity: .32; fill: rgb(38 33 28); stroke: rgb(38 33 28); stroke-width: 6; }
+.rotary-tool:hover .rotary-tool-fill { fill: rgb(255 255 255 / .5); }
+.rotary-tool:active .rotary-tool-fill { fill: rgb(38 33 28 / .12); }
+.rotary-tool:focus-visible { outline: 2px solid #26211c; }
+
 /* Info mode: the words above and below the bar. */
 .rotary-note {
   position: absolute;
