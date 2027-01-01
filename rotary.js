@@ -179,10 +179,7 @@ window.createFolioRotary = (hooks) => {
   const dollars = new Intl.NumberFormat('en-AU', { maximumFractionDigits: 0 });
   let infoContent = false;
 
-  /* A second press on "enquire" or "buy" suggests the email never opened, so the
-     address is written out instead. */
-  let emailTried = false;
-  let purchaseTried = false;
+  /* "enquire" and "buy" open the visitor's email and also write the address out, in case it didn't. */
   let soldOut = false;        // the original has gone: "buy" only gives under the finger
   const contact = document.createElement('dialog');
   contact.className = 'contact';
@@ -241,8 +238,6 @@ window.createFolioRotary = (hooks) => {
   /* Swap the bar between info | share and buy | enquire, with the words to match. */
   function SetInfoContent(on) {
     infoContent = on;
-    emailTried = false;
-    purchaseTried = false;
     hold(false);
     clearTimeout(label);
     info.textContent = on ? 'buy' : 'info';
@@ -322,20 +317,14 @@ window.createFolioRotary = (hooks) => {
   info.addEventListener('click', () => {
     if (!infoContent) return hooks.info();
     if (soldOut) return say(status.textContent);     // for those who can't see it swell
-    if (purchaseTried) {
-      return showContact(`Please email me to let me know you'd like to purchase "${titles[current]}". I will reply from my personal email.`);
-    }
-    purchaseTried = true;
+    showContact(`If your email didn’t open, please write to the address above to say you’d like to purchase ‘${titles[current]}’. I will reply from my personal email.`);
     email(PURCHASE);
   });
 
   let label = 0;
   share.addEventListener('click', async () => {
     if (infoContent) {                            // "enquire": an email about the sheet showing
-      if (emailTried) {
-        return showContact(`email me and let me know what I can help with concerning this piece ${titles[current]} I will reply from my personal email.`);
-      }
-      emailTried = true;
+      showContact(`If your email didn’t open, please write to the address above and let me know how I can help with ‘${titles[current]}’. I will reply from my personal email.`);
       email(ENQUIRY);
       return;
     }
