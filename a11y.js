@@ -68,6 +68,7 @@ window.folioA11y = (() => {
     ['large', 'Large Type'],
     ['still', 'Reduce Motion'],
     ['described', 'Text Descriptions'],
+    ['material', 'Tool Material'],
     ['left', 'Left-Handed Index'],
   ];
 
@@ -254,7 +255,8 @@ window.folioA11y = (() => {
   }
 
   set('contrast', !!saved.contrast);
-  set('described', saved.described ?? true);   // on unless switched off
+  set('described', !!saved.described);
+  set('material', saved.material ?? true);     // on unless switched off
   set('left', !!saved.left);
   set('still', reducedMotion.matches);
   set('large', !!saved.large && HasRoom());

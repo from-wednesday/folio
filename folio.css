@@ -1194,9 +1194,9 @@ html:not(.is-described) .zoom-about { display: none; }
 
 .zoom-ruler > svg { position: relative; }
 .is-contrast .zoom-ruler-paper,
-.is-described .zoom-ruler-paper { display: block; }    /* so the words read over the dark */
-/* Descriptions alone: half the high-contrast opacity. */
-.is-described:not(.is-contrast) .zoom-ruler-paper { background: rgb(255 255 255 / .48); }
+.is-material .zoom-ruler-paper { display: block; }    /* so the tools read over the dark */
+/* Tool material alone: half the high-contrast opacity. */
+.is-material:not(.is-contrast) .zoom-ruler-paper { background: rgb(255 255 255 / .48); }
 
 .is-still .a11y-toggle { scale: 1; }
 .is-still .stage.is-folio-settled .a11y-toggle { transition: opacity .2s .3s, visibility 0s .3s; }

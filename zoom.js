@@ -405,7 +405,7 @@ window.createFolioZoom = (hooks) => {
     el.className = 'zoom-ruler';
     el.setAttribute('aria-hidden', 'true');
     svg.setAttribute('height', RULER.height);
-    const paper = document.createElement('div');   // shown in high contrast only
+    const paper = document.createElement('div');   // "Tool Material" or high contrast
     paper.className = 'zoom-ruler-paper';
     const about = document.createElement('p');
     about.className = 'zoom-about';
