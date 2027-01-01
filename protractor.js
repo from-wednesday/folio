@@ -40,9 +40,15 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   dial.className = 'zoom-protractor-dial';
   const readout = document.createElement('div');  // the angle, above the X
   readout.className = 'zoom-protractor-angle';
-  const degree = document.createElement('span');  // hangs off, so the number alone is centred
-  degree.textContent = '°';
-  degree.style.cssText = 'position: absolute; left: 100%';
+  // The signs hang off either side, so the number alone is centred.
+  const Sign = (text, side) => {
+    const sign = document.createElement('span');
+    sign.textContent = text;
+    sign.style.cssText = `position: absolute; ${side}: 100%`;
+    return sign;
+  };
+  const minus = Sign('\u2212', 'right');
+  const degree = Sign('°', 'left');
   el.append(paper, svg, dial, grip, readout, about);
 
   let turn = 0;             // degrees, clockwise; fractional only while moving
@@ -106,8 +112,9 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
     if (!face) return;
     const { radius, title, cross } = face;
     const angle = Angle();
-    readout.textContent = angle ? `${angle < 0 ? '\u2212' : ''}${Math.abs(angle)}` : '';
+    readout.textContent = angle ? Math.abs(angle) : '';
     if (angle) readout.append(degree);
+    if (angle < 0) readout.prepend(minus);
     const reach = radius - PROTRACTOR.inset;
     svg.innerHTML = Ticks(radius, radius, reach, title);
     // Half way between the foot of the inside ring and the top of the close X.
