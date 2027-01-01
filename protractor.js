@@ -170,6 +170,16 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
     el,
     dial,
 
+    /* Where it has been dragged and turned to, to carry to the next sheet. */
+    Save: () => ({ x: offset.x, y: offset.y, turn: Angle() || 0 }),
+
+    /* Before the first draw. The sheet is given its angle separately, so don't swing it. */
+    Restore(saved) {
+      offset.x = saved.x;
+      offset.y = saved.y;
+      turn = told = saved.turn;
+    },
+
     /* A swipe on the dial: `TurnBy` takes its whole sideways travel in px, and the ticks
        at the top keep pace with it. */
     TurnStart() {

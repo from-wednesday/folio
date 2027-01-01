@@ -51,7 +51,8 @@ window.createFolioZoom = (hooks) => {
   const lerp = (a, b, t) => a + (b - a) * t;
 
   let view = null;          // null while in the ordinary folio view
-  let measuring = 'ruler';  // or 'protractor', as chosen in the index
+  let measuring = 'ruler';  // or 'protractor', as chosen in the index; each new look starts with the ruler
+  let held = null;          // the tools left over the folio while a visit turns to another sheet
   const pointers = new Map();
   let pinch = null;
   let pan = null;
@@ -196,8 +197,39 @@ window.createFolioZoom = (hooks) => {
       + `rotate(${angle(t)}deg)`;
     view.veil.style.opacity = t;
     toggle.style.setProperty('--lift', t);
+    if (view.keep || view.waiting) return;     // held tools stay exactly as they were
     if (view.caption) view.caption.style.opacity = t;
     drawRulers(t);
+  }
+
+  /* ---------- Tools kept across a visit ---------- */
+
+  const toolParts = () => [view.ruler?.el, view.protractor?.el, view.caption].filter(Boolean);
+
+  /* Move the tools out of the close look, as drawn, so they stay over the folio. */
+  function HoldTools() {
+    DropHeld();
+    held = document.createElement('div');
+    held.style.cssText = view.overlay.style.cssText;     // carries --about
+    held.className = 'zoom zoom-held';
+    held.append(...toolParts());
+    stage.append(held);
+    stage.classList.add('is-tool-held');
+  }
+
+  function DropHeld() {
+    held?.remove();
+    held = null;
+    stage.classList.remove('is-tool-held');
+  }
+
+  /* The visit has arrived: swap the held tools for this sheet's own. */
+  function Reveal() {
+    if (!view?.waiting) return;
+    view.waiting = false;
+    for (const part of toolParts()) part.style.visibility = '';
+    DropHeld();
+    render();
   }
 
   /* ---------- Rulers ---------- */
@@ -463,7 +495,10 @@ window.createFolioZoom = (hooks) => {
         && Math.abs(view.angle * lifted()) < 0.5;
       if (view.exiting && (!view.zoom || early)) return finish();
       if (view.zoom || view.slide || view.glide || view.holding || view.slip) view.raf = requestAnimationFrame(step);
-      else showLoupe();
+      else {
+        Reveal();
+        showLoupe();
+      }
     };
     view.raf = requestAnimationFrame(step);
   }
@@ -494,10 +529,15 @@ window.createFolioZoom = (hooks) => {
 
   /* ---------- Enter and leave ---------- */
 
-  function enter(index) {
+  /* `kept` is what a visit brings from the last look: tool settings and rotation. */
+  function enter(index, kept = null) {
     if (view || index === null) return false;
     const sheet = hooks.borrow(index);
     if (!sheet) return false;
+    if (!kept) {
+      measuring = 'ruler';
+      DropHeld();
+    }
 
     const overlay = document.createElement('div');
     const veil = document.createElement('div');
@@ -534,12 +574,25 @@ window.createFolioZoom = (hooks) => {
       index, sheet, overlay, veil, el, preview, caption, ruler, protractor,
       hold: 0, holding: false, slip: sheet.slip,
       free: false, aside: { x: 0, y: 0 },     // moved by hand; how far it is drawn aside
-      turned: false, angle: 0,                // by the protractor, in degrees clockwise
+      turned: kept?.turned ?? false,          // by the protractor
+      angle: kept?.angle ?? 0,                // in degrees clockwise
+      keep: false,                            // leaving on a visit: the tools stay behind
+      waiting: !!held,                        // arriving from one: held tools still showing
       page: sheet.place(), k: 1, cx: 0, cy: 0,
       raf: 0, zoom: null, slide: null, glide: null, exiting: false, loupe: null,
     };
     view.cx = view.page.cx;
     view.cy = view.page.cy;
+    const tools = kept?.tools;
+    if (ruler && tools) {
+      const { shift, dragged, lift } = tools;
+      Object.assign(ruler, { shift, dragged, lift });
+      protractor.Restore(tools.protractor);
+      if (tools.dismissed) {
+        for (const part of [caption, ruler.el, protractor.el]) part?.classList.add('is-dismissed');
+      }
+    }
+    if (view.waiting) for (const part of toolParts()) part.style.visibility = 'hidden';
     render();
     stage.dataset.closeSheet = index;    // for the index
     hooks.entering();          // before it arrives, so an index that is out can stay
@@ -550,7 +603,10 @@ window.createFolioZoom = (hooks) => {
       render();
     }
     sheet.hide(true);
-    if (ruler) OfferTool(measuring === 'ruler' ? 'protractor' : 'ruler');
+    if (ruler) {
+      const other = measuring === 'ruler' ? 'protractor' : 'ruler';
+      OfferTool(tools?.dismissed ? measuring : other);
+    }
     stage.focus({ preventScroll: true });
     hooks.say(`Close view: ${sheet.title}`);
     fetchLoupe();
@@ -596,6 +652,11 @@ window.createFolioZoom = (hooks) => {
 
   function exit() {
     if (!view || view.exiting) return;
+    if (view.keep) HoldTools();
+    else {
+      Reveal();
+      DropHeld();
+    }
     view.exiting = true;
     lastTap = null;
     if (reducedMotion.matches) {
@@ -650,19 +711,37 @@ window.createFolioZoom = (hooks) => {
   }
 
   /* Look at another sheet as closely as the last one. */
-  function ReturnCloseView(index, { part, over }) {
-    if (!enter(index)) return;
+  function ReturnCloseView(index, level) {
+    const { part, over } = level;
+    if (!enter(index, level)) return DropHeld();
     const fit = fitScale();
     const short = part < 0.999;
     const k = short ? 1 + (fit - 1) * part : Math.min(fit * over, maxScale());
     view.hold = short ? k : 0;
     zoomTo(k, centre());
+    if (!view.raf) Reveal();                    // reduced motion: already there
   }
 
   /* Go back to the folio, then carry on. `early` carries on before it has quite landed. */
-  function LeaveCloseView(after, early = false) {
+  /* `keep`: a visit, so the tools, their settings and the rotation go with it. */
+  function LeaveCloseView(after, early = false, keep = false) {
     if (!view) return after();
     view.level ||= depth();
+    if (keep) {
+      const { ruler, protractor, angle, turned } = view;
+      view.keep = true;
+      Object.assign(view.level, {
+        angle,
+        turned,
+        tools: ruler && {
+          shift: ruler.shift,
+          dragged: ruler.dragged,
+          lift: ruler.lift,
+          protractor: protractor.Save(),
+          dismissed: ruler.el.classList.contains('is-dismissed'),
+        },
+      });
+    }
     view.after = after;
     view.early = early;
     exit();
@@ -710,6 +789,7 @@ window.createFolioZoom = (hooks) => {
     }
     if (!interruptible()) return;
     view.exiting = false;
+    Reveal();
     halt();
     scaleTo(clamp(view.k * factor, 1, maxScale()), at);
     render();
@@ -811,6 +891,7 @@ window.createFolioZoom = (hooks) => {
   });
 
   function startPan(id, p, now, moved) {
+    Reveal();
     const onTitle = !!view.caption && view.caption.contains(p.target);
     // A drag that starts on the rulers or their title moves them, not the artwork.
     const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')

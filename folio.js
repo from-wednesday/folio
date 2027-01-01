@@ -1695,7 +1695,7 @@ function syncFolioLayout() {
         share: shareSheet,
         warm: warmSheet,
         OpenCloseView: (index) => !!closeLook?.OpenCloseView(index),
-        LeaveCloseView: (after, early) => (closeLook ? closeLook.LeaveCloseView(after, early) : after()),
+        LeaveCloseView: (after, early, keep) => (closeLook ? closeLook.LeaveCloseView(after, early, keep) : after()),
         ReturnCloseView: (index, level) => closeLook?.ReturnCloseView(index, level),
       });
     }

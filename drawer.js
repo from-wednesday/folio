@@ -139,7 +139,7 @@ window.createFolioDrawer = (hooks) => {
           pause: level ? 0 : undefined,                    // nothing is folding away
           arrived: back,
         });
-      }, true);
+      }, true, true);            // carry on early, and keep the tools
     },
   });
   el.querySelector('.drawer-edge').before(rotary.el, ...rotary.notes, rotary.actions, rotary.tool);  // the lit edge passes over

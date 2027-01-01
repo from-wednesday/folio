@@ -574,6 +574,12 @@ html:not(.is-described) .zoom-about { display: none; }
 .zoom-protractor,
 .zoom-title { z-index: 5; }    /* over the sheet, under the index in info mode */
 
+/* Tools left over the folio during a visit: seen, not touched, and under the index. */
+.zoom-held,
+.zoom-held * { pointer-events: none !important; }
+.zoom.zoom-held > * { z-index: 6; }
+.stage.is-tool-held .drawer { z-index: 7; }
+
 /* Centred above the title, drawn about as heavy as its letters. */
 .zoom-dismiss {
   display: block;
