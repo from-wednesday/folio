@@ -382,6 +382,7 @@ window.createFolioRotary = (hooks) => {
   for (const type of ['pointerdown', 'pointerup', 'keydown']) window.addEventListener(type, unlock, true);
 
   function tick() {
+    if (!document.documentElement.classList.contains('is-sound')) return;
     if (!audio || audio.state !== 'running') return;
     const now = performance.now();
     if (now - clickedAt < 28) return;             // a fast spin purrs rather than roars
