@@ -143,7 +143,7 @@ window.createFolioDrawer = (hooks) => {
     },
   });
   el.querySelector('.drawer-edge').before(rotary.el, ...rotary.notes, rotary.actions, rotary.tool);  // the lit edge passes over
-  rotary.actions.inert = rotary.tool.inert = true;
+  rotary.el.inert = rotary.actions.inert = rotary.tool.inert = true;
   stage.append(el);
 
   /* It rests in one of three places. Half out shows the list, with the buttons just
@@ -366,10 +366,11 @@ window.createFolioDrawer = (hooks) => {
     cancelAnimationFrame(raf);
     el.classList.toggle('is-open', isOpen());
     // The buttons are off screen unless it is all the way out.
-    if (to !== OPEN && (rotary.actions.contains(document.activeElement)
-      || rotary.tool === document.activeElement)) {
-      rotary.el.focus({ preventScroll: true });
-    }
+    rotary.el.inert = to === FOLDED;
+    const active = document.activeElement;
+    const inButtons = rotary.actions.contains(active) || rotary.tool === active;
+    if (to === FOLDED && (inButtons || rotary.el === active)) stage.focus({ preventScroll: true });
+    else if (to === HALF && inButtons) rotary.el.focus({ preventScroll: true });
     rotary.actions.inert = rotary.tool.inert = to !== OPEN;
     el.setAttribute('aria-modal', String(isOpen() && !infoMode));
     tab.setAttribute('aria-expanded', String(isOpen()));
