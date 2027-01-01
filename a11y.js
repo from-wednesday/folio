@@ -280,6 +280,7 @@ window.folioA11y = (() => {
     window.addEventListener(type, (event) => {
       if (!panel.open) return;
       event.stopImmediatePropagation();
+      if (type.startsWith('gesture')) event.preventDefault();   // zoom.js won't hear it
       if (type === 'click') press(event.target);
       else if (type === 'pointerdown') {
         // The dialog itself is only hit outside its card.
