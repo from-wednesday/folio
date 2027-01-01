@@ -40,6 +40,9 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   dial.className = 'zoom-protractor-dial';
   const readout = document.createElement('div');  // the angle, above the X
   readout.className = 'zoom-protractor-angle';
+  const degree = document.createElement('span');  // hangs off, so the number alone is centred
+  degree.textContent = '°';
+  degree.style.cssText = 'position: absolute; left: 100%';
   el.append(paper, svg, dial, grip, readout, about);
 
   let turn = 0;             // degrees, clockwise; fractional only while moving
@@ -65,7 +68,7 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   }
 
   /* Degree ticks about (cx, cy), those of a whole turned dial that are above the base
-     line. The inside ring leaves out any that would cross the title or the angle. */
+     line. The inside ring leaves out any that would cross the title. */
   function Ticks(cx, cy, radius, title) {
     let fine = '';
     let bold = '';
@@ -101,12 +104,15 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
   /* The dial's face: ticks and angle. All that changes as it turns. */
   function Paint() {
     if (!face) return;
-    const { radius, title, row } = face;
+    const { radius, title, cross } = face;
     const angle = Angle();
-    readout.textContent = angle ? `${angle < 0 ? '\u2212' : ''}${Math.abs(angle)}°` : '';
-    const clear = { width: title.width, height: title.height + (angle ? readout.offsetHeight : 0) };
-    svg.innerHTML = Ticks(radius, radius, radius - PROTRACTOR.inset, clear);
-    readout.style.top = `${radius - row - readout.offsetHeight}px`;
+    readout.textContent = angle ? `${angle < 0 ? '\u2212' : ''}${Math.abs(angle)}` : '';
+    if (angle) readout.append(degree);
+    const reach = radius - PROTRACTOR.inset;
+    svg.innerHTML = Ticks(radius, radius, reach, title);
+    // Half way between the foot of the inside ring and the top of the close X.
+    const ring = radius - reach * PROTRACTOR.inner[0];
+    readout.style.top = `${(ring + cross - readout.offsetHeight) / 2}px`;
     Tell();
   }
 
@@ -202,7 +208,13 @@ window.CreateFolioProtractor = (text, reducedMotion, onTurn) => {
       grip.style.top = `${radius - row}px`;
       dial.style.height = `${radius - row}px`;
       dial.style.clipPath = `circle(${radius}px at ${radius}px ${radius}px)`;
-      face = { radius, title: box, row };
+      // The top of the close X, from the top of the protractor.
+      const icon = title?.querySelector('.zoom-dismiss');
+      const cross = icon
+        ? radius + PROTRACTOR.titleDrop - box.height
+          + icon.getBoundingClientRect().top - title.getBoundingClientRect().top
+        : radius - row;
+      face = { radius, title: box, cross };
       Paint();
 
       // The title stays on screen at the top, and the foot at the bottom.
