@@ -12,6 +12,7 @@ window.createFolioZoom = (hooks) => {
     engage: 1.04,           // fingers must spread this much to start
     pan: 80,                // px per arrow key press
     slop: 8,                // px a tap may wander
+    dialLock: 4,            // px before a drag on the protractor's dial turns or moves it
     doubleTap: 320,         // ms
     assumedLoupeEdge: 4000, // long edge assumed until the loupe has arrived
     magnify: 4,             // screen pixels per image pixel, at the closest
@@ -897,9 +898,8 @@ window.createFolioZoom = (hooks) => {
     // A drag that starts on the rulers or their title moves them, not the artwork.
     const onRuler = !moved && !!view.ruler && !view.ruler.el.classList.contains('is-dismissed')
       && (onTitle || view.ruler.el.contains(p.target) || view.protractor.el.contains(p.target));
-    // Above the title, the protractor turns rather than moves.
+    // Above the title, the protractor turns if dragged sideways, and moves if dragged up or down.
     const onDial = onRuler && measuring === 'protractor' && view.protractor.dial.contains(p.target);
-    if (onDial) view.protractor.TurnStart();
     pan = {
       id, moved, onTitle, onRuler, onDial, x: p.x, y: p.y, startX: p.x, startY: p.y, startT: now, rise: 0,
       onSheet: view.el.contains(p.target), trail: [{ t: now, x: p.x, y: p.y }],
@@ -960,10 +960,19 @@ window.createFolioZoom = (hooks) => {
     const dy = p.y - pan.y;
     pan.x = p.x;
     pan.y = p.y;
-    if (pan.onDial) {                            // no slop: a single degree is a few px
-      if (Math.abs(p.x - pan.startX) > 2) pan.moved = true;
-      if (pan.moved) view.protractor.TurnBy(p.x - pan.startX);
-      return;
+    if (pan.onDial) {
+      if (!pan.moved) {                          // which way is it heading?
+        const across = Math.abs(p.x - pan.startX);
+        const down = Math.abs(p.y - pan.startY);
+        // Less than the usual slop: a single degree is a few px.
+        if (Math.hypot(across, down) < ZOOM.dialLock) return;
+        if (down > across) pan.onDial = false;   // carries on as a move
+        else {
+          pan.moved = true;
+          view.protractor.TurnStart();
+        }
+      }
+      if (pan.onDial) return view.protractor.TurnBy(p.x - pan.startX);
     }
     if (Math.hypot(p.x - pan.startX, p.y - pan.startY) > ZOOM.slop) {
       pan.moved = true;
